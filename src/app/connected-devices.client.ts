@@ -123,6 +123,16 @@ export class ConnectedDevicesClient {
     return payload as T;
   }
 
+  async requestPlugin<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+    if (this.status !== "active" || !this.credential) {
+      throw new Error("Este dispositivo no está emparejado y activo.");
+    }
+    if (!path.startsWith("/time-tracking-connected/device/")) {
+      throw new Error("La ruta solicitada no pertenece al conector de dispositivos.");
+    }
+    return this.request<T>(path, { ...options, credential: this.credential });
+  }
+
   async pair(qrPayload: string, deviceName: string): Promise<void> {
     console.info("[BEE-PAIR]", new Date().toISOString(), "CLIENT pair ENTER", {
       qrLength: qrPayload.length,
