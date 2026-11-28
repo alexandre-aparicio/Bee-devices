@@ -165,8 +165,9 @@ export class TimeTrackingComponent implements OnInit, OnDestroy {
       await this.loadStatus();
       if (direction === "out") await this.loadHistory();
     } catch (error) {
-      this.error = this.messageOf(error);
+      const message = this.messageOf(error);
       await this.loadStatus();
+      this.error = message;
     } finally { this.busy = false; this.cdr.detectChanges(); }
   }
 
