@@ -23,7 +23,11 @@ import { TimeTrackingComponent } from "./time-tracking.component";
         </div>
       </header>
 
-      <main class="content">
+      <nav class="main-nav" *ngIf="client.status === 'active'" aria-label="Navegación principal">
+        <button type="button" [class.active]="activeSection === 'home'" (click)="activeSection = 'home'"><span class="nav-icon">⌂</span> Inicio</button>
+        <button *ngIf="canShowTimeTracking" type="button" [class.active]="activeSection === 'time-tracking'" (click)="activeSection = 'time-tracking'"><span class="nav-icon">◷</span> Control Horario <span class="nav-arrow">›</span></button>
+      </nav>
+      <main class="content" *ngIf="activeSection === 'home'">
         <section class="welcome">
           <div class="welcome-copy">
             <div class="eyebrow"><span class="eyebrow-line"></span> COMPANION APP</div>
@@ -115,8 +119,6 @@ import { TimeTrackingComponent } from "./time-tracking.component";
           </div>
         </section>
 
-        <bee-time-tracking *ngIf="client.status === 'active'"></bee-time-tracking>
-
         <div class="feedback error-feedback" *ngIf="error" role="alert">
           <span>!</span><div><strong>No se pudo completar la operación</strong><p>{{ error }}</p></div>
           <button type="button" (click)="error = ''" aria-label="Cerrar">×</button>
@@ -130,6 +132,9 @@ import { TimeTrackingComponent } from "./time-tracking.component";
           <div class="footer-brand"><span class="footer-bee">✳</span> BEE PROJECTS</div>
           <span>Un dispositivo. Los permisos justos. <b>© 2026</b></span>
         </footer>
+      </main>
+      <main class="content time-tracking-page" *ngIf="activeSection === 'time-tracking' && client.status === 'active' && canShowTimeTracking">
+        <bee-time-tracking></bee-time-tracking>
       </main>
     </div>
   `,
@@ -160,13 +165,15 @@ import { TimeTrackingComponent } from "./time-tracking.component";
     .capabilities-panel { margin-top:22px; }.capabilities-panel .panel-heading { margin-bottom:9px; }.permission-count { border-radius:20px; background:#eafaf6; color:#1c9b82; padding:7px 11px; font-size:10px; font-weight:850; }.section-description { color:#8389a0; font-size:11px; line-height:1.65; margin:0 0 17px; }.capability-list { display:flex; flex-wrap:wrap; gap:9px; }.capability-badge { display:inline-flex; align-items:center; gap:7px; border:1px solid #ccefe5; background:#effbf7; color:#237e6d; border-radius:999px; padding:9px 13px; font-size:11px; font-weight:800; }.capability-badge span { width:17px; height:17px; border-radius:50%; display:grid; place-items:center; background:#d6f5e9; color:#169a7e; font-size:10px; }.empty-capabilities { display:flex; align-items:center; gap:14px; padding:18px; border-radius:12px; background:#f8f8fc; }.empty-capabilities>span { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:12px; color:#7770ed; background:#eeedff; font-size:21px; }.empty-capabilities strong { color:#434963; font-size:11px; }.empty-capabilities p { margin:5px 0 0; color:#8b90a5; font-size:10px; line-height:1.5; }.device-meta { border-top:1px solid #eff0f5; padding-top:13px; margin-top:18px; display:flex; gap:22px; flex-wrap:wrap; color:#8c91a6; font-size:10px; }.device-meta code { color:#656b85; }.device-meta strong { color:#555b75; }
     .feedback { margin-top:17px; padding:13px 15px; border-radius:12px; display:flex; align-items:flex-start; gap:11px; }.feedback>span { width:21px; height:21px; flex:0 0 21px; display:grid; place-items:center; border-radius:50%; font-weight:900; font-size:12px; }.feedback>div { flex:1; }.feedback strong { font-size:11px; }.feedback p { margin:3px 0 0; font-size:11px; line-height:1.5; }.feedback button { border:0; background:none; font-size:19px; cursor:pointer; }.error-feedback { background:#fff0f1; color:#a93e50; }.error-feedback>span { background:#fbdde1; }.success-feedback { background:#eafaf5; color:#218b76; }.success-feedback>span { background:#d2f5e9; }.success-feedback p { flex:1; }
     .footer { margin:29px 0 20px; padding:18px 2px; border-top:1px solid #e7e9f1; display:flex; justify-content:space-between; gap:10px; color:#969bb0; font-size:10px; }.footer-brand { color:#626984; letter-spacing:1.5px; font-size:9px; font-weight:900; }.footer-bee { color:#625bf6; font-size:15px; margin-right:5px; }.footer b { color:#7b8199; font-weight:700; }
-    @media (max-width:760px) { .topbar { height:68px; padding:0 20px; }.content { width:calc(100% - 28px); }.welcome { margin:17px 0 15px; min-height:0; padding:30px 24px 32px; border-radius:19px; }.welcome-copy { width:100%; }.welcome-copy>p { max-width:95%; font-size:12px; }.hero-art { opacity:.18; right:-142px; top:18px; transform:scale(.88); transform-origin:top right; }.welcome h1 { font-size:37px; }.secure-note { font-size:9px; }.workspace-grid { grid-template-columns:1fr; gap:13px; }.panel { padding:21px 20px; }.panel h2 { font-size:17px; }.capabilities-panel { margin-top:14px; }.capability-list { grid-template-columns:1fr; }.footer { margin-top:22px; flex-direction:column; }.connection-state { padding:8px 10px; font-size:10px; } }
+    .main-nav{width:min(1120px,calc(100% - 44px));margin:18px auto 0;display:flex;align-items:center;gap:8px;padding:7px;background:#fff;border:1px solid #e9ebf3;border-radius:15px;box-shadow:0 5px 18px #25294b08}.main-nav button{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:#7e849d;font-size:12px;font-weight:800;cursor:pointer;transition:background .18s,color .18s,transform .18s}.main-nav button:hover{background:#f5f4ff;color:#514bd4}.main-nav button.active{background:linear-gradient(120deg,#f0efff,#e9f8f6);color:#514bd4}.main-nav .nav-icon{font-size:18px}.main-nav .nav-arrow{font-size:18px;margin-left:4px}.time-tracking-page{padding-top:18px}.time-tracking-page bee-time-tracking{display:block}
+    @media (max-width:760px) { .main-nav{width:calc(100% - 28px);margin-top:12px}.main-nav button{flex:1;justify-content:center;padding:0 9px;font-size:11px}.time-tracking-page{padding-top:4px}  .topbar { height:68px; padding:0 20px; }.content { width:calc(100% - 28px); }.welcome { margin:17px 0 15px; min-height:0; padding:30px 24px 32px; border-radius:19px; }.welcome-copy { width:100%; }.welcome-copy>p { max-width:95%; font-size:12px; }.hero-art { opacity:.18; right:-142px; top:18px; transform:scale(.88); transform-origin:top right; }.welcome h1 { font-size:37px; }.secure-note { font-size:9px; }.workspace-grid { grid-template-columns:1fr; gap:13px; }.panel { padding:21px 20px; }.panel h2 { font-size:17px; }.capabilities-panel { margin-top:14px; }.capability-list { grid-template-columns:1fr; }.footer { margin-top:22px; flex-direction:column; }.connection-state { padding:8px 10px; font-size:10px; } }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
   `]
 })
 export class AppComponent implements OnInit, OnDestroy {
   apiUrl = "";
   deviceName = "Bee Android";
+  activeSection: "home" | "time-tracking" = "home";
   busy = false;
   error = "";
   message = "";
@@ -189,6 +196,14 @@ export class AppComponent implements OnInit, OnDestroy {
       update();
       this.changeDetector.detectChanges();
     });
+  }
+
+  get canShowTimeTracking(): boolean {
+    return this.client.capabilities.some(permission => [
+      "time-tracking-connected.clock-in",
+      "time-tracking-connected.clock-out",
+      "time-tracking-connected.records.read"
+    ].includes(permission));
   }
 
   get statusLabel(): string {
