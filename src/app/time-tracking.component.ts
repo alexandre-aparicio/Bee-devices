@@ -19,14 +19,14 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
       </header>
 
       <nav class="tt-nav" aria-label="Control Horario">
-        <button type="button" [class.active]="view==='clock'" (click)="view='clock'; loadStatus()">◷ <span>Empezar jornada / Finalizar jornada</span></button>
-        <button type="button" [class.active]="view==='history'" (click)="view='history'; loadHistory()">▤ <span>Jornadas</span></button>
+        <button *ngIf="canClockIn || canClockOut" type="button" [class.active]="view==='clock'" (click)="view='clock'; loadStatus()">◷ <span>Entrada / Salida</span></button>
+        <button *ngIf="canRead" type="button" [class.active]="view==='history'" (click)="view='history'; loadHistory()">▤ <span>Jornadas</span></button>
       </nav>
 
       <div class="tt-feedback error" *ngIf="error" role="alert">{{ error }}</div>
       <div class="tt-feedback success" *ngIf="message" role="status">{{ message }}</div>
 
-      <section class="tt-clock" *ngIf="view==='clock'">
+      <section class="tt-clock" *ngIf="view==='clock' && (canClockIn || canClockOut)">
         <div class="tt-state" *ngIf="loading">Consultando el estado de tu jornada…</div>
         <ng-container *ngIf="!loading">
           <div class="tt-status" [class.working]="session?.status==='working'" [class.paused]="session?.status==='on_break'">
@@ -51,7 +51,7 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
         </ng-container>
       </section>
 
-      <section class="tt-history" *ngIf="view==='history'">
+      <section class="tt-history" *ngIf="view==='history' && canRead">
         <div class="tt-history-head"><div><h3>Mis jornadas</h3><p>Registros asociados a este dispositivo y usuario.</p></div><span>{{ sessions.length }} registros</span></div>
         <div class="tt-state" *ngIf="historyLoading">Cargando jornadas…</div>
         <div class="tt-empty" *ngIf="!historyLoading && !sessions.length">Todavía no hay jornadas cerradas.</div>
@@ -131,8 +131,11 @@ export class TimeTrackingComponent implements OnInit, OnDestroy {
   get canRead(): boolean { return this.client.capabilities.includes("time-tracking-connected.records.read"); }
 
   ngOnInit(): void {
-    if (!this.canRead && !this.canClockIn && !this.canClockOut) return;
-    void this.loadStatus();
+    if (!this.canAccess) return;
+    // Si el dispositivo solo tiene permiso de consulta, abre directamente Jornadas.
+    if (!this.canClockIn && !this.canClockOut && this.canRead) this.view = "history";
+    if (this.canClockIn || this.canClockOut) void this.loadStatus();
+    if (this.canRead && this.view === "history") void this.loadHistory();
     this.ticker = setInterval(() => { this.updateWorkedTime(); this.cdr.markForCheck(); }, 30_000);
   }
 
@@ -143,7 +146,9 @@ export class TimeTrackingComponent implements OnInit, OnDestroy {
   }
 
   async loadStatus(): Promise<void> {
-    if (!this.canRead) return;
+    // El estado de la jornada pertenece a la pantalla de fichaje. No debe exigir
+    // el permiso adicional de lectura del historial.
+    if (!this.canClockIn && !this.canClockOut) return;
     this.loading = true; this.error = "";
     try {
       const result = await this.request<{ session: TimeSession | null }>("/time-tracking-connected/device/status");
