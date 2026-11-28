@@ -85,6 +85,27 @@ El APK generado queda en:
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
+### Actualizar e instalar desde un proyecto que ya está clonado (comando recomendado)
+
+Cuando se quiera traer la última versión de `main`, compilarla e instalarla en el Android conectado, abre PowerShell y ejecuta:
+
+```powershell
+cd "C:\Users\toras\StudioProjects\Bee-devices"
+git switch main
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\install-android.ps1
+```
+
+El script realiza automáticamente el `fetch` y el `pull --ff-only`, instala dependencias, sincroniza Capacitor, compila el APK e instala la actualización. No hace falta ejecutar manualmente `git pull`, Gradle ni `adb install`.
+
+Si hay más de un dispositivo Android conectado:
+
+```powershell
+.\scripts\install-android.ps1 -DeviceSerial "SERIAL_DEL_TELEFONO"
+```
+
+**Importante:** el script se detiene si la rama actual no es `main` o si hay cambios locales sin guardar. La instalación normal conserva los datos y el emparejamiento del dispositivo. No usar `-CleanInstall` salvo que se quiera borrar esos datos y volver a emparejar.
+
 ### Instalación manual
 
 Si prefieres ejecutar los pasos manualmente:
