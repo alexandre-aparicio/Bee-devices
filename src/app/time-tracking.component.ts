@@ -106,7 +106,7 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
   `]
 })
 export class TimeTrackingComponent implements OnInit, OnDestroy {
-  readonly canAccess = true;
+  get canAccess(): boolean { return this.canRead || this.canClockIn || this.canClockOut; }
   view: "clock" | "history" = "clock";
   session: TimeSession | null = null;
   sessions: TimeSession[] = [];
