@@ -5,11 +5,12 @@ import { BarcodeFormat, BarcodeScanner } from "@capacitor-mlkit/barcode-scanning
 import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
+import { TimeTrackingComponent } from "./time-tracking.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TimeTrackingComponent],
   template: `
     <div class="app-shell">
       <header class="topbar">
@@ -113,6 +114,8 @@ import { ConnectedDevicesClient } from "./connected-devices.client";
             <span>Plataforma <strong>{{ client.device.platform || 'Android' }}</strong></span>
           </div>
         </section>
+
+        <bee-time-tracking *ngIf="client.status === 'active'"></bee-time-tracking>
 
         <div class="feedback error-feedback" *ngIf="error" role="alert">
           <span>!</span><div><strong>No se pudo completar la operación</strong><p>{{ error }}</p></div>
