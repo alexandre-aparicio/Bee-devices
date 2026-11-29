@@ -8,7 +8,6 @@ import { DeviceTemplateBase } from "../device-template-base";
  selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent], encapsulation: ViewEncapsulation.None,
  template: `
  <ng-container *ngIf="client.status === 'active'">
-  <button class="horizon-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   <div class="horizon-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
    <nav class="horizon-menu" aria-label="Menú principal" (click)="$event.stopPropagation()">
     <div class="horizon-menu-head"><div class="horizon-brand"><span class="horizon-logo"><svg viewBox="0 0 32 32"><path d="M16 3 27 9.5v13L16 29 5 22.5v-13L16 3Z"/><path d="m11 12 5-3 5 3v8l-5 3-5-3v-8Z"/></svg></span><span><b>BEE</b><small>DEVICES</small></span></div><button class="horizon-close" type="button" (click)="menuOpenChange.emit(false)" aria-label="Cerrar">×</button></div>
