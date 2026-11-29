@@ -14,7 +14,7 @@ import { DeviceTemplateBase } from "../device-template-base";
    <div class="compact-group" *ngIf="canShowTimeTracking"><p>CONTROL HORARIO</p>
     <button class="compact-menu-item" *ngIf="canClockIn || canClockOut" type="button" (click)="openTimeTracking('clock')">◷ <span>Entrada / Salida</span><b>›</b></button>
     <button class="compact-menu-item" *ngIf="canRead" type="button" (click)="openTimeTracking('history')">▤ <span>Jornadas</span><b>›</b></button>
-   </div><div class="compact-caption">Sesión sincronizada · Bee Core</div>
+   </div><button class="compact-menu-item" type="button" (click)="requestRefresh()" [disabled]="busy">↻ <span>Actualizar dispositivo</span><b>›</b></button><div class="compact-caption">Sesión sincronizada · Bee Core</div>
   </nav></div>
   <main class="compact-home" *ngIf="activeSection === 'home'">
    <section class="compact-welcome"><p>ESPACIO DE TRABAJO</p><h1>Hola, <em>{{client.device?.name || deviceName}}</em></h1><div>Tu dispositivo está sincronizado y listo para trabajar.</div><span>● CONECTADO A BEE CORE</span></section>
@@ -26,7 +26,7 @@ import { DeviceTemplateBase } from "../device-template-base";
    <section class="compact-permissions"><div><small>ESTADO DEL DISPOSITIVO</small><h2>Todo en orden</h2></div><span>{{client.capabilities.length}} permisos</span>
     <div class="compact-capabilities" *ngIf="client.capabilities.length; else noCompactCapabilities"><b *ngFor="let c of client.capabilities">✓ {{capabilityLabel(c)}}</b></div>
     <ng-template #noCompactCapabilities><p>No hay permisos asignados actualmente.</p></ng-template>
-    <footer><button type="button" (click)="refreshRequested.emit()" [disabled]="busy">Actualizar</button><button type="button" (click)="unlinkRequested.emit()" [disabled]="busy">Desvincular</button></footer>
+    <footer><button type="button" (click)="requestRefresh()" [disabled]="busy">↻ Actualizar estado</button></footer>
    </section>
   </main>
   <main class="compact-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><button type="button" (click)="selectHome()">← Volver al inicio</button><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
