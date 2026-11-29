@@ -197,6 +197,46 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
     .app-version-footer{padding:10px 16px 14px;text-align:center;color:#969bb1;font-size:9px;letter-spacing:.5px;font-weight:700;opacity:.8}
     .template-bee-compact .app-version-footer{color:#858ba1}
     @media(prefers-reduced-motion:reduce){.pairing-backdrop,.pairing-dialog,.pending-orbit span,.bee-horizon-panel,.bee-compact-panel{animation:none!important;transition:none!important}}
+
+    /* Bee Horizon onboarding + pairing: violet fintech visual system */
+    .template-bee-horizon{background:#f1f2f4;color:#111827}
+    .template-bee-horizon .topbar{background:linear-gradient(115deg,#6d6bf0,#5a56e0);height:68px;padding:0 18px}
+    .template-bee-horizon .topbar .brand{margin-left:58px}
+    .template-bee-horizon .brand-mark{background:#ffffff24;border:1px solid #ffffff35;transform:none;border-radius:13px}
+    .template-bee-horizon .brand-copy span{color:#ffffffa8}
+    .template-bee-horizon .connection-state{border-color:#ffffff35;background:#ffffff18;color:#fff;font-size:9px}
+    .template-bee-horizon .connection-state.connected i{background:#a5f3d0;box-shadow:0 0 0 4px #a5f3d022}
+    .template-bee-horizon .onboarding-screen,.template-bee-horizon .pending-screen{background:radial-gradient(circle at 85% 12%,#aaa8ff55 0,transparent 30%),linear-gradient(155deg,#6d6bf0,#625ee9 48%,#5a56e0);color:#fff}
+    .template-bee-horizon .onboarding-brand{color:#ffffffd8}
+    .template-bee-horizon .onboarding-brand .brand-mark{background:#ffffff20;border:1px solid #ffffff35}
+    .template-bee-horizon .onboarding-symbol{width:94px;height:94px;border:1px solid #ffffff55;border-radius:29px;background:#ffffff18;box-shadow:0 18px 50px #3732a855;transform:none}
+    .template-bee-horizon .onboarding-symbol span{background:#fff;box-shadow:0 0 18px #ffffff55}
+    .template-bee-horizon .onboarding-symbol span:nth-child(2){background:#d9d7ff}
+    .template-bee-horizon .onboarding-kicker{color:#e5e4ff}
+    .template-bee-horizon .onboarding-content h1{color:#fff}
+    .template-bee-horizon .onboarding-content h1 em{color:#e1e0ff}
+    .template-bee-horizon .onboarding-description{color:#ffffffc9}
+    .template-bee-horizon .sync-button{width:min(100%,360px);height:58px;justify-content:center;border-radius:18px;background:linear-gradient(110deg,#fff,#f0efff);color:#514bd4;box-shadow:0 12px 30px #29248d55}
+    .template-bee-horizon .sync-button .button-icon,.template-bee-horizon .sync-button .button-arrow{color:#5b56df}
+    .template-bee-horizon .onboarding-security,.template-bee-horizon .onboarding-footer{color:#ffffffa8}
+    .template-bee-horizon .pairing-backdrop{background:#201b5b88;backdrop-filter:blur(8px)}
+    .template-bee-horizon .pairing-dialog{border:1px solid #eeedff;border-radius:28px;box-shadow:0 25px 80px #29248d55}
+    .template-bee-horizon .pairing-close{top:16px;left:16px;right:auto;width:38px;height:38px;border-radius:13px;background:#f0efff;color:#5b56df}
+    .template-bee-horizon .pairing-mark{background:linear-gradient(145deg,#7774fa,#514bd4);color:#fff;border-radius:16px}
+    .template-bee-horizon .pairing-dialog h2{color:#17172e;letter-spacing:-.7px}
+    .template-bee-horizon .pairing-intro,.template-bee-horizon .field-help,.template-bee-horizon .pairing-note{color:#9291a7}
+    .template-bee-horizon .text-field{height:49px;border-radius:14px;background:#f7f7f9;border-color:#ecebf5}
+    .template-bee-horizon .text-field:focus{border-color:#7774fa;box-shadow:0 0 0 4px #625bf61a}
+    .template-bee-horizon .settings-toggle{color:#514bd4}
+    .template-bee-horizon .pair-scan-button{min-height:54px;border-radius:16px;background:linear-gradient(110deg,#7774fa,#514bd4);box-shadow:0 9px 22px #5b56df42}
+    .template-bee-horizon .pending-card{border:1px solid #eeedff;border-radius:27px;background:#fff;color:#17172e;box-shadow:0 20px 60px #29248d35}
+    .template-bee-horizon .pending-card h1{color:#17172e}
+    .template-bee-horizon .pending-card>p{color:#85849e}
+    .template-bee-horizon .pending-status{background:#f0efff;color:#514bd4;border-radius:14px}
+    .template-bee-horizon .pending-help{color:#85849e}
+    .template-bee-horizon .app-version-footer{color:#ffffff99}
+    @media(max-width:600px){.template-bee-horizon .pairing-dialog{border-radius:25px 25px 0 0;align-self:end;max-height:92vh;overflow:auto}.template-bee-horizon .pairing-backdrop{align-items:end;padding:0}}
+
 `]
 })
 export class AppComponent implements OnInit, OnDestroy {
