@@ -50,11 +50,18 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Read app version
+        id: app-version
+        run: node -e "console.log('version=' + require('./package.json').version)" >> "$GITHUB_OUTPUT"
+
       - name: Build Angular application
         run: npm run build
 
       - name: Generate Android project
         run: npm run android:add
+
+      - name: Apply Android version metadata
+        run: npm run android:version
 
       - name: Sync Capacitor plugins and web assets
         run: npm run cap:sync
@@ -65,10 +72,15 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
+      - name: Name versioned APK
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk "artifacts/Bee-Devices-v${{ steps.app-version.outputs.version }}-build${{ github.run_number }}.apk"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: bee-devices-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: bee-devices-v${{ steps.app-version.outputs.version }}-build${{ github.run_number }}
+          path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 14

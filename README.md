@@ -121,6 +121,20 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 
 Ejecuta `npm run android:add` solo cuando todavía no exista la carpeta `android`.
 
+
+## Plantillas visuales de Bee Devices
+
+La aplicación incluye un sistema de plantillas compiladas dentro del APK. La aplicación base conserva autenticación, emparejamiento, permisos, sincronización y funcionalidades; cada plantilla define la composición visual y la navegación.
+
+Plantillas incluidas:
+
+- `menu-top` (predeterminada): botón de menú superior y panel de navegación a pantalla completa, con cierre en la esquina superior izquierda.
+- `menu-bottom`: botón inferior izquierdo, panel de navegación parcial que aparece desde abajo y cierre en la esquina superior derecha; además utiliza una composición de inicio compacta en tarjetas claras, distinta del panel principal amplio de `menu-top`.
+
+La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `menu-top`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
+
+El emparejamiento solicita un nombre obligatorio antes de habilitar el lector QR. La configuración de Bee Core permanece plegada y conserva la dirección API actual. La aprobación continúa realizándose en Bee Core y el dispositivo cambia automáticamente a la pantalla principal cuando recibe el estado activo.
+
 ## Desarrollo web
 
 ```powershell
@@ -157,3 +171,9 @@ La integración de Control Horario en Bee Devices está implementada en `main` y
 Los cambios de interfaz y cliente están integrados en Bee Devices. La autorización y el estado de fichaje permanecen bajo la autoridad de Bee Core. La prueba de instalación en un dispositivo Android físico ha sido confirmada por el usuario el 29 de noviembre de 2026.
 
 **Nota de diagnóstico:** el mensaje «the linker user does not have the required control horario role» se produjo al probar con un superadministrador; con un administrador funciona correctamente. No se considera una incidencia pendiente y no debe motivar cambios de autorización.
+
+## Versiones y compilaciones
+
+Bee Devices utiliza versionado semántico (`MAJOR.MINOR.PATCH`) y un número de build correlativo de GitHub Actions. La versión funcional se mantiene en `package.json`; cada build de CI recibe `github.run_number`; Android genera además un `versionCode` interno creciente basado en el momento de compilación. Los APK se publican como `Bee-Devices-v<version>-build<numero>.apk` y la aplicación muestra ambos valores en pantalla.
+
+La versión `1.0.0` es la línea inicial en desarrollo; no se considera release estable hasta su validación física y publicación formal. Consulta [VERSIONING.md](VERSIONING.md) para las reglas y el procedimiento, y [CHANGELOG.md](CHANGELOG.md) para el historial.
