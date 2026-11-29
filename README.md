@@ -124,14 +124,14 @@ Ejecuta `npm run android:add` solo cuando todavía no exista la carpeta `android
 
 ## Plantillas visuales de Bee Devices
 
-La aplicación incluye un sistema de plantillas compiladas dentro del APK. La aplicación base conserva autenticación, emparejamiento, permisos, sincronización y funcionalidades; cada plantilla define la composición visual y la navegación.
+La aplicación incluye un motor de plantillas compiladas dentro del APK. Bee Devices Core conserva autenticación, emparejamiento, permisos y sincronización; la presentación de las plantillas vive en el componente standalone `src/app/templates/device-template.component.ts`. El motor mantiene un contrato tipado y un registro (`template.types.ts` y `template.registry.ts`); la vista recibe el estado y comunica las acciones mediante inputs y outputs, sin apropiarse del cliente HTTP ni de la lógica de sesión.
 
 Plantillas incluidas:
 
 - `bee-horizon` — **Bee Horizon** (predeterminada): conserva el menú superior y el panel de navegación a pantalla completa.
 - `bee-compact` — **Bee Compact**: conserva el menú inferior izquierdo y el panel de navegación parcial desde abajo, con inicio compacto.
 
-La posición del menú es una propiedad independiente del identificador: Bee Horizon usa `menuPosition: top` y Bee Compact usa `menuPosition: bottom`. Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo aceptados como alias para no romper asignaciones existentes de Bee Core.
+La posición del menú es una propiedad independiente del identificador: Bee Horizon usa `menuPosition: top` y Bee Compact usa `menuPosition: bottom`. Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo aceptados como alias para no romper asignaciones existentes de Bee Core. La resolución está centralizada en el registro; la vista concreta está desacoplada de `app.component.ts` y se comunica con el núcleo mediante un contrato de propiedades y eventos.
 
 La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `bee-horizon`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
 
