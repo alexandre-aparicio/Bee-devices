@@ -174,6 +174,6 @@ Los cambios de interfaz y cliente están integrados en Bee Devices. La autorizac
 
 ## Versiones y compilaciones
 
-Bee Devices utiliza versionado semántico (`MAJOR.MINOR.PATCH`) y un número de build correlativo de GitHub Actions. La versión funcional se mantiene en `package.json`; cada build de CI recibe `github.run_number`, que también se aplica como `versionCode` de Android. Los APK se publican como `Bee-Devices-v<version>-build<numero>.apk` y la aplicación muestra ambos valores en pantalla.
+Bee Devices utiliza versionado semántico (`MAJOR.MINOR.PATCH`) y un número de build correlativo de GitHub Actions. La versión funcional se mantiene en `package.json`; cada build de CI recibe `github.run_number`; Android genera además un `versionCode` interno creciente basado en el momento de compilación. Los APK se publican como `Bee-Devices-v<version>-build<numero>.apk` y la aplicación muestra ambos valores en pantalla.
 
 La versión `1.0.0` es la línea inicial en desarrollo; no se considera release estable hasta su validación física y publicación formal. Consulta [VERSIONING.md](VERSIONING.md) para las reglas y el procedimiento, y [CHANGELOG.md](CHANGELOG.md) para el historial.
