@@ -283,15 +283,6 @@ export class ConnectedDevicesClient {
     }
   }
 
-  async unlink(): Promise<void> {
-    if (!this.credential || !this.deviceId) return;
-    await this.request("/connected-devices/device/unlink", {
-      method: "POST",
-      pairingSecret: this.credential,
-      body: { deviceId: this.deviceId }
-    });
-    this.clear();
-  }
 
   async restoreSession(): Promise<"unpaired" | "pending" | "active"> {
     const stored = await Preferences.get({ key: this.sessionKey });
