@@ -1,10 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { Component, ViewEncapsulation } from "@angular/core";
 import { TimeTrackingComponent } from "../../time-tracking.component";
+import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent], encapsulation: ViewEncapsulation.None,
  template: `
  <ng-container *ngIf="client.status === 'active'">
   <button class="horizon-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
@@ -13,10 +14,10 @@ import { DeviceTemplateBase } from "../device-template-base";
     <div class="horizon-menu-head"><div class="horizon-brand"><span class="horizon-logo"><svg viewBox="0 0 32 32"><path d="M16 3 27 9.5v13L16 29 5 22.5v-13L16 3Z"/><path d="m11 12 5-3 5 3v8l-5 3-5-3v-8Z"/></svg></span><span><b>BEE</b><small>DEVICES</small></span></div><button class="horizon-close" type="button" (click)="menuOpenChange.emit(false)" aria-label="Cerrar">×</button></div>
     <div class="horizon-user"><span class="horizon-avatar">{{initials}}</span><span><b>{{client.device?.name || deviceName}}</b><small>Dispositivo sincronizado</small></span><i></i></div>
     <p class="horizon-label">ESPACIO DE TRABAJO</p>
-    <button class="horizon-menu-item" [class.selected]="activeSection === 'home'" type="button" (click)="selectHome()"><span class="horizon-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg></span>Inicio <b>›</b></button>
+    <button class="horizon-menu-item" [class.selected]="activeSection === 'home'" type="button" (click)="selectHome()"><span class="horizon-icon"><bee-horizon-icon name="home" size="19"/></span>Inicio <b>›</b></button>
     <div class="horizon-group" *ngIf="canShowTimeTracking"><p class="horizon-label">CONTROL HORARIO</p>
-     <button class="horizon-menu-item" *ngIf="canClockIn || canClockOut" type="button" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" (click)="openTimeTracking('clock')"><span class="horizon-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Entrada / Salida <b>›</b></button>
-     <button class="horizon-menu-item" *ngIf="canRead" type="button" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" (click)="openTimeTracking('history')"><span class="horizon-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10l4 4v14H3V3h4Z"/><path d="M7 3v5h10M7 13h10M7 17h7"/></svg></span>Jornadas <b>›</b></button>
+     <button class="horizon-menu-item" *ngIf="canClockIn || canClockOut" type="button" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" (click)="openTimeTracking('clock')"><span class="horizon-icon"><bee-horizon-icon name="clock" size="19"/></span>Entrada / Salida <b>›</b></button>
+     <button class="horizon-menu-item" *ngIf="canRead" type="button" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" (click)="openTimeTracking('history')"><span class="horizon-icon"><bee-horizon-icon name="history" size="19"/></span>Jornadas <b>›</b></button>
     </div>
     <div class="horizon-menu-bottom"><div class="horizon-connected"><i></i><span><b>Conectado a Bee Core</b><small>{{client.capabilities.length}} permisos disponibles</small></span></div><button class="horizon-refresh" type="button" (click)="requestRefresh()" [disabled]="busy"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>Actualizar dispositivo</button></div>
    </nav>
