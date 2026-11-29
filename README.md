@@ -129,7 +129,7 @@ La aplicación incluye un sistema de plantillas compiladas dentro del APK. La ap
 Plantillas incluidas:
 
 - `menu-top` (predeterminada): botón de menú superior y panel de navegación a pantalla completa, con cierre en la esquina superior izquierda.
-- `menu-bottom`: botón inferior izquierdo y panel de navegación parcial que aparece desde abajo, con cierre en la esquina superior derecha.
+- `menu-bottom`: botón inferior izquierdo, panel de navegación parcial que aparece desde abajo y cierre en la esquina superior derecha; además utiliza una composición de inicio compacta en tarjetas claras, distinta del panel principal amplio de `menu-top`.
 
 La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `menu-top`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
 
