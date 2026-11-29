@@ -159,7 +159,9 @@ if (-not (Test-Path (Join-Path $RepoRoot "android"))) {
 }
 
 Write-Host ""
-Write-Host "[5/6] Compilando Angular y sincronizando Capacitor..." -ForegroundColor Yellow
+Write-Host "[5/6] Aplicando versión Android y compilando..." -ForegroundColor Yellow
+npm run android:version
+if ($LASTEXITCODE -ne 0) { throw "No se pudo aplicar la versión Android." }
 npm run cap:sync
 if ($LASTEXITCODE -ne 0) { throw "La compilación/sincronización de Capacitor ha fallado." }
 
