@@ -1,4 +1,6 @@
-export type DeviceTemplateId = "menu-top" | "menu-bottom";
+export type DeviceTemplateId = "bee-horizon" | "bee-compact";
+
+export type LegacyDeviceTemplateId = "menu-top" | "menu-bottom";
 
 export interface DeviceTemplateDefinition {
   id: DeviceTemplateId;
@@ -9,20 +11,20 @@ export interface DeviceTemplateDefinition {
   homeComposition: "hero-cards" | "compact-list";
 }
 
-/** Catálogo compilado dentro del APK. Bee Core solo asigna un identificador. */
+/** Plantillas compiladas en el APK. La posición del menú es una propiedad, no el nombre. */
 export const DEVICE_TEMPLATES: Record<DeviceTemplateId, DeviceTemplateDefinition> = {
-  "menu-top": {
-    id: "menu-top",
-    name: "Menu Top",
-    description: "Navegación a pantalla completa desde la parte superior.",
+  "bee-horizon": {
+    id: "bee-horizon",
+    name: "Bee Horizon",
+    description: "Experiencia amplia con navegación superior a pantalla completa.",
     menuPosition: "top",
     menuPresentation: "fullscreen",
     homeComposition: "hero-cards"
   },
-  "menu-bottom": {
-    id: "menu-bottom",
-    name: "Menu Bottom",
-    description: "Navegación compacta desde la esquina inferior izquierda.",
+  "bee-compact": {
+    id: "bee-compact",
+    name: "Bee Compact",
+    description: "Experiencia compacta con navegación desde la parte inferior.",
     menuPosition: "bottom",
     menuPresentation: "half-screen",
     homeComposition: "compact-list"
