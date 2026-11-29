@@ -218,6 +218,22 @@ import { resolveDeviceTemplate } from "./templates/template.registry";
     @keyframes pending-pulse{50%{transform:scale(.75);box-shadow:0 0 0 15px #f1bd6110,0 0 40px #f1bd61aa}}
     @keyframes menu-diagonal{from{clip-path:polygon(100% 0,100% 0,100% 0,100% 0);opacity:.5}to{clip-path:polygon(100% 0,100% 100%,0 100%,0 0);opacity:1}}
     @keyframes menu-half-rise{from{transform:translate(-12px,100%);opacity:.3}to{transform:translate(0,0);opacity:1}}
+    /* Segunda plantilla: composición de inicio compacta y clara, no solo otro menú. */
+    .template-menu-bottom{background:#f1f3f9;color:#252943}
+    .template-menu-bottom .device-home{width:min(690px,calc(100% - 32px));padding-top:25px}
+    .template-menu-bottom .device-welcome{padding:25px 25px 22px;background:#fff;color:#252943;border:1px solid #e6e9f2;border-radius:20px;box-shadow:0 10px 28px #2529430a}
+    .template-menu-bottom .device-welcome:after{width:125px;height:125px;right:-42px;top:-50px;border-color:#625bf626;box-shadow:0 0 0 18px #625bf60a,0 0 0 38px #625bf606}
+    .template-menu-bottom .device-welcome .onboarding-kicker{color:#7d83a0}
+    .template-menu-bottom .device-welcome h1{font-size:clamp(27px,4.8vw,36px);color:#252943;letter-spacing:-1.3px}
+    .template-menu-bottom .device-welcome h1 em{color:#625bf6}
+    .template-menu-bottom .device-welcome>p:not(.onboarding-kicker){color:#858ba1;max-width:390px}
+    .template-menu-bottom .device-connected-pill{background:#eafaf6;border-color:#d4f1e8;color:#208a76}
+    .template-menu-bottom .device-connected-pill span{background:#28b99b}
+    .template-menu-bottom .device-actions{grid-template-columns:1fr;gap:10px;margin-top:14px}
+    .template-menu-bottom .device-action-card{min-height:76px;padding:13px 16px;border-radius:14px;box-shadow:none}
+    .template-menu-bottom .device-action-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px}
+    .template-menu-bottom .device-permissions{margin-top:14px;border-radius:15px;box-shadow:none;padding:18px}
+    .template-menu-bottom .device-permissions h2{font-size:16px}
     @media(max-width:600px){.pairing-dialog{padding:32px 22px 24px}.device-home,.device-page{width:calc(100% - 28px);padding-top:18px}.device-welcome{padding:30px 23px;border-radius:20px}.device-actions{grid-template-columns:1fr}.menu-top-panel{padding:90px 25px 35px}.menu-top-brand{margin-bottom:45px}.menu-top-panel .menu-item{font-size:15px}.menu-bottom-panel{width:calc(100% - 24px);margin-left:12px;height:54vh}.device-permissions{padding:18px}.onboarding-content h1{font-size:36px}}
     @media(prefers-reduced-motion:reduce){.pairing-backdrop,.pairing-dialog,.pending-orbit span,.menu-top-panel,.menu-bottom-panel{animation:none!important;transition:none!important}}
 `]
