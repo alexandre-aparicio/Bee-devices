@@ -11,6 +11,7 @@ export type DeviceProfile = {
   status: string;
   grantedCapabilities: string[];
   lastSeenAt?: string | null;
+  templateId?: string;
 };
 
 type PairResult = {
@@ -31,7 +32,7 @@ type PairStatus = {
   availablePermissions?: ConnectorPermission[];
 };
 
-type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorPermission[] };
+type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorPermission[]; appearance?: { templateId?: string | null } | null };
 
 @Injectable({ providedIn: "root" })
 export class ConnectedDevicesClient {
@@ -45,6 +46,8 @@ export class ConnectedDevicesClient {
   device: DeviceProfile | null = null;
   capabilities: string[] = [];
   permissions: ConnectorPermission[] = [];
+  /** Plantilla local por defecto cuando Bee Core no asigna una. */
+  templateId = "menu-top";
 
   setBaseUrl(value: string): void {
     const parsed = new URL(value.trim());
@@ -248,6 +251,8 @@ export class ConnectedDevicesClient {
       }
       this.device = result.device;
       this.deviceId = result.device.id;
+      const requestedTemplate = result.appearance?.templateId || result.device.templateId || "";
+      this.templateId = requestedTemplate === "menu-bottom" ? "menu-bottom" : "menu-top";
       this.setPermissions(result.availablePermissions ?? []);
       this.capabilities = Array.isArray(result.device.grantedCapabilities)
         ? result.device.grantedCapabilities
@@ -344,6 +349,7 @@ export class ConnectedDevicesClient {
     this.device = null;
     this.capabilities = [];
     this.permissions = [];
+    this.templateId = "menu-top";
     this.status = "unpaired";
   }
 }
