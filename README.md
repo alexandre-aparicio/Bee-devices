@@ -122,18 +122,26 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 Ejecuta `npm run android:add` solo cuando todavía no exista la carpeta `android`.
 
 
-## Plantillas visuales de Bee Devices
+## Motor y plantillas visuales
 
-La aplicación incluye un sistema de plantillas compiladas dentro del APK. La aplicación base conserva autenticación, emparejamiento, permisos, sincronización y funcionalidades; cada plantilla define la composición visual y la navegación.
+Bee Devices contiene un motor de plantillas y dos implementaciones visuales standalone e independientes:
 
-Plantillas incluidas:
+- **Bee Horizon** (`bee-horizon`): navegación superior, menú a pantalla completa y composición de inicio amplia. Código en `src/app/templates/bee-horizon/bee-horizon-template.component.ts`.
+- **Bee Compact** (`bee-compact`): activador inferior, menú parcial ascendente y composición de inicio compacta. Código en `src/app/templates/bee-compact/bee-compact-template.component.ts`.
 
-- `menu-top` (predeterminada): botón de menú superior y panel de navegación a pantalla completa, con cierre en la esquina superior izquierda.
-- `menu-bottom`: botón inferior izquierdo, panel de navegación parcial que aparece desde abajo y cierre en la esquina superior derecha; además utiliza una composición de inicio compacta en tarjetas claras, distinta del panel principal amplio de `menu-top`.
+### Separación de responsabilidades
 
-La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `menu-top`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
+- `template.types.ts`: contrato tipado y catálogo de plantillas.
+- `template.registry.ts`: resolución de identificadores actuales y alias históricos.
+- `device-template.component.ts`: host del motor; monta uno de los dos componentes y no contiene presentación.
+- `device-template-base.ts`: contrato compartido de estado y eventos, sin markup ni CSS.
+- `bee-horizon/` y `bee-compact/`: cada carpeta contiene su componente, estructura visual y estilos exclusivos.
 
-El emparejamiento solicita un nombre obligatorio antes de habilitar el lector QR. La configuración de Bee Core permanece plegada y conserva la dirección API actual. La aprobación continúa realizándose en Bee Core y el dispositivo cambia automáticamente a la pantalla principal cuando recibe el estado activo.
+Bee Devices Core conserva autenticación, emparejamiento, permisos, sincronización y operaciones de API. Las plantillas reciben estado mediante inputs y solicitan operaciones mediante outputs; no acceden directamente a la sesión ni realizan llamadas HTTP.
+
+Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo alias de `bee-horizon` y `bee-compact`. Si no hay asignación o el identificador es desconocido, se utiliza Bee Horizon.
+
+La selección se obtiene de `appearance.templateId` en `GET /connected-devices/device/me`, con compatibilidad para `device.templateId` y `templateId`.
 
 ## Desarrollo web
 

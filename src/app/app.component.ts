@@ -5,18 +5,18 @@ import { BarcodeFormat, BarcodeScanner } from "@capacitor-mlkit/barcode-scanning
 import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
-import { TimeTrackingComponent } from "./time-tracking.component";
+import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, TimeTrackingComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active'">
-        <button *ngIf="activeTemplate.id === 'menu-top'" type="button" class="menu-trigger" (click)="menuOpen = true" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+        <button *ngIf="activeTemplate.id === 'bee-horizon'" type="button" class="menu-trigger" (click)="menuOpen = true" aria-label="Abrir menú"><span></span><span></span><span></span></button>
         <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div class="brand-copy"><span>BEE PROJECTS</span><strong>Devices</strong></div></div>
         <div class="connection-state connected"><i></i> SINCRONIZADO</div>
       </header>
@@ -74,63 +74,21 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         </div>
       </main>
 
-      <ng-container *ngIf="client.status === 'active'">
-        <button *ngIf="activeTemplate.id === 'menu-bottom'" type="button" class="bottom-menu-trigger" (click)="menuOpen = true" aria-label="Abrir menú"><span></span><span></span><span></span></button>
-
-        <div class="menu-backdrop menu-top-backdrop" *ngIf="menuOpen && activeTemplate.id === 'menu-top'" (click)="menuOpen = false">
-          <nav class="app-menu menu-top-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
-            <button type="button" class="menu-close top-close" (click)="menuOpen = false" aria-label="Cerrar menú">×</button>
-            <div class="menu-top-brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>BEE PROJECTS</span></div>
-            <p class="menu-eyebrow">NAVEGACIÓN</p>
-            <button type="button" class="menu-item" [class.selected]="activeSection === 'home'" (click)="activeSection = 'home'; menuOpen = false"><span class="menu-item-icon">⌂</span><span>Inicio</span><span class="menu-chevron">↗</span></button>
-            <div class="menu-group" *ngIf="canShowTimeTracking">
-              <p class="menu-group-title">CONTROL HORARIO</p>
-              <button *ngIf="canClockIn || canClockOut" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" (click)="openTimeTracking('clock')"><span class="menu-item-icon">◷</span><span>Entrada / Salida</span><span class="menu-chevron">↗</span></button>
-              <button *ngIf="canRead" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" (click)="openTimeTracking('history')"><span class="menu-item-icon">▤</span><span>Jornadas</span><span class="menu-chevron">↗</span></button>
-            </div>
-            <div class="menu-bottom-caption">BEE DEVICES <span>·</span> {{ client.device?.name || deviceName }}</div>
-          </nav>
-        </div>
-
-        <div class="menu-backdrop menu-bottom-backdrop" *ngIf="menuOpen && activeTemplate.id === 'menu-bottom'" (click)="menuOpen = false">
-          <nav class="app-menu menu-bottom-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
-            <button type="button" class="menu-close bottom-close" (click)="menuOpen = false" aria-label="Cerrar menú">×</button>
-            <p class="menu-eyebrow">BEE DEVICES · MENÚ</p>
-            <button type="button" class="menu-item" [class.selected]="activeSection === 'home'" (click)="activeSection = 'home'; menuOpen = false"><span class="menu-item-icon">⌂</span><span>Inicio</span><span class="menu-chevron">›</span></button>
-            <div class="menu-group" *ngIf="canShowTimeTracking">
-              <p class="menu-group-title">CONTROL HORARIO</p>
-              <button *ngIf="canClockIn || canClockOut" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" (click)="openTimeTracking('clock')"><span class="menu-item-icon">◷</span><span>Entrada / Salida</span><span class="menu-chevron">›</span></button>
-              <button *ngIf="canRead" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" (click)="openTimeTracking('history')"><span class="menu-item-icon">▤</span><span>Jornadas</span><span class="menu-chevron">›</span></button>
-            </div>
-            <div class="menu-bottom-caption">Sesión sincronizada · Bee Core</div>
-          </nav>
-        </div>
-
-        <main class="device-home" *ngIf="activeSection === 'home'">
-          <section class="device-welcome">
-            <p class="onboarding-kicker">ESPACIO DE TRABAJO</p>
-            <h1>Hola, <em>{{ client.device?.name || deviceName }}</em></h1>
-            <p>Tu dispositivo está sincronizado y listo para trabajar.</p>
-            <div class="device-connected-pill"><span></span> CONECTADO A BEE CORE</div>
-          </section>
-          <section class="device-actions">
-            <button *ngIf="canClockIn || canClockOut" type="button" class="device-action-card" (click)="openTimeTracking('clock')"><span class="device-action-icon">◷</span><span><strong>Entrada / Salida</strong><small>Gestiona tu jornada laboral</small></span><b>↗</b></button>
-            <button *ngIf="canRead" type="button" class="device-action-card" (click)="openTimeTracking('history')"><span class="device-action-icon">▤</span><span><strong>Jornadas</strong><small>Consulta tu historial de actividad</small></span><b>↗</b></button>
-            <div class="device-no-actions" *ngIf="!canShowTimeTracking"><span>✓</span><div><strong>Dispositivo sincronizado</strong><p>Tu administrador todavía no ha asignado funcionalidades a este dispositivo.</p></div></div>
-          </section>
-          <section class="device-permissions">
-            <div><span class="onboarding-kicker">ESTADO DEL DISPOSITIVO</span><h2>Todo en orden</h2></div>
-            <span class="permission-count">{{ client.capabilities.length }} permisos</span>
-            <div class="capability-list" *ngIf="client.capabilities.length; else noCapabilities"><span class="capability-badge" *ngFor="let capability of client.capabilities"><span>✓</span>{{ capabilityLabel(capability) }}</span></div>
-            <ng-template #noCapabilities><p class="empty-permissions">No hay permisos asignados actualmente.</p></ng-template>
-            <div class="device-management"><button type="button" (click)="refresh()" [disabled]="busy">Actualizar</button><button type="button" class="unlink-action" (click)="unlink()" [disabled]="busy">Desvincular</button></div>
-          </section>
-        </main>
-        <main class="device-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking">
-          <button type="button" class="back-home" (click)="activeSection = 'home'">← Volver al inicio</button>
-          <bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking>
-        </main>
-      </ng-container>
+      <bee-device-template
+        *ngIf="client.status === 'active'"
+        [templateId]="activeTemplate.id"
+        [client]="client"
+        [busy]="busy"
+        [deviceName]="deviceName"
+        [activeSection]="activeSection"
+        [timeTrackingView]="timeTrackingView"
+        [menuOpen]="menuOpen"
+        (activeSectionChange)="activeSection = $event"
+        (timeTrackingViewChange)="timeTrackingView = $event"
+        (menuOpenChange)="menuOpen = $event"
+        (refreshRequested)="refresh()"
+        (unlinkRequested)="unlink()"
+      ></bee-device-template>
       <footer class="app-version-footer">Bee Devices v{{ appVersion }} · build {{ appBuild }}</footer>
     </div>
 `,
@@ -187,22 +145,22 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
     .pair-scan-button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}.pair-scan-button .button-arrow{color:#fff;margin-left:auto}.scan-icon{font-size:24px}.pairing-note{margin:14px 0 0;color:#a0a4b5;font-size:10px}.pairing-error{color:#c94c60;font-size:11px;line-height:1.5}
     .pending-screen{background:radial-gradient(circle at 50% 30%,#30365f 0,transparent 42%),#141832}.pending-card{width:min(440px,100%);text-align:center;padding:35px 25px}.pending-orbit{width:92px;height:92px;border:1px solid #ffffff2c;border-radius:50%;margin:0 auto 28px;display:grid;place-items:center;position:relative}.pending-orbit:before,.pending-orbit:after{content:"";position:absolute;inset:10px;border:1px solid #ffffff26;border-radius:50%}.pending-orbit span{width:16px;height:16px;border-radius:50%;background:#f1bd61;box-shadow:0 0 0 10px #f1bd6120,0 0 30px #f1bd6180;animation:pending-pulse 1.8s ease-in-out infinite}
     .pending-card h1{font-size:30px;letter-spacing:-1px;margin:0 0 10px}.pending-card>p:not(.onboarding-kicker){color:#b9bfd8;font-size:12px;line-height:1.7}.pending-status{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;margin:18px 0 4px;border:1px solid #f1bd6144;background:#f1bd6110;border-radius:30px;color:#f5d18d;font-size:11px}.pending-pulse{width:7px;height:7px;border-radius:50%;background:#f1bd61;box-shadow:0 0 0 4px #f1bd6120}.pending-help{max-width:350px;margin:12px auto 22px}.pending-server{display:flex;align-items:center;justify-content:center;gap:8px;color:#9098ba;font-size:10px}
-    .topbar{position:relative}.template-menu-top .topbar{justify-content:flex-start}.template-menu-top .connection-state{margin-left:auto}
+    .topbar{position:relative}.template-bee-horizon .topbar{justify-content:flex-start}.template-bee-horizon .connection-state{margin-left:auto}
     .menu-backdrop{position:fixed;inset:0;z-index:900;background:#10132fbb;display:flex;backdrop-filter:blur(7px)}
-    .menu-top-backdrop{align-items:stretch;justify-content:stretch}.menu-top-panel{position:relative;width:100%;height:100%;max-height:none;overflow:auto;border-radius:0;padding:100px clamp(28px,9vw,120px) 50px;background:linear-gradient(135deg,#151932 0%,#24294d 55%,#4545a0 100%);color:#fff;box-shadow:none;animation:menu-diagonal .42s cubic-bezier(.2,.8,.2,1) both}
+    .bee-horizon-backdrop{align-items:stretch;justify-content:stretch}.bee-horizon-panel{position:relative;width:100%;height:100%;max-height:none;overflow:auto;border-radius:0;padding:100px clamp(28px,9vw,120px) 50px;background:linear-gradient(135deg,#151932 0%,#24294d 55%,#4545a0 100%);color:#fff;box-shadow:none;animation:menu-diagonal .42s cubic-bezier(.2,.8,.2,1) both}
     .menu-close{position:absolute;width:43px;height:43px;border:1px solid #ffffff30;border-radius:13px;background:#ffffff12;color:#fff;font-size:29px;line-height:1;cursor:pointer}
-    .top-close{top:26px;left:26px}.menu-top-brand{display:flex;align-items:center;gap:12px;color:#c5c9e6;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:65px}
+    .top-close{top:26px;left:26px}.bee-horizon-brand{display:flex;align-items:center;gap:12px;color:#c5c9e6;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:65px}
     .menu-eyebrow,.menu-group-title{font-size:9px;letter-spacing:2px;font-weight:900;color:#8ee9dc;margin:0 0 14px}
-    .menu-top-panel .menu-item{max-width:680px;min-height:68px;margin:5px 0;padding:0 17px;border-radius:15px;color:#fff;font-size:17px;border:1px solid transparent}
-    .menu-top-panel .menu-item.selected,.menu-top-panel .menu-item:hover{background:#ffffff12;border-color:#ffffff20;color:#fff}
-    .menu-top-panel .menu-item-icon{width:40px;height:40px;background:#ffffff16;color:#8ee9dc;font-size:21px}.menu-chevron{margin-left:auto;color:#8ee9dc;font-size:18px}
-    .menu-top-panel .menu-group{max-width:680px;margin-top:28px;padding-top:25px;border-color:#ffffff20}.menu-top-panel .menu-group-title{padding-left:4px}
-    .menu-bottom-caption{margin-top:50px;color:#8e96b8;font-size:9px;letter-spacing:1.5px;font-weight:850}.menu-bottom-caption span{color:#50ddc9}
-    .menu-bottom-backdrop{align-items:flex-end;justify-content:flex-start;background:#11142b80}.menu-bottom-panel{position:relative;width:min(88%,440px);height:min(54vh,520px);min-height:340px;max-height:70vh;overflow:auto;margin:0 0 max(18px,env(safe-area-inset-bottom)) 16px;padding:58px 22px 24px;border-radius:24px;background:#fff;box-shadow:0 20px 70px #080a1f55;animation:menu-half-rise .34s cubic-bezier(.2,.8,.2,1) both}
-    .bottom-close{top:14px;right:14px;background:#f0efff;color:#5b55e8;border:0}.menu-bottom-panel .menu-eyebrow{color:#9297aa;margin-bottom:20px}
-    .menu-bottom-panel .menu-item{min-height:52px;margin:4px 0;border-radius:13px;color:#303550;font-size:13px}.menu-bottom-panel .menu-item.selected{background:#f0efff;color:#514bd4}
-    .menu-bottom-panel .menu-item-icon{width:34px;height:34px;background:#efefff;color:#625bf6}.menu-bottom-panel .menu-chevron{color:#625bf6}
-    .menu-bottom-panel .menu-group{margin-top:12px;padding-top:18px;border-color:#eceef5}.menu-bottom-panel .menu-group-title{color:#9297aa;padding-left:13px}
+    .bee-horizon-panel .menu-item{max-width:680px;min-height:68px;margin:5px 0;padding:0 17px;border-radius:15px;color:#fff;font-size:17px;border:1px solid transparent}
+    .bee-horizon-panel .menu-item.selected,.bee-horizon-panel .menu-item:hover{background:#ffffff12;border-color:#ffffff20;color:#fff}
+    .bee-horizon-panel .menu-item-icon{width:40px;height:40px;background:#ffffff16;color:#8ee9dc;font-size:21px}.menu-chevron{margin-left:auto;color:#8ee9dc;font-size:18px}
+    .bee-horizon-panel .menu-group{max-width:680px;margin-top:28px;padding-top:25px;border-color:#ffffff20}.bee-horizon-panel .menu-group-title{padding-left:4px}
+    .bee-compact-caption{margin-top:50px;color:#8e96b8;font-size:9px;letter-spacing:1.5px;font-weight:850}.bee-compact-caption span{color:#50ddc9}
+    .bee-compact-backdrop{align-items:flex-end;justify-content:flex-start;background:#11142b80}.bee-compact-panel{position:relative;width:min(88%,440px);height:min(54vh,520px);min-height:340px;max-height:70vh;overflow:auto;margin:0 0 max(18px,env(safe-area-inset-bottom)) 16px;padding:58px 22px 24px;border-radius:24px;background:#fff;box-shadow:0 20px 70px #080a1f55;animation:menu-half-rise .34s cubic-bezier(.2,.8,.2,1) both}
+    .bottom-close{top:14px;right:14px;background:#f0efff;color:#5b55e8;border:0}.bee-compact-panel .menu-eyebrow{color:#9297aa;margin-bottom:20px}
+    .bee-compact-panel .menu-item{min-height:52px;margin:4px 0;border-radius:13px;color:#303550;font-size:13px}.bee-compact-panel .menu-item.selected{background:#f0efff;color:#514bd4}
+    .bee-compact-panel .menu-item-icon{width:34px;height:34px;background:#efefff;color:#625bf6}.bee-compact-panel .menu-chevron{color:#625bf6}
+    .bee-compact-panel .menu-group{margin-top:12px;padding-top:18px;border-color:#eceef5}.bee-compact-panel .menu-group-title{color:#9297aa;padding-left:13px}
     .bottom-menu-trigger{position:fixed;z-index:800;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border:0;border-radius:19px;background:linear-gradient(145deg,#7069ff,#514bd4);box-shadow:0 12px 30px #312c9c55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
     .bottom-menu-trigger span{width:19px;height:2px;border-radius:3px;background:#fff}
     .device-home,.device-page{width:min(850px,calc(100% - 32px));margin:0 auto;padding:34px 0 100px}.device-welcome{position:relative;overflow:hidden;padding:38px 34px;border-radius:25px;background:linear-gradient(120deg,#20264a,#3f43a0);color:#fff}
@@ -215,31 +173,31 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
     .device-no-actions{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:20px;border-radius:15px;background:#fff;border:1px solid #e8eaf2;color:#333954}.device-no-actions>span{width:38px;height:38px;border-radius:12px;background:#e8faf5;color:#1c9b82;display:grid;place-items:center}.device-no-actions strong{font-size:12px}.device-no-actions p{margin:5px 0 0;color:#858ba1;font-size:11px}
     .device-permissions{margin-top:20px;padding:23px;border:1px solid #e8eaf2;border-radius:18px;background:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:13px}.device-permissions>div:first-child{margin-right:auto}.device-permissions h2{font-size:18px;margin:5px 0 0;color:#292e4b}.device-permissions .onboarding-kicker{color:#8c91a6;font-size:8px}.permission-count{border-radius:20px;background:#eafaf6;color:#1c9b82;padding:7px 11px;font-size:10px;font-weight:850}.capability-list{display:flex;flex-wrap:wrap;gap:8px;width:100%}.capability-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #ccefe5;background:#effbf7;color:#237e6d;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:800}.capability-badge span{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#d6f5e9;color:#169a7e}
     .empty-permissions{width:100%;color:#858ba1;font-size:11px}.device-management{width:100%;display:flex;gap:10px;padding-top:12px;border-top:1px solid #eff0f5}.device-management button,.back-home{border:0;border-radius:9px;padding:10px 13px;background:#f0efff;color:#5b55e8;font-size:10px;font-weight:850;cursor:pointer}.device-management .unlink-action{background:#fff1f3;color:#ca5368}
-    .back-home{margin:0 0 15px}.device-page bee-time-tracking{display:block}.template-menu-top .device-home{padding-top:38px}
+    .back-home{margin:0 0 15px}.device-page bee-time-tracking{display:block}.template-bee-horizon .device-home{padding-top:38px}
     @keyframes pair-fade{from{opacity:0}to{opacity:1}}@keyframes pair-rise{from{transform:translateY(22px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
     @keyframes pending-pulse{50%{transform:scale(.75);box-shadow:0 0 0 15px #f1bd6110,0 0 40px #f1bd61aa}}
     @keyframes menu-diagonal{from{clip-path:polygon(100% 0,100% 0,100% 0,100% 0);opacity:.5}to{clip-path:polygon(100% 0,100% 100%,0 100%,0 0);opacity:1}}
     @keyframes menu-half-rise{from{transform:translate(-12px,100%);opacity:.3}to{transform:translate(0,0);opacity:1}}
     /* Segunda plantilla: composición de inicio compacta y clara, no solo otro menú. */
-    .template-menu-bottom{background:#f1f3f9;color:#252943}
-    .template-menu-bottom .device-home{width:min(690px,calc(100% - 32px));padding-top:25px}
-    .template-menu-bottom .device-welcome{padding:25px 25px 22px;background:#fff;color:#252943;border:1px solid #e6e9f2;border-radius:20px;box-shadow:0 10px 28px #2529430a}
-    .template-menu-bottom .device-welcome:after{width:125px;height:125px;right:-42px;top:-50px;border-color:#625bf626;box-shadow:0 0 0 18px #625bf60a,0 0 0 38px #625bf606}
-    .template-menu-bottom .device-welcome .onboarding-kicker{color:#7d83a0}
-    .template-menu-bottom .device-welcome h1{font-size:clamp(27px,4.8vw,36px);color:#252943;letter-spacing:-1.3px}
-    .template-menu-bottom .device-welcome h1 em{color:#625bf6}
-    .template-menu-bottom .device-welcome>p:not(.onboarding-kicker){color:#858ba1;max-width:390px}
-    .template-menu-bottom .device-connected-pill{background:#eafaf6;border-color:#d4f1e8;color:#208a76}
-    .template-menu-bottom .device-connected-pill span{background:#28b99b}
-    .template-menu-bottom .device-actions{grid-template-columns:1fr;gap:10px;margin-top:14px}
-    .template-menu-bottom .device-action-card{min-height:76px;padding:13px 16px;border-radius:14px;box-shadow:none}
-    .template-menu-bottom .device-action-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px}
-    .template-menu-bottom .device-permissions{margin-top:14px;border-radius:15px;box-shadow:none;padding:18px}
-    .template-menu-bottom .device-permissions h2{font-size:16px}
-    @media(max-width:600px){.pairing-dialog{padding:32px 22px 24px}.device-home,.device-page{width:calc(100% - 28px);padding-top:18px}.device-welcome{padding:30px 23px;border-radius:20px}.device-actions{grid-template-columns:1fr}.menu-top-panel{padding:90px 25px 35px}.menu-top-brand{margin-bottom:45px}.menu-top-panel .menu-item{font-size:15px}.menu-bottom-panel{width:calc(100% - 24px);margin-left:12px;height:54vh}.device-permissions{padding:18px}.onboarding-content h1{font-size:36px}}
+    .template-bee-compact{background:#f1f3f9;color:#252943}
+    .template-bee-compact .device-home{width:min(690px,calc(100% - 32px));padding-top:25px}
+    .template-bee-compact .device-welcome{padding:25px 25px 22px;background:#fff;color:#252943;border:1px solid #e6e9f2;border-radius:20px;box-shadow:0 10px 28px #2529430a}
+    .template-bee-compact .device-welcome:after{width:125px;height:125px;right:-42px;top:-50px;border-color:#625bf626;box-shadow:0 0 0 18px #625bf60a,0 0 0 38px #625bf606}
+    .template-bee-compact .device-welcome .onboarding-kicker{color:#7d83a0}
+    .template-bee-compact .device-welcome h1{font-size:clamp(27px,4.8vw,36px);color:#252943;letter-spacing:-1.3px}
+    .template-bee-compact .device-welcome h1 em{color:#625bf6}
+    .template-bee-compact .device-welcome>p:not(.onboarding-kicker){color:#858ba1;max-width:390px}
+    .template-bee-compact .device-connected-pill{background:#eafaf6;border-color:#d4f1e8;color:#208a76}
+    .template-bee-compact .device-connected-pill span{background:#28b99b}
+    .template-bee-compact .device-actions{grid-template-columns:1fr;gap:10px;margin-top:14px}
+    .template-bee-compact .device-action-card{min-height:76px;padding:13px 16px;border-radius:14px;box-shadow:none}
+    .template-bee-compact .device-action-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px}
+    .template-bee-compact .device-permissions{margin-top:14px;border-radius:15px;box-shadow:none;padding:18px}
+    .template-bee-compact .device-permissions h2{font-size:16px}
+    @media(max-width:600px){.pairing-dialog{padding:32px 22px 24px}.device-home,.device-page{width:calc(100% - 28px);padding-top:18px}.device-welcome{padding:30px 23px;border-radius:20px}.device-actions{grid-template-columns:1fr}.bee-horizon-panel{padding:90px 25px 35px}.bee-horizon-brand{margin-bottom:45px}.bee-horizon-panel .menu-item{font-size:15px}.bee-compact-panel{width:calc(100% - 24px);margin-left:12px;height:54vh}.device-permissions{padding:18px}.onboarding-content h1{font-size:36px}}
     .app-version-footer{padding:10px 16px 14px;text-align:center;color:#969bb1;font-size:9px;letter-spacing:.5px;font-weight:700;opacity:.8}
-    .template-menu-bottom .app-version-footer{color:#858ba1}
-    @media(prefers-reduced-motion:reduce){.pairing-backdrop,.pairing-dialog,.pending-orbit span,.menu-top-panel,.menu-bottom-panel{animation:none!important;transition:none!important}}
+    .template-bee-compact .app-version-footer{color:#858ba1}
+    @media(prefers-reduced-motion:reduce){.pairing-backdrop,.pairing-dialog,.pending-orbit span,.bee-horizon-panel,.bee-compact-panel{animation:none!important;transition:none!important}}
 `]
 })
 export class AppComponent implements OnInit, OnDestroy {
