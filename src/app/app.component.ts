@@ -21,17 +21,44 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         <div class="connection-state connected"><i></i> SINCRONIZADO</div>
       </header>
 
-      <main class="onboarding-screen" *ngIf="client.status === 'unpaired'">
-        <div class="onboarding-brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>BEE PROJECTS</span></div>
-        <div class="onboarding-content">
-          <div class="onboarding-symbol"><span></span><span></span><span></span></div>
-          <p class="onboarding-kicker">BEE DEVICES</p>
-          <h1>Tu espacio de trabajo,<br><em>siempre conectado.</em></h1>
-          <p class="onboarding-description">Sincroniza este dispositivo con Bee Core para comenzar a utilizar las herramientas autorizadas por tu empresa.</p>
-          <button type="button" class="primary-button sync-button" (click)="openPairing()" [disabled]="busy"><span class="button-icon">⌁</span> Sincroniza <span class="button-arrow">↗</span></button>
-          <p class="onboarding-security">Conexión segura · Permisos gestionados por Bee Core</p>
-        </div>
-        <footer class="onboarding-footer">BEE PROJECTS <span>·</span> DEVICES</footer>
+      <main class="linking-screen" *ngIf="client.status === 'unpaired'">
+        <header class="linking-header">
+          <div class="linking-heading"><h1>Bee Device</h1><p>Vinculación</p></div>
+          <button class="linking-info" type="button" aria-label="Información" title="Información sobre la vinculación">i</button>
+        </header>
+        <section class="linking-card">
+          <div class="linking-illustration" aria-hidden="true">
+            <svg viewBox="0 0 360 260" role="img">
+              <ellipse cx="153" cy="204" rx="91" ry="17" fill="#dfe2e8" opacity=".58"/>
+              <path d="M75 102c28-42 91-59 142-32M99 100c26-30 70-41 107-24" fill="none" stroke="#e8eaed" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M227 95c35 28 38 79 9 111M245 120c18 26 15 58-5 80" fill="none" stroke="#e8eaed" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M160 130 260 70" stroke="#969dab" stroke-width="2.5" stroke-dasharray="6 7" fill="none"/>
+              <circle cx="266" cy="68" r="27" fill="#fff0d4"/><path d="m254 56 24 24m-3-26-23 23" stroke="#c58b3b" stroke-width="3" stroke-linecap="round"/><path d="M258 55c-5 5-5 11 0 15m12-1c5-5 5-11 0-15" fill="none" stroke="#c58b3b" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="m194 91-4-10m16 7 3-10m-23 23-10-4m31 1 9-5" stroke="#c7cbd3" stroke-width="2" stroke-linecap="round"/>
+              <g transform="translate(52 94)">
+                <path d="M20 53 89 30c12-4 23-4 34 1l61 28c10 5 15 15 12 26l-12 44c-3 11-11 19-22 23l-67 23c-12 4-25 3-36-3L9 144c-8-5-12-15-9-24l8-47c1-9 5-15 12-20Z" fill="#cbd0da" stroke="#858d9d" stroke-width="2.5"/>
+                <path d="m19 53 69-22c12-4 23-3 34 2l60 28c9 4 12 12 9 21l-10 34c-3 9-10 16-20 19l-66 22c-11 4-22 3-32-2L13 129c-8-4-11-12-9-21l7-39c1-8 3-13 8-16Z" fill="#eef0f4" stroke="#858d9d" stroke-width="2.2"/>
+                <path d="m35 58 51-16c9-3 17-2 26 2l44 21c7 3 9 8 7 15l-7 24c-2 7-8 12-15 15l-49 16c-9 3-17 2-25-2L28 113c-6-3-8-9-7-15l5-27c1-6 4-10 9-13Z" fill="#f8f9fb" stroke="#b6bdc9" stroke-width="1.8"/>
+                <path d="m28 143 15 8c5 3 10 4 15 4" fill="none" stroke="#b2b9c5" stroke-width="2"/>
+                <rect x="26" y="146" width="21" height="10" rx="5" fill="#7e8797" transform="rotate(18 26 146)"/>
+                <g transform="translate(86 84)" stroke="#8e97a7" stroke-width="2.5" fill="none" stroke-linecap="round">
+                  <ellipse cx="0" cy="0" rx="17" ry="9" transform="rotate(-27)"/><ellipse cx="20" cy="1" rx="14" ry="8" transform="rotate(35 20 1)"/>
+                  <path d="M1 0 24 8m-23-8 18 15m-4-21 7 6m-2-10 4-6"/>
+                  <path d="M-3-2c7-6 17-5 22 2-4 8-14 11-22 5Z" fill="#b9c0cc"/>
+                  <path d="m9-7 2-10m0 0-5-4m5 4 6-2" />
+                </g>
+                <circle cx="46" cy="113" r="4" fill="#d3d7df"/>
+              </g>
+            </svg>
+          </div>
+          <h2>Dispositivo no vinculado</h2>
+          <p class="linking-copy">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
+          <p class="linking-instructions">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
+          <div class="linking-status"><span></span><span>Estado: <strong>Desconectado</strong></span></div>
+          <button type="button" class="linking-sync" (click)="openPairing()" [disabled]="busy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg><span>Sincronizar</span></button>
+          <button type="button" class="linking-text-action" (click)="openPairing()">Buscar ayuda o manual de usuario</button>
+          <button type="button" class="linking-text-action linking-later" (click)="closePairing()">Vincular más tarde</button>
+        </section>
       </main>
 
       <div class="pairing-backdrop" *ngIf="pairingOpen && client.status === 'unpaired'" (click)="closePairing()">
@@ -236,6 +263,43 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
     .template-bee-horizon .pending-help{color:#85849e}
     .template-bee-horizon .app-version-footer{color:#ffffff99}
     @media(max-width:600px){.template-bee-horizon .pairing-dialog{border-radius:25px 25px 0 0;align-self:end;max-height:92vh;overflow:auto}.template-bee-horizon .pairing-backdrop{align-items:end;padding:0}}
+
+
+    /* Pantalla de vinculación: reproducción estricta de la referencia aprobada. */
+    .linking-screen{min-height:100svh;background:#f1f2f3;color:#202938;display:flex;flex-direction:column;align-items:center;padding:0 16px 18px}
+    .linking-header{width:calc(100% + 32px);height:104px;flex:0 0 104px;padding:24px 27px 15px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e6e8eb}
+    .linking-heading h1{margin:0;color:#182331;font-size:23px;line-height:1.2;font-weight:750;letter-spacing:-.55px}
+    .linking-heading p{margin:3px 0 0;color:#6d7480;font-size:16px;line-height:1.25}
+    .linking-info{width:27px;height:27px;border:2px solid #515c69;border-radius:50%;background:transparent;color:#515c69;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:22px;padding:0;text-align:center}
+    .linking-card{width:min(100%,520px);margin:20px auto 0;padding:31px 25px 24px;border:1px solid #e7e8eb;border-radius:19px;background:#fff;box-shadow:0 7px 17px #1e293b12;display:flex;flex-direction:column;align-items:stretch}
+    .linking-illustration{height:270px;display:flex;align-items:center;justify-content:center;margin:-2px 0 12px}
+    .linking-illustration svg{width:min(100%,350px);height:100%;overflow:visible}
+    .linking-card h2{margin:0 0 20px;text-align:center;color:#182331;font-size:30px;line-height:1.2;font-weight:780;letter-spacing:-.8px}
+    .linking-copy,.linking-instructions{margin:0;color:#303743;text-align:center;font-size:19px;line-height:1.47;font-weight:400}
+    .linking-instructions{margin-top:20px}
+    .linking-status{min-height:64px;margin:29px 0 30px;padding:0 19px;display:flex;align-items:center;gap:15px;border:1px solid #d9dce1;border-radius:13px;background:#fafbfc;color:#414957;font-size:18px}
+    .linking-status>span:first-child{width:15px;height:15px;border-radius:50%;background:#aeb5bf;flex:0 0 15px}
+    .linking-status strong{color:#202938;font-weight:750}
+    .linking-sync{height:60px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:13px;background:linear-gradient(105deg,#7770ee 0%,#574bd8 100%);box-shadow:0 6px 12px #5d50d638;color:#fff;font-size:20px;font-weight:750}
+    .linking-sync svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .linking-sync:disabled{opacity:.55}
+    .linking-text-action{min-height:51px;border:0;background:transparent;color:#6e7480;font-size:17px;font-weight:650;text-align:center}
+    .linking-later{margin-top:0}
+    .app-shell:has(.linking-screen)>.app-version-footer{display:none}
+    @media(max-width:600px){
+      .linking-screen{padding:0 10px 12px}
+      .linking-header{width:calc(100% + 20px);height:94px;flex-basis:94px;padding:20px 22px 13px}
+      .linking-heading h1{font-size:21px}.linking-heading p{font-size:15px}
+      .linking-card{margin-top:16px;padding:23px 17px 17px;border-radius:18px}
+      .linking-illustration{height:clamp(205px,31vh,250px);margin-bottom:8px}
+      .linking-card h2{font-size:clamp(24px,6.1vw,29px);margin-bottom:18px}
+      .linking-copy,.linking-instructions{font-size:clamp(15px,4vw,18px);line-height:1.48}
+      .linking-instructions{margin-top:18px}
+      .linking-status{min-height:58px;margin:26px 0 27px;font-size:16px}
+      .linking-sync{height:58px;font-size:18px}
+      .linking-text-action{min-height:48px;font-size:15px}
+    }
+    @media(max-height:760px) and (max-width:600px){.linking-card{padding-top:13px}.linking-illustration{height:170px}.linking-card h2{margin-bottom:12px}.linking-copy,.linking-instructions{font-size:14px}.linking-instructions{margin-top:12px}.linking-status{margin:17px 0 18px;min-height:50px}.linking-sync{height:52px}}
 
 `]
 })
