@@ -8,7 +8,9 @@
     "android:add": "npx cap add android",
     "android:prepare": "node scripts/ensure-android-main-activity.mjs",
     "cap:sync": "npm run build && npm run android:prepare && npx cap sync android",
-    "android": "npx cap open android"
+    "android": "npx cap open android",
+    "prebuild": "node scripts/write-build-info.mjs",
+    "android:version": "node scripts/set-android-version.mjs"
   },
   "dependencies": {
     "@angular/common": "22.2.7",
