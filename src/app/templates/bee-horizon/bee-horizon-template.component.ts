@@ -22,23 +22,36 @@ import { DeviceTemplateBase } from "../device-template-base";
     <div class="horizon-menu-bottom"><div class="horizon-connected"><i></i><span><b>Conectado a Bee Core</b><small>{{client.capabilities.length}} permisos disponibles</small></span></div><button class="horizon-refresh" type="button" (click)="requestRefresh()" [disabled]="busy"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>Actualizar dispositivo</button></div>
    </nav>
   </div>
-  <main class="horizon-shell" *ngIf="activeSection === 'home'">
-   <header class="horizon-hero"><div class="horizon-orbit orbit-a"></div><div class="horizon-orbit orbit-b"></div>
-    <div class="horizon-hero-meta"><span>BEE DEVICES <i></i> ESPACIO DE TRABAJO</span><b><i></i> SINCRONIZADO</b></div>
-    <p>Hola, {{client.device?.name || deviceName}}</p><h1>Tu jornada,<br><em>bajo control.</em></h1><small>Toda tu actividad laboral en un solo lugar.</small>
-    <div class="horizon-device"><span class="horizon-device-icon"><svg viewBox="0 0 48 48"><path d="M24 4 41 14v20L24 44 7 34V14L24 4Z"/><path d="M17 18h14v12H17zM20 14v4m8-4v4m-8 12v4m8-4v4"/></svg></span><span><b>Dispositivo activo</b><small>Conectado de forma segura a Bee Core</small></span><strong>↗</strong></div>
+  <main class="horizon-home" *ngIf="activeSection === 'home'">
+   <header class="horizon-home-hero">
+    <div class="horizon-orbit orbit-a"></div><div class="horizon-orbit orbit-b"></div>
+    <div class="horizon-home-topline">
+     <button class="horizon-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+     <span class="horizon-home-brand">BEE <b>DEVICES</b></span>
+     <span class="horizon-home-secure"><i></i> CONECTADO</span>
+    </div>
+    <div class="horizon-home-intro">
+     <p>Hola, {{client.device?.name || deviceName}}</p>
+     <h1>Tu jornada<br><em>de hoy.</em></h1>
+     <span class="horizon-home-date">{{todayLabel}}</span>
+    </div>
+    <div class="horizon-home-device">
+     <span class="horizon-home-device-icon"><bee-horizon-icon name="device" [size]="22"/></span>
+     <span><b>{{client.device?.name || deviceName}}</b><small>Dispositivo sincronizado con Bee Core</small></span>
+     <bee-horizon-icon name="shield" [size]="20"/>
+    </div>
    </header>
-   <section class="horizon-section-title"><div><small>TUS HERRAMIENTAS</small><h2>¿Qué necesitas hacer?</h2></div><i></i></section>
-   <section class="horizon-cards">
-    <button class="horizon-card" *ngIf="canClockIn || canClockOut" type="button" (click)="openTimeTracking('clock')"><span class="horizon-card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="horizon-card-arrow">↗</span><b>Entrada / Salida</b><small>Registra y consulta tu jornada actual.</small><strong>Abrir fichaje <i>→</i></strong></button>
-    <button class="horizon-card history" *ngIf="canRead" type="button" (click)="openTimeTracking('history')"><span class="horizon-card-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span><span class="horizon-card-arrow">↗</span><b>Mis jornadas</b><small>Revisa tu historial y el detalle de actividad.</small><strong>Ver historial <i>→</i></strong></button>
-    <div class="horizon-empty" *ngIf="!canShowTimeTracking"><b>Tu espacio está preparado</b><small>Tu administrador todavía no ha asignado funcionalidades.</small></div>
+   <section class="horizon-home-sheet">
+    <div class="horizon-sheet-heading"><div><small>CONTROL HORARIO</small><h2>Resumen de hoy</h2></div><span class="horizon-live-dot"></span></div>
+    <p class="horizon-sheet-subtitle">Consulta tu estado y registra tu actividad diaria.</p>
+    <bee-time-tracking [initialView]="'clock'"></bee-time-tracking>
+    <section class="horizon-home-permissions">
+     <div><bee-horizon-icon name="shield" [size]="18"/><span><b>Acceso protegido</b><small>Permisos gestionados por tu organización</small></span></div>
+     <div class="horizon-permission-chips" *ngIf="client.capabilities.length; else noHorizonCapabilities"><span *ngFor="let c of client.capabilities"><i>✓</i>{{capabilityLabel(c)}}</span></div>
+     <ng-template #noHorizonCapabilities><p>No hay permisos adicionales asignados.</p></ng-template>
+    </section>
+    <footer class="horizon-home-footer"><b>BEE PROJECTS</b><span>Tu trabajo, conectado.</span></footer>
    </section>
-   <section class="horizon-status"><div class="horizon-status-head"><span class="horizon-shield"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><span><small>ESTADO DEL DISPOSITIVO</small><b>Todo en orden</b></span><em>{{client.capabilities.length}} permisos</em></div>
-    <div class="horizon-permissions" *ngIf="client.capabilities.length; else noHorizonCapabilities"><span *ngFor="let c of client.capabilities"><i>✓</i>{{capabilityLabel(c)}}</span></div><ng-template #noHorizonCapabilities><p>No hay permisos asignados actualmente.</p></ng-template>
-    <button class="horizon-update" type="button" (click)="requestRefresh()" [disabled]="busy">Actualizar estado <b>↻</b></button>
-   </section>
-   <footer class="horizon-footer"><b>BEE PROJECTS</b><span>Tu trabajo, conectado.</span></footer>
   </main>
   <main class="horizon-tracking" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><div class="horizon-back"><button type="button" (click)="selectHome()">← Inicio</button><small>{{timeTrackingView === 'history' ? 'HISTORIAL' : 'CONTROL HORARIO'}}</small></div><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
  </ng-container>`,
@@ -52,9 +65,34 @@ import { DeviceTemplateBase } from "../device-template-base";
  .horizon-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 16px}.horizon-card{position:relative;min-height:185px;display:flex;flex-direction:column;align-items:flex-start;padding:16px;border:1px solid #ebeaf5;border-radius:21px;background:#fff;text-align:left;box-shadow:0 5px 18px #28244b08;cursor:pointer;transition:transform .18s,box-shadow .18s}.horizon-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #28244b12}.horizon-card-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#efeeff;color:#5b56df}.horizon-card-arrow{position:absolute;right:17px;top:20px;color:#b0aec8}.horizon-card>b{margin-top:16px;color:#242342;font-size:13px}.horizon-card>small{margin-top:7px;color:#9695a9;font-size:10px;line-height:1.5}.horizon-card>strong{display:flex;gap:8px;margin-top:auto;padding-top:12px;color:#5b56df;font-size:9px}.horizon-card>strong i{font-style:normal;font-size:14px}.horizon-card.history .horizon-card-icon{background:#f4eaff;color:#9b56d9}.horizon-empty{grid-column:1/-1;display:grid;gap:9px;padding:23px;border:1px dashed #d9d7f0;border-radius:18px;background:#fff}.horizon-empty b{color:#272644;font-size:13px}.horizon-empty small{color:#9291a7;font-size:11px;line-height:1.5}
  .horizon-status{margin:16px;padding:18px;border:1px solid #ebeaf5;border-radius:21px;background:#fff;box-shadow:0 5px 18px #28244b07}.horizon-status-head{display:flex;align-items:center;gap:11px}.horizon-shield{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#eaf8f1;color:#21966f}.horizon-status-head>span:nth-child(2){display:grid;gap:4px}.horizon-status-head small{color:#a09fb1;font-size:8px;letter-spacing:1px;font-weight:900}.horizon-status-head b{color:#292744;font-size:12px}.horizon-status-head em{margin-left:auto;padding:7px 9px;border-radius:20px;background:#f2f0ff;color:#625bf6;font-size:9px;font-style:normal;font-weight:850}.horizon-permissions{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.horizon-permissions span{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #dff1e9;border-radius:30px;background:#f5fbf8;color:#478a73;font-size:9px}.horizon-permissions i{font-style:normal;color:#21a276;font-weight:900}.horizon-status>p{color:#9998aa;font-size:10px}.horizon-update{display:flex;justify-content:space-between;width:100%;margin-top:15px;padding:12px 0 0;border:0;border-top:1px solid #f0eff6;background:none;color:#625bf6;font-size:10px;font-weight:850}.horizon-footer{display:flex;justify-content:space-between;padding:9px 22px 18px;color:#aaa9b9}.horizon-footer b{font-size:9px;letter-spacing:1.5px;color:#7773d8}.horizon-footer span{font-size:9px}
  .horizon-tracking{width:min(760px,100%);min-height:100vh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 12px 35px;background:#f1f2f4}.horizon-back{display:flex;align-items:center;justify-content:space-between;padding:0 6px 14px}.horizon-back button{border:0;border-radius:11px;padding:9px 12px;background:#efeeff;color:#5b56df;font-size:10px;font-weight:850}.horizon-back small{color:#aaa9b9;font-size:8px;font-weight:900;letter-spacing:1.3px}
+ .horizon-home{width:min(760px,100%);min-height:100vh;margin:0 auto;background:#f1f2f4;overflow:hidden}
+ .horizon-home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:355px;padding:calc(env(safe-area-inset-top) + 17px) 22px 48px;border-radius:0 0 34px 34px;background:linear-gradient(155deg,#6d6bf0 0%,#6361e9 48%,#5a56e0 100%);color:#fff;box-shadow:0 13px 36px #5b56df2c}
+ .horizon-home-hero .orbit-a{width:290px;height:290px;right:-115px;top:15px}.horizon-home-hero .orbit-b{width:150px;height:150px;right:35px;bottom:-90px}
+ .horizon-home-topline{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:58px}
+ .horizon-home-topline .horizon-menu-trigger{position:absolute;top:0;left:0;z-index:3;width:46px;height:46px;border:1px solid #ffffff38;background:#ffffff20;box-shadow:none}
+ .horizon-home-brand{font-size:10px;font-weight:900;letter-spacing:2px}.horizon-home-brand b{font-weight:500;color:#e5e4ff}
+ .horizon-home-secure{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #ffffff35;border-radius:30px;background:#ffffff18;font-size:8px;font-weight:850;letter-spacing:.7px}
+ .horizon-home-secure i,.horizon-live-dot{width:7px;height:7px;border-radius:50%;background:#79edc6;box-shadow:0 0 0 4px #79edc626}
+ .horizon-home-intro{position:relative;z-index:1;margin-top:30px}.horizon-home-intro p{margin:0 0 9px;color:#ffffffc9;font-size:13px}
+ .horizon-home-intro h1{margin:0;font-size:clamp(38px,9vw,49px);line-height:1.02;letter-spacing:-1.9px;font-weight:850}.horizon-home-intro h1 em{font-style:normal;color:#e4e3ff}
+ .horizon-home-date{display:block;margin-top:12px;color:#ffffffc5;font-size:11px;text-transform:capitalize}
+ .horizon-home-device{position:relative;z-index:1;display:flex;align-items:center;gap:11px;margin-top:24px;padding:12px 14px;border:1px solid #ffffff32;border-radius:17px;background:#ffffff19;backdrop-filter:blur(12px)}
+ .horizon-home-device-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#ffffff20}.horizon-home-device>span:nth-child(2){display:grid;gap:4px;min-width:0}.horizon-home-device b{font-size:11px}.horizon-home-device small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffffffb8;font-size:9px}.horizon-home-device>bee-horizon-icon{margin-left:auto;color:#c8f8e7}
+ .horizon-home-sheet{position:relative;margin:-24px auto 0;padding:24px 15px 20px;border-radius:30px 30px 0 0;background:#f1f2f4;min-height:calc(100vh - 330px)}
+ .horizon-sheet-heading{display:flex;align-items:center;justify-content:space-between;padding:0 4px}.horizon-sheet-heading small{color:#9695b0;font-size:8px;font-weight:900;letter-spacing:1.5px}.horizon-sheet-heading h2{margin:5px 0 0;color:#17172e;font-size:20px;letter-spacing:-.7px}.horizon-sheet-subtitle{margin:8px 4px 14px;color:#9998aa;font-size:10px}
+ .horizon-live-dot{background:#7774fa;box-shadow:0 0 0 4px #7774fa1c}
+ .horizon-home-sheet .tt-shell{margin:0 auto;padding:16px 13px 18px;border:1px solid #eeedf7;border-radius:22px;background:#fff;box-shadow:0 8px 26px #28244b09}
+ .horizon-home-sheet .tt-heading{padding-bottom:13px}.horizon-home-sheet .tt-heading h2{font-size:17px}.horizon-home-sheet .tt-heading p{font-size:10px}
+ .horizon-home-sheet .tt-clock{padding:14px 2px 3px}.horizon-home-sheet .tt-action-wrap{min-height:185px}.horizon-home-sheet .tt-action{width:140px;height:140px}.horizon-home-sheet .tt-counter{padding:15px 12px}.horizon-home-sheet .tt-counter strong{font-size:34px}
+ .horizon-home-permissions{margin-top:13px;padding:15px;border:1px solid #eae9f5;border-radius:18px;background:#fff}
+ .horizon-home-permissions>div:first-child{display:flex;align-items:center;gap:10px;color:#625bf6}.horizon-home-permissions>div:first-child span{display:grid;gap:3px}.horizon-home-permissions>div:first-child b{color:#292744;font-size:10px}.horizon-home-permissions>div:first-child small{color:#9998aa;font-size:9px}
+ .horizon-permission-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.horizon-permission-chips span{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #e4f1ea;border-radius:20px;background:#f5fbf7;color:#548b73;font-size:8px}.horizon-permission-chips i{font-style:normal;color:#21a276;font-weight:900}
+ .horizon-home-permissions>p{margin:10px 0 0;color:#9998aa;font-size:9px}
+ .horizon-home-footer{display:flex;justify-content:space-between;padding:20px 4px 5px;color:#aaa9b9}.horizon-home-footer b{font-size:8px;letter-spacing:1.5px;color:#7773d8}.horizon-home-footer span{font-size:9px}
+ @media(max-width:430px){.horizon-home-hero{min-height:345px;padding-left:19px;padding-right:19px}.horizon-home-sheet{padding-left:12px;padding-right:12px}.horizon-home-sheet .tt-shell{padding:14px 10px 16px}}
  @keyframes horizon-menu-enter{from{transform:translateX(-105%);clip-path:inset(0 100% 0 0);opacity:.5}to{transform:translateX(0);clip-path:inset(0);opacity:1}}@media(max-width:430px){.horizon-hero{min-height:355px;padding-left:21px;padding-right:21px}.horizon-cards{gap:9px;padding:0 13px}.horizon-card{min-height:184px;padding:14px}.horizon-status{margin:14px 13px}.horizon-section-title{padding-left:19px;padding-right:19px}}@media(prefers-reduced-motion:reduce){.horizon-menu,.horizon-card,.horizon-menu-trigger{animation:none;transition:none}}
  `]
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
- get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
+ get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }\n get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
 }
