@@ -12,6 +12,7 @@ export type DeviceProfile = {
   grantedCapabilities: string[];
   lastSeenAt?: string | null;
   templateId?: string;
+  appearance?: { templateId?: string | null } | null;
 };
 
 type PairResult = {
@@ -32,7 +33,7 @@ type PairStatus = {
   availablePermissions?: ConnectorPermission[];
 };
 
-type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorPermission[]; appearance?: { templateId?: string | null } | null };
+type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorPermission[]; templateId?: string | null; appearance?: { templateId?: string | null } | null };
 
 @Injectable({ providedIn: "root" })
 export class ConnectedDevicesClient {
@@ -251,7 +252,7 @@ export class ConnectedDevicesClient {
       }
       this.device = result.device;
       this.deviceId = result.device.id;
-      const requestedTemplate = result.appearance?.templateId || result.device.templateId || "";
+      const requestedTemplate = result.appearance?.templateId || result.device.appearance?.templateId || result.device.templateId || result.templateId || "";
       this.templateId = requestedTemplate === "menu-bottom" ? "menu-bottom" : "menu-top";
       this.setPermissions(result.availablePermissions ?? []);
       this.capabilities = Array.isArray(result.device.grantedCapabilities)
