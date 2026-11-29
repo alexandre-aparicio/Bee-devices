@@ -7,6 +7,7 @@ import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
 import { TimeTrackingComponent } from "./time-tracking.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
+import { APP_BUILD, APP_VERSION } from "./build-info";
 
 @Component({
   selector: "bee-root",
@@ -130,6 +131,7 @@ import { resolveDeviceTemplate } from "./templates/template.registry";
           <bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking>
         </main>
       </ng-container>
+      <footer class="app-version-footer">Bee Devices v{{ appVersion }} · build {{ appBuild }}</footer>
     </div>
 `,
   styles: [`
@@ -235,6 +237,8 @@ import { resolveDeviceTemplate } from "./templates/template.registry";
     .template-menu-bottom .device-permissions{margin-top:14px;border-radius:15px;box-shadow:none;padding:18px}
     .template-menu-bottom .device-permissions h2{font-size:16px}
     @media(max-width:600px){.pairing-dialog{padding:32px 22px 24px}.device-home,.device-page{width:calc(100% - 28px);padding-top:18px}.device-welcome{padding:30px 23px;border-radius:20px}.device-actions{grid-template-columns:1fr}.menu-top-panel{padding:90px 25px 35px}.menu-top-brand{margin-bottom:45px}.menu-top-panel .menu-item{font-size:15px}.menu-bottom-panel{width:calc(100% - 24px);margin-left:12px;height:54vh}.device-permissions{padding:18px}.onboarding-content h1{font-size:36px}}
+    .app-version-footer{padding:10px 16px 14px;text-align:center;color:#969bb1;font-size:9px;letter-spacing:.5px;font-weight:700;opacity:.8}
+    .template-menu-bottom .app-version-footer{color:#858ba1}
     @media(prefers-reduced-motion:reduce){.pairing-backdrop,.pairing-dialog,.pending-orbit span,.menu-top-panel,.menu-bottom-panel{animation:none!important;transition:none!important}}
 `]
 })
@@ -268,6 +272,9 @@ export class AppComponent implements OnInit, OnDestroy {
       this.changeDetector.detectChanges();
     });
   }
+
+  readonly appVersion = APP_VERSION;
+  readonly appBuild = APP_BUILD;
 
   get activeTemplate() { return resolveDeviceTemplate(this.client.templateId); }
 
