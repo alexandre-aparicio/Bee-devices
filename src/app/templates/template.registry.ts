@@ -2,8 +2,15 @@ import { DEVICE_TEMPLATES, type DeviceTemplateDefinition, type DeviceTemplateId 
 
 export { DEVICE_TEMPLATES, type DeviceTemplateDefinition, type DeviceTemplateId };
 
-/** Resuelve siempre a una plantilla empaquetada; un ID vacío o desconocido usa la primera. */
+const TEMPLATE_ALIASES: Record<string, DeviceTemplateId> = {
+  "menu-top": "bee-horizon",
+  "menu-bottom": "bee-compact",
+  "bee-horizon": "bee-horizon",
+  "bee-compact": "bee-compact"
+};
+
+/** Resuelve IDs actuales y antiguos; cualquier valor desconocido usa Bee Horizon. */
 export function resolveDeviceTemplate(templateId?: string | null): DeviceTemplateDefinition {
-  const id = templateId === "menu-bottom" ? "menu-bottom" : "menu-top";
-  return DEVICE_TEMPLATES[id];
+  const id = templateId ? TEMPLATE_ALIASES[templateId] : undefined;
+  return DEVICE_TEMPLATES[id ?? "bee-horizon"];
 }
