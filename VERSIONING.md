@@ -16,7 +16,7 @@ La versión inicial de esta línea de desarrollo es **1.0.0**. Mientras esta ent
 
 Cada ejecución de GitHub Actions utiliza `github.run_number` como número de build. Es un contador creciente del workflow y es independiente de MAJOR.MINOR.PATCH. Los builds locales muestran `local` en la interfaz; para una compilación local reproducible se puede definir `BUILD_NUMBER`.
 
-El número se utiliza también como `versionCode` de Android, para que las actualizaciones tengan un código interno creciente. `versionName` utiliza la versión semántica.
+Android utiliza además un `versionCode` interno generado a partir de la hora de compilación en minutos Unix. Así se mantiene creciente tanto en builds locales como en CI y no se intenta instalar una compilación local con un código inferior al de una compilación descargada. `versionName` utiliza la versión semántica.
 
 ## Identificación del APK
 
