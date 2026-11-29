@@ -79,6 +79,7 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         [templateId]="activeTemplate.id"
         [client]="client"
         [busy]="busy"
+        [deviceName]="deviceName"
         [activeSection]="activeSection"
         [timeTrackingView]="timeTrackingView"
         [menuOpen]="menuOpen"
