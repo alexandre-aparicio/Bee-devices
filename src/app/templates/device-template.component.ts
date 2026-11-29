@@ -16,6 +16,7 @@ export class DeviceTemplateComponent {
   @Input({ required: true }) templateId: DeviceTemplateId = "bee-horizon";
   @Input({ required: true }) client!: ConnectedDevicesClient;
   @Input() busy = false;
+  @Input() deviceName = "Dispositivo";
   @Input() activeSection: "home" | "time-tracking" = "home";
   @Input() timeTrackingView: "clock" | "history" = "clock";
   @Input() menuOpen = false;
