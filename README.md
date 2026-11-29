@@ -121,6 +121,20 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 
 Ejecuta `npm run android:add` solo cuando todavía no exista la carpeta `android`.
 
+
+## Plantillas visuales de Bee Devices
+
+La aplicación incluye un sistema de plantillas compiladas dentro del APK. La aplicación base conserva autenticación, emparejamiento, permisos, sincronización y funcionalidades; cada plantilla define la composición visual y la navegación.
+
+Plantillas incluidas:
+
+- `menu-top` (predeterminada): botón de menú superior y panel de navegación a pantalla completa, con cierre en la esquina superior izquierda.
+- `menu-bottom`: botón inferior izquierdo y panel de navegación parcial que aparece desde abajo, con cierre en la esquina superior derecha.
+
+La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `menu-top`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
+
+El emparejamiento solicita un nombre obligatorio antes de habilitar el lector QR. La configuración de Bee Core permanece plegada y conserva la dirección API actual. La aprobación continúa realizándose en Bee Core y el dispositivo cambia automáticamente a la pantalla principal cuando recibe el estado activo.
+
 ## Desarrollo web
 
 ```powershell
