@@ -5,7 +5,6 @@ import { BarcodeFormat, BarcodeScanner } from "@capacitor-mlkit/barcode-scanning
 import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
-import { TimeTrackingComponent } from "./time-tracking.component";
 import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
@@ -13,7 +12,7 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, TimeTrackingComponent, DeviceTemplateComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active'">
