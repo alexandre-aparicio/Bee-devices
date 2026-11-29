@@ -128,10 +128,12 @@ La aplicación incluye un sistema de plantillas compiladas dentro del APK. La ap
 
 Plantillas incluidas:
 
-- `menu-top` (predeterminada): botón de menú superior y panel de navegación a pantalla completa, con cierre en la esquina superior izquierda.
-- `menu-bottom`: botón inferior izquierdo, panel de navegación parcial que aparece desde abajo y cierre en la esquina superior derecha; además utiliza una composición de inicio compacta en tarjetas claras, distinta del panel principal amplio de `menu-top`.
+- `bee-horizon` — **Bee Horizon** (predeterminada): conserva el menú superior y el panel de navegación a pantalla completa.
+- `bee-compact` — **Bee Compact**: conserva el menú inferior izquierdo y el panel de navegación parcial desde abajo, con inicio compacto.
 
-La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `menu-top`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
+La posición del menú es una propiedad independiente del identificador: Bee Horizon usa `menuPosition: top` y Bee Compact usa `menuPosition: bottom`. Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo aceptados como alias para no romper asignaciones existentes de Bee Core.
+
+La selección se obtiene de `appearance.templateId` en la respuesta de `GET /connected-devices/device/me`. También admite `device.templateId` como compatibilidad. Si el campo no llega, está vacío o contiene un identificador no reconocido, se aplica `bee-horizon`. Por tanto, esta primera entrega no requiere cambios en Bee Core: todos los dispositivos usan la plantilla predeterminada hasta que el servidor envíe una asignación de tenant.
 
 El emparejamiento solicita un nombre obligatorio antes de habilitar el lector QR. La configuración de Bee Core permanece plegada y conserva la dirección API actual. La aprobación continúa realizándose en Bee Core y el dispositivo cambia automáticamente a la pantalla principal cuando recibe el estado activo.
 
