@@ -143,12 +143,17 @@ El escáner de cámara requiere Android nativo; la vista web permite revisar la 
 
 Bee Devices es un cliente de dispositivo, no un usuario ni una vía para saltarse permisos. Bee Core sigue siendo la autoridad para tenant, membresía, estado del dispositivo y concesión/revocación de capacidades. El cliente falla cerrado ante credenciales rechazadas. Las operaciones de negocio (TPV, inventario, control horario u otras) se habilitan mediante los conectores y permisos correspondientes.
 
-## Pendientes de mejora — Control Horario
+## Control Horario — implementado y validado
 
-Estas mejoras quedan registradas para la siguiente sesión de desarrollo:
+La integración de Control Horario en Bee Devices está implementada en `main` y el usuario ha confirmado que la actualización e instalación en Android funcionan correctamente.
 
-1. **Navegación mediante menú desplegable:** sustituir la navegación actual por un botón de menú situado en la esquina superior izquierda. Al pulsarlo, el menú debe aparecer con sus submenús mediante una animación de entrada desde abajo hacia arriba.
-2. **Actualización en tiempo real del contador:** el tiempo transcurrido de la jornada debe refrescarse automáticamente mientras la pantalla de Control Horario permanece abierta, sin necesidad de salir y volver a entrar.
-3. **Actualizar opciones tras el emparejamiento:** una vez emparejado y autorizado el dispositivo, las opciones de Control Horario deben aparecer inmediatamente. No debe ser necesario cerrar y volver a abrir la aplicación. Revisar la actualización reactiva del estado del dispositivo, permisos/capacidades y navegación después de completar el emparejamiento.
+- **Menú principal:** botón superior izquierdo que abre el menú inferior animado.
+- **Submenús por permisos:** Entrada / Salida aparece con `clock-in` o `clock-out`; Jornadas aparece con `records.read`. Las pantallas y acciones respetan sus permisos.
+- **Fichaje:** pantalla de entrada/salida con estado de jornada y contador de tiempo trabajado actualizado automáticamente.
+- **Historial:** consulta de jornadas en su apartado independiente.
+- **Actualización tras emparejar:** se refrescan los datos y capacidades del dispositivo tras la aprobación, para mostrar las opciones autorizadas sin reiniciar la aplicación.
+- **Diseño:** navegación y pantallas de Control Horario rediseñadas para una experiencia móvil coherente.
 
-**Nota de diagnóstico:** el mensaje «the linker user does not have the required control horario role» se produjo al probar con un superadministrador. La prueba con un administrador funciona correctamente; no se registra como incidencia pendiente ni se debe modificar la autorización por este motivo.
+Los cambios de interfaz y cliente están integrados en Bee Devices. La autorización y el estado de fichaje permanecen bajo la autoridad de Bee Core. La prueba de instalación en un dispositivo Android físico ha sido confirmada por el usuario el 29 de noviembre de 2026.
+
+**Nota de diagnóstico:** el mensaje «the linker user does not have the required control horario role» se produjo al probar con un superadministrador; con un administrador funciona correctamente. No se considera una incidencia pendiente y no debe motivar cambios de autorización.
