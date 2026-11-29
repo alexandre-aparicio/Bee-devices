@@ -171,3 +171,9 @@ La integración de Control Horario en Bee Devices está implementada en `main` y
 Los cambios de interfaz y cliente están integrados en Bee Devices. La autorización y el estado de fichaje permanecen bajo la autoridad de Bee Core. La prueba de instalación en un dispositivo Android físico ha sido confirmada por el usuario el 29 de noviembre de 2026.
 
 **Nota de diagnóstico:** el mensaje «the linker user does not have the required control horario role» se produjo al probar con un superadministrador; con un administrador funciona correctamente. No se considera una incidencia pendiente y no debe motivar cambios de autorización.
+
+## Versiones y compilaciones
+
+Bee Devices utiliza versionado semántico (`MAJOR.MINOR.PATCH`) y un número de build correlativo de GitHub Actions. La versión funcional se mantiene en `package.json`; cada build de CI recibe `github.run_number`, que también se aplica como `versionCode` de Android. Los APK se publican como `Bee-Devices-v<version>-build<numero>.apk` y la aplicación muestra ambos valores en pantalla.
+
+La versión `1.0.0` es la línea inicial en desarrollo; no se considera release estable hasta su validación física y publicación formal. Consulta [VERSIONING.md](VERSIONING.md) para las reglas y el procedimiento, y [CHANGELOG.md](CHANGELOG.md) para el historial.
