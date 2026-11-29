@@ -6,13 +6,14 @@ import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
 import { TimeTrackingComponent } from "./time-tracking.component";
+import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, TimeTrackingComponent],
+  imports: [CommonModule, FormsModule, TimeTrackingComponent, DeviceTemplateComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active'">
@@ -74,63 +75,20 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         </div>
       </main>
 
-      <ng-container *ngIf="client.status === 'active'">
-        <button *ngIf="activeTemplate.id === 'bee-compact'" type="button" class="bottom-menu-trigger" (click)="menuOpen = true" aria-label="Abrir menú"><span></span><span></span><span></span></button>
-
-        <div class="menu-backdrop bee-horizon-backdrop" *ngIf="menuOpen && activeTemplate.id === 'bee-horizon'" (click)="menuOpen = false">
-          <nav class="app-menu bee-horizon-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
-            <button type="button" class="menu-close top-close" (click)="menuOpen = false" aria-label="Cerrar menú">×</button>
-            <div class="bee-horizon-brand"><div class="brand-mark"><span></span><span></span><span></span></div><span>BEE PROJECTS</span></div>
-            <p class="menu-eyebrow">NAVEGACIÓN</p>
-            <button type="button" class="menu-item" [class.selected]="activeSection === 'home'" (click)="activeSection = 'home'; menuOpen = false"><span class="menu-item-icon">⌂</span><span>Inicio</span><span class="menu-chevron">↗</span></button>
-            <div class="menu-group" *ngIf="canShowTimeTracking">
-              <p class="menu-group-title">CONTROL HORARIO</p>
-              <button *ngIf="canClockIn || canClockOut" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" (click)="openTimeTracking('clock')"><span class="menu-item-icon">◷</span><span>Entrada / Salida</span><span class="menu-chevron">↗</span></button>
-              <button *ngIf="canRead" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" (click)="openTimeTracking('history')"><span class="menu-item-icon">▤</span><span>Jornadas</span><span class="menu-chevron">↗</span></button>
-            </div>
-            <div class="bee-compact-caption">BEE DEVICES <span>·</span> {{ client.device?.name || deviceName }}</div>
-          </nav>
-        </div>
-
-        <div class="menu-backdrop bee-compact-backdrop" *ngIf="menuOpen && activeTemplate.id === 'bee-compact'" (click)="menuOpen = false">
-          <nav class="app-menu bee-compact-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
-            <button type="button" class="menu-close bottom-close" (click)="menuOpen = false" aria-label="Cerrar menú">×</button>
-            <p class="menu-eyebrow">BEE DEVICES · MENÚ</p>
-            <button type="button" class="menu-item" [class.selected]="activeSection === 'home'" (click)="activeSection = 'home'; menuOpen = false"><span class="menu-item-icon">⌂</span><span>Inicio</span><span class="menu-chevron">›</span></button>
-            <div class="menu-group" *ngIf="canShowTimeTracking">
-              <p class="menu-group-title">CONTROL HORARIO</p>
-              <button *ngIf="canClockIn || canClockOut" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" (click)="openTimeTracking('clock')"><span class="menu-item-icon">◷</span><span>Entrada / Salida</span><span class="menu-chevron">›</span></button>
-              <button *ngIf="canRead" type="button" class="menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" (click)="openTimeTracking('history')"><span class="menu-item-icon">▤</span><span>Jornadas</span><span class="menu-chevron">›</span></button>
-            </div>
-            <div class="bee-compact-caption">Sesión sincronizada · Bee Core</div>
-          </nav>
-        </div>
-
-        <main class="device-home" *ngIf="activeSection === 'home'">
-          <section class="device-welcome">
-            <p class="onboarding-kicker">ESPACIO DE TRABAJO</p>
-            <h1>Hola, <em>{{ client.device?.name || deviceName }}</em></h1>
-            <p>Tu dispositivo está sincronizado y listo para trabajar.</p>
-            <div class="device-connected-pill"><span></span> CONECTADO A BEE CORE</div>
-          </section>
-          <section class="device-actions">
-            <button *ngIf="canClockIn || canClockOut" type="button" class="device-action-card" (click)="openTimeTracking('clock')"><span class="device-action-icon">◷</span><span><strong>Entrada / Salida</strong><small>Gestiona tu jornada laboral</small></span><b>↗</b></button>
-            <button *ngIf="canRead" type="button" class="device-action-card" (click)="openTimeTracking('history')"><span class="device-action-icon">▤</span><span><strong>Jornadas</strong><small>Consulta tu historial de actividad</small></span><b>↗</b></button>
-            <div class="device-no-actions" *ngIf="!canShowTimeTracking"><span>✓</span><div><strong>Dispositivo sincronizado</strong><p>Tu administrador todavía no ha asignado funcionalidades a este dispositivo.</p></div></div>
-          </section>
-          <section class="device-permissions">
-            <div><span class="onboarding-kicker">ESTADO DEL DISPOSITIVO</span><h2>Todo en orden</h2></div>
-            <span class="permission-count">{{ client.capabilities.length }} permisos</span>
-            <div class="capability-list" *ngIf="client.capabilities.length; else noCapabilities"><span class="capability-badge" *ngFor="let capability of client.capabilities"><span>✓</span>{{ capabilityLabel(capability) }}</span></div>
-            <ng-template #noCapabilities><p class="empty-permissions">No hay permisos asignados actualmente.</p></ng-template>
-            <div class="device-management"><button type="button" (click)="refresh()" [disabled]="busy">Actualizar</button><button type="button" class="unlink-action" (click)="unlink()" [disabled]="busy">Desvincular</button></div>
-          </section>
-        </main>
-        <main class="device-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking">
-          <button type="button" class="back-home" (click)="activeSection = 'home'">← Volver al inicio</button>
-          <bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking>
-        </main>
-      </ng-container>
+      <bee-device-template
+        *ngIf="client.status === 'active'"
+        [templateId]="activeTemplate.id"
+        [client]="client"
+        [busy]="busy"
+        [activeSection]="activeSection"
+        [timeTrackingView]="timeTrackingView"
+        [menuOpen]="menuOpen"
+        (activeSectionChange)="activeSection = $event"
+        (timeTrackingViewChange)="timeTrackingView = $event"
+        (menuOpenChange)="menuOpen = $event"
+        (refreshRequested)="refresh()"
+        (unlinkRequested)="unlink()"
+      ></bee-device-template>
       <footer class="app-version-footer">Bee Devices v{{ appVersion }} · build {{ appBuild }}</footer>
     </div>
 `,
