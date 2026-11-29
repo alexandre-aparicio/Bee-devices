@@ -87,7 +87,6 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         (timeTrackingViewChange)="timeTrackingView = $event"
         (menuOpenChange)="menuOpen = $event"
         (refreshRequested)="refresh()"
-        (unlinkRequested)="unlink()"
       ></bee-device-template>
       <footer class="app-version-footer">Bee Devices v{{ appVersion }} · build {{ appBuild }}</footer>
     </div>
@@ -441,21 +440,6 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  async unlink(): Promise<void> {
-    if (!window.confirm("¿Quieres desvincular este dispositivo de Bee Core?")) return;
-    this.busy = true;
-    this.error = "";
-    try {
-      await this.client.unlink();
-      this.message = "Dispositivo desvinculado. La credencial local se ha eliminado.";
-    } catch (error) {
-      this.updateView(() => {
-        this.error = error instanceof Error ? error.message : "No se pudo desvincular el dispositivo.";
-      });
-    } finally {
-      this.updateView(() => { this.busy = false; });
-    }
-  }
 
   capabilityLabel(id: string): string { return this.client.permissionLabel(id); }
 }
