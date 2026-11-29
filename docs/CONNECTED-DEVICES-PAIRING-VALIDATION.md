@@ -53,3 +53,8 @@ The repeatable one-block PowerShell procedure is documented in [ANDROID-DEVICE-U
 - All Android OS versions and device manufacturers.
 
 Those scenarios should remain part of the wider regression/security test plan. This document records the successful functional acceptance path and must not be interpreted as a complete security certification.
+
+
+## Restricción de desvinculación desde Bee Devices
+
+Bee Devices no permite que el propio dispositivo se desvincule desde la aplicación. La desvinculación es una operación exclusiva del administrador desde Bee Core. La aplicación ofrece únicamente la actualización del estado, perfil y permisos del dispositivo. La corrección del contrato y de la autorización del endpoint de desvinculación queda registrada en [Bee-core #266](https://github.com/alexandre-aparicio/Bee-core/issues/266) para una fase posterior; no se modifica Bee Core en este cambio.
