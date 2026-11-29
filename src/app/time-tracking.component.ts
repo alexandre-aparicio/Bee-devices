@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ConnectedDevicesClient } from "./connected-devices.client";
 
@@ -17,11 +17,6 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
         <div><span class="tt-eyebrow">BEE PROJECTS · DISPOSITIVO</span><h2>Control Horario</h2><p>Gestiona tu jornada y consulta tus registros.</p></div>
         <button type="button" class="tt-refresh" (click)="refresh()" [disabled]="loading || busy" aria-label="Actualizar">↻</button>
       </header>
-
-      <nav class="tt-nav" aria-label="Control Horario">
-        <button *ngIf="canClockIn || canClockOut" type="button" [class.active]="view==='clock'" (click)="view='clock'; loadStatus()"><span class="tab-icon">◷</span><span>Entrada / Salida</span></button>
-        <button *ngIf="canRead" type="button" [class.active]="view==='history'" (click)="view='history'; loadHistory()"><span class="tab-icon">▤</span><span>Jornadas</span></button>
-      </nav>
 
       <div class="tt-feedback error" *ngIf="error" role="alert">{{ error }}</div>
       <div class="tt-feedback success" *ngIf="message" role="status">{{ message }}</div>
@@ -151,7 +146,9 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
   `]
 
 })
-export class TimeTrackingComponent implements OnInit, OnDestroy {
+export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
+  @Input() initialView: "clock" | "history" = "clock";
+
   get canAccess(): boolean { return this.canRead || this.canClockIn || this.canClockOut; }
   view: "clock" | "history" = "clock";
   session: TimeSession | null = null;
@@ -178,11 +175,35 @@ export class TimeTrackingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (!this.canAccess) return;
-    // Si el dispositivo solo tiene permiso de consulta, abre directamente Jornadas.
-    if (!this.canClockIn && !this.canClockOut && this.canRead) this.view = "history";
-    if (this.canClockIn || this.canClockOut) void this.loadStatus();
-    if (this.canRead && this.view === "history") void this.loadHistory();
-    this.ticker = setInterval(() => { this.updateWorkedTime(); this.cdr.markForCheck(); }, 30_000);
+    this.applyInitialView();
+    // Mantiene el contador sincronizado aunque el usuario no abandone la pantalla.
+    this.ticker = setInterval(() => {
+      this.updateWorkedTime();
+      this.cdr.detectChanges();
+    }, 1_000);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes["initialView"] && !changes["initialView"].firstChange) {
+      this.applyInitialView();
+    }
+  }
+
+  private applyInitialView(): void {
+    if (this.initialView === "history" && this.canRead) {
+      this.view = "history";
+      void this.loadHistory();
+      return;
+    }
+    if (this.canClockIn || this.canClockOut) {
+      this.view = "clock";
+      void this.loadStatus();
+      return;
+    }
+    if (this.canRead) {
+      this.view = "history";
+      void this.loadHistory();
+    }
   }
 
   ngOnDestroy(): void { if (this.ticker) clearInterval(this.ticker); }

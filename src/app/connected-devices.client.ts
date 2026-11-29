@@ -213,8 +213,11 @@ export class ConnectedDevicesClient {
       if (result.status === "active") {
         this.status = "active";
         await this.persistSession();
-        onStatus("active");
+        // Publica el estado activo solo cuando ya se han cargado las capacidades
+        // y el perfil definitivo desde /device/me. Así la navegación aparece
+        // en la misma transición de emparejamiento, sin reiniciar la aplicación.
         await this.refreshDevice();
+        onStatus("active");
         return;
       }
 
