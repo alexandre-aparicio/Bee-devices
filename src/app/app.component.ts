@@ -6,7 +6,7 @@ import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
 import { TimeTrackingComponent } from "./time-tracking.component";
-import { DEVICE_TEMPLATES } from "./templates/template.types";
+import { resolveDeviceTemplate } from "./templates/template.registry";
 
 @Component({
   selector: "bee-root",
@@ -253,7 +253,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
-  get activeTemplate() { return DEVICE_TEMPLATES[this.client.templateId] ?? DEVICE_TEMPLATES["menu-top"]; }
+  get activeTemplate() { return resolveDeviceTemplate(this.client.templateId); }
 
   openPairing(): void { this.error = ""; this.message = ""; this.pairingOpen = true; }
   closePairing(): void { if (!this.busy) this.pairingOpen = false; }
