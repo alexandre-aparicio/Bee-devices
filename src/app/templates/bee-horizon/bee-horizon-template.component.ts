@@ -15,7 +15,7 @@ import { DeviceTemplateBase } from "../device-template-base";
     <div class="horizon-group" *ngIf="canShowTimeTracking"><p>CONTROL HORARIO</p>
      <button class="horizon-menu-item" *ngIf="canClockIn || canClockOut" type="button" (click)="openTimeTracking('clock')">◷ <span>Entrada / Salida</span><i>↗</i></button>
      <button class="horizon-menu-item" *ngIf="canRead" type="button" (click)="openTimeTracking('history')">▤ <span>Jornadas</span><i>↗</i></button>
-    </div><div class="horizon-caption">BEE DEVICES · {{client.device?.name || deviceName}}</div>
+    </div><button class="horizon-menu-item" type="button" (click)="requestRefresh()" [disabled]="busy">↻ <span>Actualizar dispositivo</span><i>↗</i></button><div class="horizon-caption">BEE DEVICES · {{client.device?.name || deviceName}}</div>
    </nav>
   </div>
   <main class="horizon-home" *ngIf="activeSection === 'home'">
@@ -28,7 +28,7 @@ import { DeviceTemplateBase } from "../device-template-base";
    <section class="horizon-permissions"><div><small>ESTADO DEL DISPOSITIVO</small><h2>Todo en orden</h2></div><span>{{client.capabilities.length}} permisos</span>
     <div class="horizon-capabilities" *ngIf="client.capabilities.length; else noHorizonCapabilities"><b *ngFor="let c of client.capabilities">✓ {{capabilityLabel(c)}}</b></div>
     <ng-template #noHorizonCapabilities><p>No hay permisos asignados actualmente.</p></ng-template>
-    <footer><button type="button" (click)="refreshRequested.emit()" [disabled]="busy">Actualizar</button><button type="button" (click)="unlinkRequested.emit()" [disabled]="busy">Desvincular</button></footer>
+    <footer><button type="button" (click)="requestRefresh()" [disabled]="busy">↻ Actualizar estado</button></footer>
    </section>
   </main>
   <main class="horizon-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><button type="button" (click)="selectHome()">← Volver al inicio</button><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
