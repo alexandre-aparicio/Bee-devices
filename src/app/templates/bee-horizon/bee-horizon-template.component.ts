@@ -93,5 +93,6 @@ import { DeviceTemplateBase } from "../device-template-base";
  `]
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
- get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }\n get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
+ get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
+ get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
 }
