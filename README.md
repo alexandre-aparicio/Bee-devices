@@ -143,6 +143,12 @@ Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo alias de
 
 La selección se obtiene de `appearance.templateId` en `GET /connected-devices/device/me`, con compatibilidad para `device.templateId` y `templateId`.
 
+### Especificación del rediseño de Bee Horizon
+
+La nueva dirección visual violeta índigo de Bee Horizon, su alcance de pantallas, el flujo de dispositivo sin enlazar y sincronización, el menú extendido y el sistema de iconos SVG intercambiables están documentados en [docs/BEE-HORIZON-VISUAL-REDESIGN-PROMPT.md](docs/BEE-HORIZON-VISUAL-REDESIGN-PROMPT.md).
+
+Bee Horizon se establece como plantilla visual predeterminada y fallback. Esta especificación documenta el objetivo aprobado; no significa que el rediseño ya esté implementado. Bee Compact conserva una identidad independiente. La selección por tenant desde Bee Core no cambia.
+
 ## Desarrollo web
 
 ```powershell
