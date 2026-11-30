@@ -1,3 +1,4 @@
+import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
@@ -5,7 +6,7 @@ import { MatInputModule } from "@angular/material/input";
 @Component({
   selector: "bee-field",
   standalone: true,
-  imports: [MatFormFieldModule, MatInputModule],
+  imports: [CommonModule, MatFormFieldModule, MatInputModule],
   template: `
     <mat-form-field
       class="bee-ui-field"
