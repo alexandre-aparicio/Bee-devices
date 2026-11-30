@@ -1,4 +1,5 @@
 export type DeviceTemplateId = "bee-horizon" | "bee-compact";
+export const DEFAULT_DEVICE_TEMPLATE_ID: DeviceTemplateId = "bee-horizon";
 export type LegacyDeviceTemplateId = "menu-top" | "menu-bottom";
 export type DevicePresentationState = "connection" | "pending" | "active";
 export type DeviceConnectionStatus = "unpaired" | "pending" | "active";
