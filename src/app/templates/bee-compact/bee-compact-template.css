@@ -1,3 +1,15 @@
+.template-bee-compact {
+  --bee-ui-primary: #625bf6;
+  --bee-ui-on-primary: #ffffff;
+  --bee-ui-surface: #ffffff;
+  --bee-ui-text: #1c2038;
+  --bee-ui-muted: #777d96;
+  --bee-ui-border: #e6e8ed;
+  --bee-ui-radius: 12px;
+  --bee-ui-card-radius: 20px;
+  --bee-ui-control-height: 48px;
+}
+
 
  .app-version-footer{flex:0 0 auto;padding:10px 16px 14px;text-align:center;color:#858ba1;font-size:9px;letter-spacing:.5px;font-weight:700;opacity:.8}
  .topbar{height:68px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(115deg,#6d6bf0,#5a56e0);color:#fff}
