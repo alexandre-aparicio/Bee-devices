@@ -1,0 +1,2 @@
+.synchronization-page { min-height: 100%; display: flex; flex-direction: column; }
+.synchronization-page__content { flex: 1 1 auto; min-width: 0; }
