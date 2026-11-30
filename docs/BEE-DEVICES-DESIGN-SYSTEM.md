@@ -138,12 +138,12 @@ La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREEN
 
 ## Estado de implementación actual
 
-El Bee UI Kit ya dispone de wrappers compartidos para botón, tarjeta y campo. La adopción en las pantallas existentes está pendiente y se realizará progresivamente para preservar las referencias visuales aprobadas.
+El Bee UI Kit dispone de wrappers compartidos para botón, tarjeta y campo, ya adoptados en Connection, Sincronización/QR y Pending de ambos templates. Se conservan las clases y reglas de presentación existentes a través de los wrappers; la distribución continúa siendo responsabilidad del template.
 
 - La pantalla sin vincular y el flujo de sincronización forman parte de los templates.
 - La ventana de sincronización está separada en `BeePairingDialogComponent`.
-- Los componentes Bee encapsulan Angular Material; no se debe importar Material directamente desde los templates.
-- El catálogo se ampliará cuando aparezcan necesidades reales (diálogos, selectores, badges, tablas e iconografía), evitando crear componentes sin consumidor.
+- Los componentes Bee encapsulan Angular Material; no se debe importar Material directamente desde los templates. Las pantallas de Connection, Sincronización/QR y Pending ya consumen `bee-button`, `bee-card` y `bee-field` donde corresponde.
+- El catálogo se ampliará cuando aparezcan necesidades reales (diálogos, selectores, badges, tablas e iconografía), evitando crear componentes sin consumidor. La migración del resto de Active y Control Horario queda pendiente de revisión visual.
 
 ## 10. Reglas estrictas para futuras implementaciones
 
