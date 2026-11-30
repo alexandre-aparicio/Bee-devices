@@ -1,10 +1,12 @@
 import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { CommonModule } from "@angular/common";
 
 type ConnectionHeaderAction = "info" | "close";
 
 @Component({
   selector: "bee-connection-header",
   standalone: true,
+  imports: [CommonModule],
   template: `
     <header class="connection-header">
       <div class="connection-header__copy">
