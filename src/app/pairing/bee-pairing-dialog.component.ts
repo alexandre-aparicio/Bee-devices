@@ -1,17 +1,15 @@
 import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { BeeConnectionHeaderComponent } from "../connection-header.component";
+import { BeeConnectionScreenComponent } from "../connection-screen.component";
 
 @Component({
   selector: "bee-pairing-dialog",
   standalone: true,
-  imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent],
+  imports: [CommonModule, FormsModule, BeeConnectionScreenComponent],
   template: `
-    <main class="pairing-screen" aria-label="Sincronización Bee Device">
-      <bee-connection-header title="Bee Device" subtitle="Sincronización" action="close"
-        [disabled]="busy" (actionClick)="requestClose()"></bee-connection-header>
-
+    <bee-connection-screen subtitle="Sincronización" action="close" layout="pairing"
+      [disabled]="busy" (actionClick)="requestClose()">
       <section class="pairing-card connection-card">
         <p class="pairing-intro">Introduce tus datos de acceso y servidor para vincular tu dispositivo de forma segura</p>
 
@@ -55,7 +53,7 @@ import { BeeConnectionHeaderComponent } from "../connection-header.component";
       <div class="pairing-decoration connection-card" aria-hidden="true">
         <img src="assets/phone-bee-signal.webp" alt="">
       </div>
-    </main>
+    </bee-connection-screen>
   `,
 
 })
