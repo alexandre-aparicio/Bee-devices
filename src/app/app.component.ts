@@ -8,11 +8,12 @@ import { ConnectedDevicesClient } from "./connected-devices.client";
 import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
+import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, DeviceTemplateComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active'">
@@ -38,32 +39,18 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         </section>
       </main>
 
-      <div class="pairing-backdrop" *ngIf="pairingOpen && client.status === 'unpaired'" (click)="closePairing()">
-        <section class="pairing-dialog" role="dialog" aria-modal="true" aria-labelledby="pairing-title" (click)="$event.stopPropagation()">
-          <button type="button" class="pairing-close" (click)="closePairing()" aria-label="Cerrar">×</button>
-          <div class="pairing-dialog-content">
-            <div class="pairing-mark">⌁</div>
-            <p class="onboarding-kicker">CONFIGURACIÓN DEL DISPOSITIVO</p>
-            <h2 id="pairing-title">Sincroniza tu dispositivo</h2>
-            <p class="pairing-intro">Introduce un nombre para identificar este dispositivo en Bee Core.</p>
-            <label class="field-label" for="device-name">Nombre de usuario <span>*</span></label>
-            <input id="device-name" class="text-field pairing-name" [(ngModel)]="deviceName" maxlength="80" placeholder="Introduce un nombre" autocomplete="name" required>
-            <p class="field-help">Este nombre será visible para los administradores de tu empresa.</p>
-            <button class="settings-toggle" type="button" (click)="showSettings = !showSettings" [attr.aria-expanded]="showSettings"><span>Servidor Bee Core</span><span>{{ showSettings ? '−' : '+' }}</span></button>
-            <div class="server-settings" *ngIf="showSettings">
-              <label class="field-label" for="server-url">Dirección API</label>
-              <input id="server-url" class="text-field" [(ngModel)]="apiUrl" (change)="saveServer()" autocomplete="url" spellcheck="false">
-              <div class="field-help">Servidor predeterminado: beecore.beeprojects.net</div>
-            </div>
-            <div class="server-indicator"><span class="server-dot"></span><span>{{ serverLabel }}</span></div>
-            <button type="button" class="pair-scan-button" (click)="scanAndPair()" [disabled]="busy || !deviceName.trim()">
-              <span class="scan-icon">▦</span><span>{{ busy ? 'Preparando lector…' : 'Emparejar dispositivo' }}</span><span class="button-arrow">↗</span>
-            </button>
-            <p class="pairing-error" *ngIf="error" role="alert">{{ error }}</p>
-            <p class="pairing-note">El código QR se genera desde el panel de Bee Core.</p>
-          </div>
-        </section>
-      </div>
+      <bee-pairing-dialog
+        *ngIf="pairingOpen && client.status === 'unpaired'"
+        [deviceName]="deviceName"
+        [apiUrl]="apiUrl"
+        [busy]="busy"
+        [error]="error"
+        (deviceNameChange)="deviceName = $event"
+        (apiUrlChange)="apiUrl = $event"
+        (apiUrlCommit)="validateApiUrl()"
+        (scan)="scanAndPair()"
+        (close)="closePairing()">
+      </bee-pairing-dialog>
 
       <main class="pending-screen" *ngIf="client.status === 'pending'">
         <div class="pending-card">
@@ -137,15 +124,30 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
     .onboarding-description{max-width:430px;margin:0 auto 28px;color:#c2c7df;font-size:14px;line-height:1.8}
     .sync-button{min-width:205px;justify-content:center}.onboarding-security{margin:19px 0 0;color:#9da5c8;font-size:10px}
     .onboarding-footer{position:absolute;bottom:25px;font-size:9px;letter-spacing:2px;color:#8990b4;font-weight:850}.onboarding-footer span{color:#4dddc9;margin:0 7px}
-    .pairing-backdrop{position:fixed;inset:0;z-index:1200;background:#090c20b8;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px);animation:pair-fade .2s ease both}
-    .pairing-dialog{position:relative;width:min(470px,100%);max-height:min(90vh,780px);overflow:auto;background:#fff;border-radius:25px;padding:34px 30px 29px;box-shadow:0 30px 90px #07091c80;animation:pair-rise .28s cubic-bezier(.2,.8,.2,1) both}
-    .pairing-close{position:absolute;top:15px;left:15px;width:36px;height:36px;border:0;border-radius:11px;background:#f1f2f8;color:#4b506b;font-size:25px;line-height:1;cursor:pointer}
-    .pairing-dialog-content{text-align:center;padding-top:16px}.pairing-mark{width:53px;height:53px;margin:0 auto 18px;border-radius:17px;background:#eeedff;color:#625bf6;display:grid;place-items:center;font-size:30px}
-    .pairing-dialog h2{margin:0 0 9px;color:#222642;font-size:25px;letter-spacing:-.8px}.pairing-intro{margin:0 auto 23px;color:#858ba1;font-size:12px;line-height:1.65;max-width:330px}
-    .pairing-dialog .field-label{text-align:left}.pairing-dialog .field-label span{color:#dc6476}.pairing-name{text-align:left}.pairing-dialog .field-help{text-align:left}
-    .pairing-dialog .settings-toggle{text-align:left}.pairing-dialog .server-indicator{justify-content:center}
-    .pair-scan-button{width:100%;height:55px;margin-top:24px;border:0;border-radius:14px;background:linear-gradient(120deg,#625bf6,#4942d4);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 12px 25px #514bd433}
-    .pair-scan-button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}.pair-scan-button .button-arrow{color:#fff;margin-left:auto}.scan-icon{font-size:24px}.pairing-note{margin:14px 0 0;color:#a0a4b5;font-size:10px}.pairing-error{color:#c94c60;font-size:11px;line-height:1.5}
+    .pairing-backdrop{position:fixed;inset:0;z-index:1200;background:#e9ebefcc;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(3px);animation:pair-fade .18s ease both}
+    .pairing-dialog{position:relative;width:min(576px,100%);height:min(100%,calc(100dvh - 24px));max-height:900px;overflow:auto;background:#f2f3f5;border:6px solid #bfc3cc;border-radius:36px;padding:82px 22px 24px;box-shadow:0 18px 55px #22263818;animation:pair-diagonal .48s cubic-bezier(.18,.78,.22,1) both}
+    .pairing-close{position:absolute;top:22px;left:22px;width:56px;height:56px;border:0;border-radius:50%;background:#fff;color:#343b4b;box-shadow:0 2px 7px #20283a20;display:grid;place-items:center;cursor:pointer;z-index:2}
+    .pairing-close svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .pairing-dialog-content{text-align:left;padding-top:0}.pairing-heading h2{margin:0 0 13px;color:#171f30;font-size:clamp(23px,5vw,32px);font-weight:750;letter-spacing:-.8px}.pairing-heading p{margin:0 0 34px;color:#303746;font-size:clamp(15px,3.8vw,22px);line-height:1.48}
+    .pairing-form-card,.pairing-device-hint{background:#fff;border:1px solid #e6e7eb;border-radius:24px;box-shadow:0 3px 8px #1c243010;padding:22px 21px}
+    .pairing-brand{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #d9dce3;border-radius:12px;background:#fafbfc;color:#555d6d;font-size:17px;letter-spacing:.2px;margin-bottom:25px}
+    .pairing-bee-mark{display:grid;place-items:center;color:#7068d8}.pairing-bee-mark svg{width:27px;height:27px}
+    .pairing-field-label{display:block;color:#111827;font-size:19px;font-weight:650;margin:0 0 8px}.pairing-field-hint{display:block;color:#4f5664;font-size:17px;margin-bottom:12px}
+    .pairing-input-wrap{height:66px;border:1.5px solid #b9bdc4;border-radius:13px;display:flex;align-items:center;gap:12px;padding:0 15px;background:#fff;color:#667080}
+    .pairing-input-wrap svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .pairing-input-wrap input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:#4d5564;font:inherit;font-size:17px}
+    .pairing-input-wrap input::placeholder{color:#737b88}.api-label{margin-top:25px}.api-input-wrap{cursor:pointer}.api-input-wrap input[readonly]{cursor:pointer}.api-input-wrap.api-editing{border-color:#6862df;box-shadow:0 0 0 2px #6862df18}
+    .https-pill,.api-edit-hint{flex:none;padding:7px 10px;border-radius:9px;background:#f0f1f3;color:#4c5360;font-size:12px;white-space:nowrap}
+    .pair-scan-button{width:100%;height:67px;margin-top:32px;border:0;border-radius:13px;background:linear-gradient(105deg,#6862e8,#5c56df);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px;font-weight:700;cursor:pointer;box-shadow:none}
+    .pair-scan-button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .pair-scan-button:disabled{opacity:.48;cursor:not-allowed}
+    .pairing-divider{display:flex;align-items:center;gap:10px;margin:23px 0 22px;color:#777e8a}.pairing-divider span{height:1px;background:#d7d9de;flex:1}.pairing-divider em{font-size:16px;font-style:normal;white-space:nowrap}
+    .pairing-help-link{display:block;margin:0 auto 17px;border:0;background:transparent;color:#6660b9;font-size:17px;cursor:pointer;padding:5px}
+    .pairing-help-copy{font-size:13px;line-height:1.5;color:#687080;text-align:center;margin:0 0 12px}
+    .pairing-error{color:#c94c60;font-size:13px;line-height:1.5;margin:12px 0 0}
+    .pairing-device-hint{margin-top:25px;min-height:110px;display:grid;place-items:center;padding:12px}.pairing-device-hint svg{width:150px;height:82px}
+    @media(max-width:420px){.pairing-dialog{padding:82px 16px 20px;border-width:5px;border-radius:32px}.pairing-form-card{padding:18px 16px}.pairing-heading p{margin-bottom:26px}.pairing-field-label{font-size:17px}.pairing-field-hint{font-size:15px}.pairing-input-wrap{height:60px}.pairing-input-wrap input{font-size:15px}.pair-scan-button{height:60px;font-size:17px}.pairing-divider em{font-size:13px}.pairing-help-link{font-size:15px}}
+    @media(max-height:700px){.pairing-dialog{padding-top:72px}.pairing-heading p{margin-bottom:18px}.pairing-form-card{padding:16px}.pairing-brand{margin-bottom:15px}.pairing-input-wrap{height:54px}.pairing-device-hint{min-height:80px;margin-top:14px}}
     .pending-screen{background:radial-gradient(circle at 50% 30%,#30365f 0,transparent 42%),#141832}.pending-card{width:min(440px,100%);text-align:center;padding:35px 25px}.pending-orbit{width:92px;height:92px;border:1px solid #ffffff2c;border-radius:50%;margin:0 auto 28px;display:grid;place-items:center;position:relative}.pending-orbit:before,.pending-orbit:after{content:"";position:absolute;inset:10px;border:1px solid #ffffff26;border-radius:50%}.pending-orbit span{width:16px;height:16px;border-radius:50%;background:#f1bd61;box-shadow:0 0 0 10px #f1bd6120,0 0 30px #f1bd6180;animation:pending-pulse 1.8s ease-in-out infinite}
     .pending-card h1{font-size:30px;letter-spacing:-1px;margin:0 0 10px}.pending-card>p:not(.onboarding-kicker){color:#b9bfd8;font-size:12px;line-height:1.7}.pending-status{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;margin:18px 0 4px;border:1px solid #f1bd6144;background:#f1bd6110;border-radius:30px;color:#f5d18d;font-size:11px}.pending-pulse{width:7px;height:7px;border-radius:50%;background:#f1bd61;box-shadow:0 0 0 4px #f1bd6120}.pending-help{max-width:350px;margin:12px auto 22px}.pending-server{display:flex;align-items:center;justify-content:center;gap:8px;color:#9098ba;font-size:10px}
     .topbar{position:relative}.template-bee-horizon .topbar{justify-content:flex-start}.template-bee-horizon .connection-state{margin-left:auto}
@@ -177,7 +179,7 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
     .device-permissions{margin-top:20px;padding:23px;border:1px solid #e8eaf2;border-radius:18px;background:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:13px}.device-permissions>div:first-child{margin-right:auto}.device-permissions h2{font-size:18px;margin:5px 0 0;color:#292e4b}.device-permissions .onboarding-kicker{color:#8c91a6;font-size:8px}.permission-count{border-radius:20px;background:#eafaf6;color:#1c9b82;padding:7px 11px;font-size:10px;font-weight:850}.capability-list{display:flex;flex-wrap:wrap;gap:8px;width:100%}.capability-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #ccefe5;background:#effbf7;color:#237e6d;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:800}.capability-badge span{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#d6f5e9;color:#169a7e}
     .empty-permissions{width:100%;color:#858ba1;font-size:11px}.device-management{width:100%;display:flex;gap:10px;padding-top:12px;border-top:1px solid #eff0f5}.device-management button,.back-home{border:0;border-radius:9px;padding:10px 13px;background:#f0efff;color:#5b55e8;font-size:10px;font-weight:850;cursor:pointer}.device-management .unlink-action{background:#fff1f3;color:#ca5368}
     .back-home{margin:0 0 15px}.device-page bee-time-tracking{display:block}.template-bee-horizon .device-home{padding-top:38px}
-    @keyframes pair-fade{from{opacity:0}to{opacity:1}}@keyframes pair-rise{from{transform:translateY(22px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+    @keyframes pair-fade{from{opacity:0}to{opacity:1}}@keyframes pair-rise{from{transform:translateY(22px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}@keyframes pair-diagonal{from{transform:translate(-85vw,-85vh) scale(.94);opacity:.25}to{transform:translate(0,0) scale(1);opacity:1}}
     @keyframes pending-pulse{50%{transform:scale(.75);box-shadow:0 0 0 15px #f1bd6110,0 0 40px #f1bd61aa}}
     @keyframes menu-diagonal{from{clip-path:polygon(100% 0,100% 0,100% 0,100% 0);opacity:.5}to{clip-path:polygon(100% 0,100% 100%,0 100%,0 0);opacity:1}}
     @keyframes menu-half-rise{from{transform:translate(-12px,100%);opacity:.3}to{transform:translate(0,0);opacity:1}}
@@ -291,6 +293,8 @@ export class AppComponent implements OnInit, OnDestroy {
   error = "";
   message = "";
   showSettings = false;
+  apiUrlEditable = false;
+  showPairingHelp = false;
   private appStateListener?: PluginListenerHandle;
   private destroyed = false;
   private approvalPolling = false;
@@ -316,8 +320,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get activeTemplate() { return resolveDeviceTemplate(this.client.templateId); }
 
-  openPairing(): void { this.error = ""; this.message = ""; this.pairingOpen = true; }
+  openPairing(): void { this.error = ""; this.message = ""; this.apiUrlEditable = false; this.showPairingHelp = false; this.pairingOpen = true; }
   closePairing(): void { if (!this.busy) this.pairingOpen = false; }
+  enableApiUrlEdit(): void { this.apiUrlEditable = true; }
+  validateApiUrl(): void {
+    try { this.client.setBaseUrl(this.apiUrl); this.apiUrl = this.client.getBaseUrl(); }
+    catch (error) { this.error = error instanceof Error ? error.message : "La dirección API no es válida."; this.apiUrl = this.client.getBaseUrl(); }
+  }
 
   get canShowTimeTracking(): boolean {
     return this.client.capabilities.some(permission => [

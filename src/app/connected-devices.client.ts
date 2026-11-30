@@ -37,7 +37,7 @@ type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorP
 
 @Injectable({ providedIn: "root" })
 export class ConnectedDevicesClient {
-  readonly defaultBaseUrl = "https://beecore.beeprojects.net/api";
+  readonly defaultBaseUrl = "https://api.beeprojects.com";
   private baseUrl = this.defaultBaseUrl;
   private credential = "";
   private deviceId = "";
