@@ -124,34 +124,51 @@ Ejecuta `npm run android:add` solo cuando todavía no exista la carpeta `android
 
 ## Motor y plantillas visuales
 
-Bee Devices contiene un motor de plantillas y dos implementaciones visuales standalone e independientes:
+Bee Devices dispone de un motor de templates standalone con dos implementaciones visuales:
 
-- **Bee Horizon** (`bee-horizon`): navegación superior, menú a pantalla completa y composición de inicio amplia. Código en `src/app/templates/bee-horizon/bee-horizon-template.component.ts`.
-- **Bee Compact** (`bee-compact`): activador inferior, menú parcial ascendente y composición de inicio compacta. Código en `src/app/templates/bee-compact/bee-compact-template.component.ts`.
+- **Bee Horizon** (`bee-horizon`): navegación superior, menú a pantalla completa y composición de inicio amplia.
+- **Bee Compact** (`bee-compact`): activador inferior, menú parcial ascendente y composición de inicio compacta.
+
+### Presentación integral por estado
+
+El motor controla toda la experiencia, no solo la aplicación principal. Cada template implementa los tres estados del ciclo de vida:
+
+- **Connection:** dispositivo sin vincular, pantalla de vinculación y formulario de sincronización/QR.
+- **Pending:** solicitud enviada y espera de autorización de Bee Core.
+- **Active:** aplicación principal, encabezado y navegación propios del template.
+
+Los estados y el template seleccionado son independientes. Los dispositivos sin asignación utilizan Bee Horizon como template predeterminado, también en Connection y Pending. Cuando Bee Core devuelve el perfil activo, se aplica el template asignado sin cambiar el flujo funcional.
 
 ### Separación de responsabilidades
 
-- `template.types.ts`: contrato tipado y catálogo de plantillas.
-- `template.registry.ts`: resolución de identificadores actuales y alias históricos.
-- `device-template.component.ts`: host del motor; monta uno de los dos componentes y no contiene presentación.
-- `device-template-base.ts`: contrato compartido de estado y eventos, sin markup ni CSS.
-- `bee-horizon/` y `bee-compact/`: cada carpeta contiene su componente, estructura visual y estilos exclusivos.
+- `template.types.ts`: contrato tipado, catálogo, estados requeridos y contexto de presentación.
+- `template.registry.ts`: resolución de identificadores actuales, alias históricos y template predeterminado.
+- `device-template.component.ts`: host del motor; monta el template seleccionado para cualquier estado.
+- `device-template-base.ts`: contrato compartido de inputs de presentación y outputs de acciones.
+- `connection-screen.component.ts`: estructura reutilizable de cabecera y zona de contenido del flujo de conexión.
+- `bee-horizon/` y `bee-compact/`: cada template implementa Connection, Pending y Active.
+- `connected-devices.client.ts`: conserva sesión, credenciales, autorización, capacidades y comunicación con Bee Core.
 
-Bee Devices Core conserva autenticación, emparejamiento, permisos, sincronización y operaciones de API. Las plantillas reciben estado mediante inputs y solicitan operaciones mediante outputs; no acceden directamente a la sesión ni realizan llamadas HTTP.
+Los templates reciben un contexto de solo lectura (`DeviceTemplateContext`), no el cliente de conexión ni credenciales. Solicitan operaciones mediante outputs; no realizan llamadas HTTP ni gestionan la sesión.
 
-Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo alias de `bee-horizon` y `bee-compact`. Si no hay asignación o el identificador es desconocido, se utiliza Bee Horizon.
+Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo alias de `bee-horizon` y `bee-compact`. Los identificadores ausentes o desconocidos utilizan Bee Horizon.
 
-La selección se obtiene de `appearance.templateId` en `GET /connected-devices/device/me`, con compatibilidad para `device.templateId` y `templateId`.
+La selección asignada se obtiene de `appearance.templateId` en `GET /connected-devices/device/me`, con compatibilidad para `device.templateId` y `templateId`.
 
-### Definición visual vigente de Bee Devices
+### Organización de estilos
 
-El alcance visual documentado se limita actualmente a dos pantallas: **Dispositivo sin vincular** y **Sincronizar Bee Devices**.
+La presentación está externalizada y organizada en tres niveles:
 
-- [Definición de las dos pantallas](docs/BEE-DEVICES-TWO-SCREENS.md): contenido, orden, comportamiento y criterios de aceptación.
-- [Guía estricta de estilos y componentes](docs/BEE-DEVICES-DESIGN-SYSTEM.md): tokens, tipografía, geometría, componentes reutilizables, arquitectura y reglas obligatorias para futuras pantallas.
-- [Referencia histórica](docs/BEE-HORIZON-VISUAL-REDESIGN-PROMPT.md): redirige a la definición vigente y declara obsoleto el alcance integral anterior.
+- **CSS global único:** `src/styles.css`, con tipografía, reset, tokens globales, controles base y reglas de accesibilidad.
+- **Bee Horizon:** `src/app/templates/bee-horizon/bee-horizon-template.css`, con Connection, formulario QR, Pending, Active y Control Horario.
+- **Bee Compact:** `src/app/templates/bee-compact/bee-compact-template.css`, con los mismos tres estados y su propia composición visual.
 
-La guía de estilos es normativa para ambas pantallas. No se debe ampliar el alcance ni reutilizar referencias visuales antiguas sin una petición expresa. Bee Compact queda fuera de este trabajo.
+`AppComponent` y los componentes funcionales compartidos ya no contienen bloques de estilos inline. Se elimina `src/styles/connection-flow.css`: sus reglas se integran en cada CSS de template para que cada uno pueda evolucionar de forma independiente. La consolidación conserva las medidas y la apariencia existentes; no introduce un rediseño.
+
+- [Arquitectura de estados y templates](docs/TEMPLATE-STATE-ARCHITECTURE.md): contrato obligatorio y criterios de aceptación.
+- [Definición visual de las pantallas de conexión](docs/BEE-DEVICES-TWO-SCREENS.md): referencias de Connection y sincronización.
+- [Guía del sistema de diseño](docs/BEE-DEVICES-DESIGN-SYSTEM.md): tokens y reglas visuales.
+- [Bee UI Kit](docs/BEE-UI-KIT.md): biblioteca común de controles, wrappers y tokens por template.
 
 ## Desarrollo web
 

@@ -54,48 +54,51 @@ No introducir nuevos colores de marca por pantalla. Los estados semánticos pued
 
 ## 5. Componentes reutilizables obligatorios
 
+La implementación técnica y sus APIs están documentadas en [BEE-UI-KIT.md](./BEE-UI-KIT.md). Los componentes Bee encapsulan Angular Material; las plantillas no deben importar Material directamente.
+
 Antes de crear una pantalla nueva, comprobar si estos componentes cubren sus necesidades. Las dos pantallas actuales deben consumir los mismos componentes base, no mantener dos implementaciones visuales divergentes.
 
-### 5.1 `BeeSurfaceCard`
+### 5.1 `BeeButtonComponent` (`bee-button`)
 
-- Superficie blanca, borde suave, radio y sombra comunes.
-- Recibe contenido; no define márgenes exteriores ni decisiones de layout de pantalla.
-- No añadir cabeceras, colores ni iconos automáticamente.
 
-### 5.2 `BeeField`
 
-- Etiqueta, texto auxiliar opcional, control y mensaje de validación.
-- Altura, borde, radio, tipografía, padding e icono consistentes.
-- Estados: normal, foco, solo lectura, edición, inválido y deshabilitado.
-- El estado solo lectura debe distinguirse sin parecer deshabilitado si el usuario puede tocar para habilitar edición.
-- La lógica de validación permanece fuera del componente visual.
+- Acción primaria, secundaria o de texto.
 
-### 5.3 `BeePrimaryButton`
+- Estados disabled y loading.
 
-- Fondo violeta de marca, texto blanco, peso 700, altura y radio comunes.
-- Estados: normal, pulsado, ocupado y deshabilitado.
-- Icono opcional alineado con el texto, con tamaño y separación normalizados.
-- No cambiar el degradado o añadir sombras distintas por pantalla.
+- El consumidor proporciona el texto, iconos y acción.
 
-### 5.4 `BeeCloseButton`
+- El color, altura, radio y tipografía proceden de los tokens del template.
 
-- Botón circular blanco con X de trazo fino.
-- Mismo diámetro, posición visual, sombra y área táctil en todas las ventanas/pantallas que lo utilicen.
-- La acción de cierre la proporciona el consumidor.
 
-### 5.5 `BeeIcon`
 
-- Catálogo central de iconos SVG con identificadores estables.
-- SVG con `viewBox` consistente, trazo redondeado y `currentColor` cuando aplique.
-- Tamaño, grosor y alineación configurables mediante propiedades, no duplicando SVG en cada pantalla.
-- El icono Bee Devices y los símbolos de conexión deben ser assets compartidos; no recrearlos de manera distinta en cada vista.
-- No sustituir un icono de referencia por un emoji o un icono genérico.
+### 5.2 `BeeCardComponent` (`bee-card`)
 
-### 5.6 `BeeFieldLabel` y `BeeHelperText`
 
-- Componentes tipográficos pequeños compartidos por los campos.
-- Mantienen color, peso, tamaño y separación vertical.
-- No incluir márgenes propios que alteren el ritmo del formulario.
+
+- Superficie de contenido con variantes outlined y flat.
+
+- Recibe contenido proyectado; no decide márgenes exteriores ni layout.
+
+
+
+### 5.3 `BeeFieldComponent` (`bee-field`)
+
+
+
+- Campo de texto con etiqueta, ayuda, error, readonly, required y disabled.
+
+- Emite cambios de valor y blur.
+
+- No contiene reglas de negocio ni decide la validación.
+
+
+
+### 5.4 Ampliación del catálogo
+
+
+
+Los componentes nuevos se añaden en `src/app/shared/ui/` y se exportan desde `bee-ui.ts`. No se deben crear implementaciones duplicadas dentro de cada template.
 
 ## 6. Reglas de composición por pantalla
 
@@ -135,12 +138,12 @@ La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREEN
 
 ## Estado de implementación actual
 
-Esta guía establece el estándar que debe seguir el trabajo visual a partir de ahora; no afirma que toda la biblioteca común ya esté implementada.
+El Bee UI Kit dispone de wrappers compartidos para botón, tarjeta y campo, ya adoptados en Connection, Sincronización/QR y Pending de ambos templates. Se conservan las clases y reglas de presentación existentes a través de los wrappers; la distribución continúa siendo responsabilidad del template.
 
-- La pantalla sin vincular continúa actualmente dentro de `app.component.ts`.
-- La ventana de sincronización ya está separada en `BeePairingDialogComponent`.
-- Los componentes comunes descritos en el apartado 5 son el contrato de reutilización que se debe implementar y adoptar progresivamente; no se debe dar por hecho que ya existe un catálogo completo de componentes compartidos.
-- Antes de declarar cumplida la reutilización, ambas pantallas deben consumir las mismas implementaciones de tarjeta, campo, botón, cierre e iconografía donde corresponda.
+- La pantalla sin vincular y el flujo de sincronización forman parte de los templates.
+- La ventana de sincronización está separada en `BeePairingDialogComponent`.
+- Los componentes Bee encapsulan Angular Material; no se debe importar Material directamente desde los templates. Las pantallas de Connection, Sincronización/QR y Pending ya consumen `bee-button`, `bee-card` y `bee-field` donde corresponde.
+- El catálogo se ampliará cuando aparezcan necesidades reales (diálogos, selectores, badges, tablas e iconografía), evitando crear componentes sin consumidor. La migración del resto de Active y Control Horario queda pendiente de revisión visual.
 
 ## 10. Reglas estrictas para futuras implementaciones
 
