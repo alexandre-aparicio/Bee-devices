@@ -1,0 +1,8 @@
+<bee-header-base>
+  <button header-leading type="button" class="app-header__menu" aria-label="Abrir menú" (click)="menuRequested.emit()">☰</button>
+  <div header-main class="app-header__copy">
+    <span>{{ brand }}</span>
+    <h1>{{ title }}</h1>
+  </div>
+  <button header-trailing type="button" class="app-header__profile" aria-label="Abrir perfil" (click)="profileRequested.emit()">●</button>
+</bee-header-base>
