@@ -17,18 +17,22 @@ import { APP_VERSION } from "../../build-info";
  <ng-container *ngSwitchCase="'unpaired'">
   <bee-connection-screen class="linking-flow-screen" subtitle="Vinculación" action="info" layout="linking"
     (actionClick)="supportRequested.emit()">
-    <bee-card hostClass="connection-card">
-      <div class="connection-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
-        <img class="connection-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
+    <bee-card layout="vertical" [fill]="true">
+      <div beeCardMedia class="bee-ui-card__media" role="img" aria-label="Dispositivo Bee buscando una conexión">
+        <img class="bee-ui-card__image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
       </div>
-      <h2 class="connection-title">Dispositivo no vinculado</h2>
-      <p class="connection-copy">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
-      <p class="connection-copy connection-copy--spaced">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
-      <div class="connection-status"><span></span><span>Estado: <strong>Desconectado</strong></span></div>
-      <bee-button className="connection-button" (click)="pairingRequested.emit()" [disabled]="busy">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
-        <span>Sincronizar</span>
-      </bee-button>
+      <div beeCardContent class="bee-ui-card__content">
+        <h2 class="bee-ui-card__title">Dispositivo no vinculado</h2>
+        <p class="bee-ui-card__description">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
+        <p class="bee-ui-card__description">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
+      </div>
+      <div beeCardActions class="bee-ui-card__actions">
+        <div class="bee-ui-card__status"><span class="bee-ui-card__status-dot"></span><span>Estado: <strong>Desconectado</strong></span></div>
+        <bee-button variant="primary" (click)="pairingRequested.emit()" [disabled]="busy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
+          <span>Sincronizar</span>
+        </bee-button>
+      </div>
     </bee-card>
   </bee-connection-screen>
 
