@@ -40,3 +40,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 bee-root { display:block; min-height:100vh; }
 .app-shell { min-height:100vh; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
