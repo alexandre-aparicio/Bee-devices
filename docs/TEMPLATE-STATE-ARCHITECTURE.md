@@ -63,15 +63,17 @@ Reciben `DeviceTemplateContext`, con los datos de lectura necesarios para la pre
 
 Al añadir un template, deben implementarse los tres estados y registrarse en `DEVICE_TEMPLATES`. No se crea un flujo de onboarding paralelo fuera del motor.
 
-## Organización de CSS (fase posterior)
+## Organización de CSS
 
-El destino para la siguiente fase visual será:
+La consolidación está aplicada:
 
-- **Un único CSS global:** `src/styles.css`, con reset, tipografía, tokens globales y estilos verdaderamente compartidos.
-- **Un CSS por template:** `src/app/templates/bee-horizon/bee-horizon-template.css`, `src/app/templates/bee-compact/bee-compact-template.css`, etc. Cada uno cubre Connection, Pending y Active.
-- No habrá hojas globales adicionales como `connection-flow.css`; sus reglas compartidas se consolidarán en `src/styles.css`.
-- Los componentes funcionales compartidos no tendrán sistemas visuales paralelos ni estilos duplicados.
-- La migración de CSS será una fase separada; esta refactorización no rediseña medidas ni apariencia.
+- **CSS global único:** `src/styles.css`, con tipografía, reset, tokens globales, controles base y reglas de accesibilidad.
+- **Bee Horizon:** `src/app/templates/bee-horizon/bee-horizon-template.css`, con Connection, sincronización/QR, Pending, Active, Control Horario e iconografía.
+- **Bee Compact:** `src/app/templates/bee-compact/bee-compact-template.css`, con Connection, sincronización/QR, Pending, Active y Control Horario.
+
+Los componentes de presentación de Connection, Pending y Control Horario no mantienen hojas globales ni estilos inline propios: los estilos de cada experiencia se cargan desde el CSS del template anfitrión. `AppComponent` tampoco contiene estilos. Se ha eliminado `src/styles/connection-flow.css`; sus reglas se han incorporado a las dos hojas de template para permitir que evolucionen independientemente.
+
+La migración es estructural, no un rediseño: conserva las reglas, medidas y composición visual existentes.
 
 ## Criterios de aceptación
 
