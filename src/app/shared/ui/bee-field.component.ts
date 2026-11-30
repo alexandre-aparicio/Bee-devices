@@ -6,7 +6,7 @@ import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from "@
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="bee-ui-field" [ngClass]="className">
+    <div class="bee-ui-field" [ngClass]="className" [class.is-editing]="editing">
       <ng-content select="[beeFieldPrefix]"></ng-content>
       <input
         #control
@@ -34,6 +34,7 @@ export class BeeFieldComponent {
 
   @Input() id = "";
   @Input() className = "";
+  @Input() editing = false;
   @Input() type = "text";
   @Input() value = "";
   @Input() placeholder = "";
