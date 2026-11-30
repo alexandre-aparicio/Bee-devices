@@ -75,7 +75,7 @@ import { APP_VERSION } from "../../build-info";
    </header>
    <section class="bee-home-intro">
     <h1>¡Hola, {{client.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
-    <div class="bee-home-status"><i></i>Dispositivo vinculado con Bee Core</div>
+    <div class="bee-home-status"><i></i>vinculado con Bee Core</div>
     <p>{{todayLabel}}</p>
    </section>
    <section class="bee-home-main" aria-label="Estado del dispositivo">
@@ -88,7 +88,7 @@ import { APP_VERSION } from "../../build-info";
       <g class="bee-home-mark"><path d="M110 80c-12-17-30-13-31-1-.8 8 7 14 16 15-10 7-15 18-14 31 1.4 19 14 35 29 44 15-9 28-25 29-44 1-13-4-24-14-31 9-1 17-7 16-15-1-12-19-16-31 1Z"/><path d="M110 80V66m-8 9c-9-13-22-12-27-5m43 5c9-13 22-12 27-5M91 111h38m-39 14h40m-33 14h26"/></g>
      </svg>
     </div>
-    <div class="bee-home-copy"><h2>Todo listo para comenzar</h2><p>Tu dispositivo está sincronizado y configurado<br class="bee-home-wide-break"/> correctamente. Cuando comience tu turno, pulsa el<br class="bee-home-wide-break"/> botón de abajo para registrar tu entrada.</p></div>
+    <div class="bee-home-copy"><h2>Todo listo para comenzar</h2><p>Tu dispositivo está sincronizado y configurado correctamente.</p></div>
     <div class="bee-home-lower-space" aria-hidden="true"></div>
     <footer class="bee-home-support"><span class="bee-home-help-icon">?</span><span>Ayuda y soporte</span></footer>
    </section>
@@ -152,29 +152,29 @@ import { APP_VERSION } from "../../build-info";
  .horizon-home-footer{display:flex;justify-content:space-between;padding:20px 4px 5px;color:#aaa9b9}.horizon-home-footer b{font-size:8px;letter-spacing:1.5px;color:#7773d8}.horizon-home-footer span{font-size:9px}
  @media(max-width:430px){.horizon-home-hero{min-height:345px;padding-left:19px;padding-right:19px}.horizon-home-sheet{padding-left:12px;padding-right:12px}.horizon-home-sheet .tt-shell{padding:14px 10px 16px}}
  @keyframes horizon-menu-enter{from{transform:translateX(-105%);clip-path:inset(0 100% 0 0);opacity:.5}to{transform:translateX(0);clip-path:inset(0);opacity:1}}@media(max-width:430px){.horizon-hero{min-height:355px;padding-left:21px;padding-right:21px}.horizon-cards{gap:9px;padding:0 13px}.horizon-card{min-height:184px;padding:14px}.horizon-status{margin:14px 13px}.horizon-section-title{padding-left:19px;padding-right:19px}}@media(prefers-reduced-motion:reduce){.horizon-menu,.horizon-card,.horizon-menu-trigger{animation:none;transition:none}}
- .bee-home-reference{width:100%;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7;color:#151923;font-family:inherit}
- .bee-home-header{position:relative;z-index:2;flex:0 0 auto;height:72px;padding:0 20px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-bottom:1px solid #e5e6e9}
+ .bee-home-reference{width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7;color:#151923;font-family:inherit}
+ .bee-home-header{position:relative;z-index:2;flex:0 0 62px;height:62px;padding:0 20px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-bottom:1px solid #e5e6e9}
  .bee-home-reference .horizon-menu-trigger{position:relative;top:auto;left:auto;z-index:3;width:42px;height:42px;display:flex;gap:4px;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none;padding:8px;align-items:flex-start}
  .bee-home-reference .horizon-menu-trigger span{width:23px;height:2.2px;background:#1c2028;border-radius:2px}
- .bee-home-wordmark{display:flex;justify-content:center;align-items:center;gap:7px;color:#161b26;font-size:21px;font-weight:750;letter-spacing:-.7px;white-space:nowrap}
+ .bee-home-wordmark{display:flex;justify-content:center;align-items:center;gap:7px;color:#161b26;font-size:20px;font-weight:750;letter-spacing:-.65px;white-space:nowrap}
  .bee-home-wordmark svg{width:29px;height:34px;color:#151b27}
  .bee-home-settings{width:44px;height:44px;justify-self:end;display:grid;place-items:center;border-radius:50%;background:#f0effb;color:#625bb1}
  .bee-home-settings svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
- .bee-home-intro{flex:0 0 auto;padding:28px 25px 26px;background:#f3f4f7}
- .bee-home-intro h1{margin:0 0 8px;color:#171c27;font-size:clamp(29px,7vw,37px);line-height:1.14;font-weight:760;letter-spacing:-1.1px}
- .bee-home-status{width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:20px;background:#d9f1e5;color:#276b4f;font-size:13px;line-height:1.25}
+ .bee-home-intro{flex:0 0 auto;padding:24px 21px 19px;background:#f3f4f7}
+ .bee-home-intro h1{margin:0 0 17px;color:#171c27;font-size:clamp(28px,8.2vw,34px);line-height:1.12;font-weight:750;letter-spacing:-1.05px}
+ .bee-home-status{width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:20px;background:#d9f1e5;color:#276b4f;font-size:13px;line-height:1.25;font-weight:500}
  .bee-home-status i{width:8px;height:8px;border-radius:50%;background:#39a879;box-shadow:0 0 0 3px #39a87920}
- .bee-home-intro p{margin:10px 0 0;color:#626875;font-size:18px;line-height:1.35;text-transform:capitalize}
- .bee-home-main{flex:1 0 auto;min-height:calc(100dvh - 230px);display:flex;flex-direction:column;align-items:center;margin:0;padding:62px 18px 22px;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#fff 0%,#fff 72%,#f2f3f8 72%,#f2f3f8 100%)}
- .bee-home-emblem{position:relative;width:min(78vw,330px);aspect-ratio:1;display:grid;place-items:center;flex:none;margin:0 auto 34px}
+ .bee-home-intro p{margin:10px 0 0;color:#626875;font-size:15px;line-height:1.35;text-transform:capitalize;font-weight:400}
+ .bee-home-main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;margin:0;padding:clamp(18px,3vh,28px) 18px max(12px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#fff 0%,#fff 76%,#f2f3f8 76%,#f2f3f8 100%)}
+ .bee-home-emblem{position:relative;width:min(78vw,330px);aspect-ratio:1;display:grid;place-items:center;flex:none;margin:0 auto clamp(24px,5.5vh,44px)}
  .bee-home-ring{position:absolute;left:50%;top:50%;border:2px solid #dcd9f1;border-radius:50%;transform:translate(-50%,-50%)}
  .bee-home-ring.ring-outer{width:94%;height:94%;opacity:.55}.bee-home-ring.ring-middle{width:78%;height:78%;border-color:#d6d1f2;box-shadow:0 0 30px #a59bed35}.bee-home-ring.ring-inner{width:65%;height:65%;border-color:#e4e0f6;box-shadow:0 0 28px #9b91e52b}
  .bee-home-hex{position:relative;width:65%;height:65%;overflow:visible;filter:drop-shadow(0 10px 10px #756cb52b)}
  .bee-home-hex .hex-shadow{fill:#e9e7fa;stroke:#c6c1e9;stroke-width:2}.bee-home-hex .hex-border{fill:#fff;stroke:#c7c2e9;stroke-width:3}.bee-home-hex .hex-inset{fill:#fdfdff;stroke:#d9d5f0;stroke-width:2.5}
  .bee-home-mark{fill:none;stroke:#aaa5d4;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
- .bee-home-copy{text-align:center;width:100%;max-width:520px}.bee-home-copy h2{margin:0 0 12px;color:#171d29;font-size:clamp(22px,5.3vw,27px);line-height:1.25;font-weight:680;letter-spacing:-.55px}.bee-home-copy p{margin:0 auto;color:#222833;font-size:clamp(15px,3.8vw,19px);line-height:1.48;font-weight:400}
- .bee-home-lower-space{flex:1 0 75px;width:100%;min-height:75px}.bee-home-support{width:100%;min-height:52px;display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 8px;color:#626875;font-size:15px}.bee-home-help-icon{width:19px;height:19px;display:inline-grid;place-items:center;border:1.7px solid #687080;border-radius:50%;font-size:13px;font-weight:650;line-height:1}
- @media(max-width:430px){.bee-home-header{height:68px;padding:0 15px}.bee-home-wordmark{font-size:19px}.bee-home-intro{padding:27px 24px 25px}.bee-home-main{padding:55px 15px 20px}.bee-home-emblem{width:min(82vw,320px);margin-bottom:30px}.bee-home-copy p{font-size:16px}.bee-home-wide-break{display:none}}
+ .bee-home-copy{text-align:center;width:100%;max-width:520px}.bee-home-copy h2{margin:0 0 22px;color:#171d29;font-size:clamp(22px,6.1vw,26px);line-height:1.25;font-weight:750;letter-spacing:-.65px}.bee-home-copy p{margin:0 auto;color:#171b24;font-size:clamp(16px,4.7vw,19px);line-height:1.42;font-weight:400}
+ .bee-home-lower-space{flex:1 1 auto;width:100%;min-height:clamp(18px,4vh,40px)}.bee-home-support{width:100%;min-height:52px;display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 8px;color:#626875;font-size:15px;font-weight:400}.bee-home-help-icon{width:19px;height:19px;display:inline-grid;place-items:center;border:1.7px solid #687080;border-radius:50%;font-size:13px;font-weight:650;line-height:1}
+ @media(max-width:430px){.bee-home-header{height:62px;padding:0 15px}.bee-home-wordmark{font-size:19px}.bee-home-intro{padding:24px 21px 18px}.bee-home-main{padding:clamp(16px,3vh,24px) 15px max(10px,env(safe-area-inset-bottom))}.bee-home-emblem{width:min(78vw,320px);margin-bottom:clamp(22px,5vh,40px)}.bee-home-copy p{font-size:clamp(16px,4.7vw,18px)}.bee-home-wide-break{display:none}}
  @media(min-width:700px){.bee-home-reference{max-width:520px;box-shadow:0 0 0 1px #e6e7eb}.bee-home-intro{padding-left:30px}.bee-home-main{padding-top:65px}}
  @media (orientation:landscape){
   .bee-home-reference{width:100%;max-width:none;min-height:100dvh;height:auto;overflow:visible}
