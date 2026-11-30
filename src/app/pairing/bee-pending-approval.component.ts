@@ -1,10 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { BeeButtonComponent, BeeCardComponent } from "../shared/ui/bee-ui";
 
 @Component({
   selector: "bee-pending-approval",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, BeeButtonComponent, BeeCardComponent],
   template: `
     <main class="approval-screen">
       <header class="approval-header">
@@ -17,7 +18,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
         </button>
       </header>
 
-      <section class="approval-card">
+      <bee-card hostClass="approval-card">
         <div class="approval-illustration" aria-label="Dispositivo Bee esperando autorización en Bee Core">
           <svg viewBox="0 0 440 210" role="img">
             <defs>
@@ -74,12 +75,12 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 
         <div class="checking" *ngIf="checking"><span class="spinner"></span><span>Verificando credenciales...</span></div>
         <p class="approval-error" *ngIf="error" role="alert">{{ error }}</p>
-        <button class="check-button" type="button" [disabled]="checking" (click)="check.emit()">
+        <bee-button className="check-button" [disabled]="checking" (click)="check.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
           <span>{{ checking ? 'Comprobando…' : 'Comprobar estado' }}</span>
-        </button>
+        </bee-button>
         <button class="support-link" type="button" (click)="help.emit()">Contactar con soporte técnico</button>
-      </section>
+      </bee-card>
     </main>
   `,
 })
