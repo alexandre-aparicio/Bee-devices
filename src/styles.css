@@ -73,7 +73,10 @@ bee-root { display:block; min-height:100vh; }
   min-height: var(--bee-ui-control-height);
   padding-inline: 20px;
   border-radius: var(--bee-ui-radius) !important;
-  font: 700 14px/1.2 inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 700;
   letter-spacing: 0 !important;
   box-shadow: none !important;
 }
