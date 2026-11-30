@@ -42,9 +42,9 @@ import { FormsModule } from "@angular/forms";
 
         <label class="field-label api-field-label" for="pairing-api">Servidor API</label>
         <span class="field-caption">Configuración del servidor API</span>
-        <div class="input-wrap api-wrap" [class.api-editing]="apiEditing" (click)="enableApiEditing()">
+        <div class="input-wrap api-wrap" [class.api-editing]="apiEditing" (click)="enableApiEditing(apiInput)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/></svg>
-          <input id="pairing-api" type="url" [ngModel]="apiUrl"
+          <input #apiInput id="pairing-api" type="url" [ngModel]="apiUrl"
             (ngModelChange)="apiUrlChange.emit($event)" [readOnly]="!apiEditing"
             (blur)="commitApiUrl()" autocomplete="url" spellcheck="false">
           <span class="https-pill" *ngIf="!apiEditing">HTTPS activo</span>
@@ -162,7 +162,11 @@ export class BeePairingDialogComponent {
   @Output() close = new EventEmitter<void>();
   apiEditing = false;
 
-  enableApiEditing(): void { this.apiEditing = true; }
+  enableApiEditing(input: HTMLInputElement): void {
+    if (this.apiEditing) return;
+    this.apiEditing = true;
+    input.focus();
+  }
 
   commitApiUrl(): void {
     if (!this.apiEditing) return;
