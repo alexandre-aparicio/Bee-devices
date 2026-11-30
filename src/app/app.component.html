@@ -1,7 +1,7 @@
 <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
   <bee-device-template
     [templateId]="activeTemplate.id"
-    [client]="client"
+    [context]="templateContext"
     [busy]="busy"
     [deviceName]="deviceName"
     [apiUrl]="apiUrl"
