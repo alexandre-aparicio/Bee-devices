@@ -249,43 +249,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
     @media(max-width:600px){.template-bee-horizon .pairing-dialog{border-radius:25px 25px 0 0;align-self:end;max-height:92vh;overflow:auto}.template-bee-horizon .pairing-backdrop{align-items:end;padding:0}}
 
 
-    /* Pantalla previa al emparejamiento: reproducción de docs/fix_principal.png. */
-    .linking-screen{height:calc(100% - 30px);min-height:0;flex:1;overflow:hidden;background:#f1f2f3;color:#202938;display:flex;flex-direction:column;align-items:stretch;padding:0 10px 12px}
-    .linking-header{width:calc(100% + 20px);height:62px;min-height:62px;flex:0 0 62px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e6e8eb}
-    .linking-heading h1{margin:0;color:#182331;font-size:21px;line-height:1.15;font-weight:750;letter-spacing:-.55px}
-    .linking-heading p{margin:3px 0 0;color:#6d7480;font-size:15px;line-height:1.2}
-    .linking-info{width:27px;height:27px;border:2px solid #515c69;border-radius:50%;background:transparent;color:#515c69;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:22px;padding:0;text-align:center}
-    .linking-card{width:100%;max-width:520px;min-height:0;flex:1;margin:16px auto 0;padding:clamp(12px,2.4vh,24px) 17px 17px;border:1px solid #e7e8eb;border-radius:19px;background:#fff;box-shadow:0 7px 17px #1e293b12;display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
-    .linking-illustration{height:clamp(150px,27vh,220px);min-height:0;flex:0 1 220px;display:flex;align-items:center;justify-content:center;margin:0 0 8px}
-    .pairing-device-image{display:block;width:min(100%,270px);height:100%;object-fit:contain;}
-    .linking-card h2{margin:0 0 16px;text-align:center;color:#182331;font-size:clamp(23px,6vw,29px);line-height:1.2;font-weight:780;letter-spacing:-.8px}
-    .linking-copy,.linking-instructions{margin:0;color:#303743;text-align:center;font-size:clamp(15px,4vw,18px);line-height:1.43;font-weight:400}
-    .linking-instructions{margin-top:16px}
-    .linking-status{min-height:58px;flex:0 0 58px;margin:auto 0 24px;padding:0 17px;display:flex;align-items:center;gap:14px;border:1px solid #d9dce1;border-radius:13px;background:#fafbfc;color:#414957;font-size:16px}
-    .linking-status>span:first-child{width:15px;height:15px;border-radius:50%;background:#aeb5bf;flex:0 0 15px}
-    .linking-status strong{color:#202938;font-weight:750}
-    .linking-sync{height:58px;min-height:58px;flex:0 0 58px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:13px;background:linear-gradient(105deg,#7770ee 0%,#574bd8 100%);box-shadow:0 6px 12px #5d50d638;color:#fff;font-size:19px;font-weight:750}
-    .linking-sync svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    .linking-sync:disabled{opacity:.55}
-    @media(max-width:600px){
-      .linking-screen{padding:0 10px 10px}
-      .linking-header{height:62px;min-height:62px;flex-basis:62px;padding:0 22px}
-      .linking-card{margin-top:16px;padding:clamp(12px,2vh,20px) 17px 17px;border-radius:18px}
-      .linking-illustration{height:clamp(145px,26vh,205px);flex-basis:clamp(145px,26vh,205px);margin-bottom:8px}
-      .linking-card h2{font-size:clamp(23px,6vw,28px);margin-bottom:14px}
-      .linking-copy,.linking-instructions{font-size:clamp(14px,3.8vw,17px);line-height:1.42}
-      .linking-instructions{margin-top:14px}
-      .linking-status{min-height:54px;flex-basis:54px;margin-bottom:20px;font-size:15px}
-      .linking-sync{height:56px;min-height:56px;flex-basis:56px;font-size:18px}
-    }
-    @media(max-height:700px){
-      .linking-illustration{height:clamp(110px,21vh,155px);flex-basis:clamp(110px,21vh,155px)}
-      .linking-card{padding-top:10px}
-      .linking-card h2{margin-bottom:10px}
-      .linking-copy,.linking-instructions{font-size:14px;line-height:1.35}
-      .linking-instructions{margin-top:10px}
-      .linking-status{margin-bottom:12px}
-    }
+
 
 `]
 })
