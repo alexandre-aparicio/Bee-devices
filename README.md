@@ -168,6 +168,7 @@ La presentación está externalizada y organizada en tres niveles:
 - [Arquitectura de estados y templates](docs/TEMPLATE-STATE-ARCHITECTURE.md): contrato obligatorio y criterios de aceptación.
 - [Definición visual de las pantallas de conexión](docs/BEE-DEVICES-TWO-SCREENS.md): referencias de Connection y sincronización.
 - [Guía del sistema de diseño](docs/BEE-DEVICES-DESIGN-SYSTEM.md): tokens y reglas visuales.
+- [Bee UI Kit](docs/BEE-UI-KIT.md): biblioteca común de controles, wrappers y tokens por template.
 
 ## Desarrollo web
 
