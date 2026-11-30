@@ -19,7 +19,7 @@ Se elige Angular Material por su integración directa con Angular, su catálogo 
 |---|---|
 | `BeeButtonComponent` (`bee-button`) | Acción primaria, secundaria o de texto; estados disabled y loading |
 | `BeeCardComponent` (`bee-card`) | Superficie común con contenido proyectado; variantes outlined y flat |
-| `BeeFieldComponent` (`bee-field`) | Campo de texto con label, hint, error, readonly, required y eventos de valor/foco |
+| `BeeFieldComponent` (`bee-field`) | Campo de texto con contenido proyectado, prefijo/sufijo, readonly, required y eventos de valor/foco |
 
 Exportaciones centralizadas en `src/app/shared/ui/bee-ui.ts`.
 
@@ -71,6 +71,14 @@ Cada template puede modificar estos valores sin duplicar la lógica ni los compo
 6. Los formularios conservan validación y reglas de negocio en el consumidor; el componente visual solo presenta estados y emite cambios.
 7. No migrar pantallas en bloque. Sustituir componentes existentes progresivamente y comparar capturas para garantizar que no cambia la apariencia aprobada.
 
-## Estado de adopción
+## Adopción inicial
 
-Esta fase incorpora la dependencia, los wrappers iniciales y los tokens por template. Las pantallas existentes todavía no se han migrado a los wrappers. La migración visual y funcional se hará por componentes, con revisión de capturas y build antes de integrar en `main`.
+Los wrappers ya se utilizan en los flujos de ciclo de vida:
+
+- Connection: tarjeta y botón de sincronización compartidos en Bee Horizon y Bee Compact.
+- Sincronización/QR: tarjetas, botón QR y campos de usuario/servidor compartidos.
+- Pending: tarjeta de autorización y botón de comprobación compartidos.
+
+La distribución y los estilos existentes siguen perteneciendo a cada template. Los componentes Bee reciben clases visuales del consumidor y proyectan iconos o contenido auxiliar para conservar las composiciones aprobadas.
+
+La migración del resto de Active y Control Horario queda progresiva: no se deben sustituir controles sin comparar su comportamiento y apariencia. Antes de integrar en `main`, ejecutar build Angular, validación Android y revisión visual en ambos templates.
