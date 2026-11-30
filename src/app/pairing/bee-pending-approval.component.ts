@@ -66,7 +66,8 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
         <div class="request-details">
           <div class="detail-status"><span class="orange-dot"></span><span>Estado: <strong>Pendiente de aprobación</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3l-2 3 2 3v3H7v-3l2-3-2-3zM7 21h10"/></svg></div>
           <div>Dispositivo: <strong>{{ deviceName || 'Bee Device' }}</strong></div>
-          <div>Usuario: <strong>{{ userLabel || 'No disponible' }}</strong></div>
+          <div>Usuario: <strong>{{ userLabel || 'Desconocido' }}</strong></div>
+          <div>Correo: <strong>{{ userEmail || 'Desconocido' }}</strong></div>
           <div>Solicitado: <strong>{{ requestedAt || 'Hora no disponible' }}</strong></div>
           <div class="device-id" *ngIf="deviceId">ID de solicitud: {{ deviceId }}</div>
         </div>
@@ -149,7 +150,8 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 })
 export class BeePendingApprovalComponent {
   @Input() deviceName = "";
-  @Input() userLabel = "";
+  @Input() userLabel = "Desconocido";
+  @Input() userEmail = "Desconocido";
   @Input() requestedAt = "";
   @Input() deviceId = "";
   @Input() checking = false;
