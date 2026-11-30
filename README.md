@@ -155,13 +155,19 @@ Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo alias de
 
 La selección asignada se obtiene de `appearance.templateId` en `GET /connected-devices/device/me`, con compatibilidad para `device.templateId` y `templateId`.
 
-### Organización de estilos prevista
+### Organización de estilos
 
-La siguiente fase visual consolidará los estilos en un único `src/styles.css` global y una hoja CSS por template. Cada hoja de template cubrirá sus tres estados. Esta refactorización arquitectónica no modifica todavía las medidas ni rediseña la apariencia.
+La presentación está externalizada y organizada en tres niveles:
+
+- **CSS global único:** `src/styles.css`, con tipografía, reset, tokens globales, controles base y reglas de accesibilidad.
+- **Bee Horizon:** `src/app/templates/bee-horizon/bee-horizon-template.css`, con Connection, formulario QR, Pending, Active y Control Horario.
+- **Bee Compact:** `src/app/templates/bee-compact/bee-compact-template.css`, con los mismos tres estados y su propia composición visual.
+
+`AppComponent` y los componentes funcionales compartidos ya no contienen bloques de estilos inline. Se elimina `src/styles/connection-flow.css`: sus reglas se integran en cada CSS de template para que cada uno pueda evolucionar de forma independiente. La consolidación conserva las medidas y la apariencia existentes; no introduce un rediseño.
 
 - [Arquitectura de estados y templates](docs/TEMPLATE-STATE-ARCHITECTURE.md): contrato obligatorio y criterios de aceptación.
-- [Definición visual de las pantallas de conexión](docs/BEE-DEVICES-TWO-SCREENS.md): referencias actuales, que se ampliarán al estado Pending.
-- [Guía del sistema de diseño](docs/BEE-DEVICES-DESIGN-SYSTEM.md): tokens y reglas para la posterior consolidación de CSS.
+- [Definición visual de las pantallas de conexión](docs/BEE-DEVICES-TWO-SCREENS.md): referencias de Connection y sincronización.
+- [Guía del sistema de diseño](docs/BEE-DEVICES-DESIGN-SYSTEM.md): tokens y reglas visuales.
 
 ## Desarrollo web
 
