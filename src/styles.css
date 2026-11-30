@@ -31,6 +31,11 @@
   --connection-control-height: 48px;
   --connection-control-radius: 12px;
   --connection-field-gap: 12px;
+  --connection-card-max-width: 520px;
+  --connection-screen-offset: 30px;
+  --connection-block-gap: 12px;
+  --connection-title-size: clamp(23px, 6vw, 29px);
+  --connection-copy-size: clamp(14px, 3.8vw, 17px);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-width: 320px; min-height: 100%; background: var(--bee-bg); }
@@ -43,4 +48,9 @@ bee-root { display:block; min-height:100vh; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
+
+
+@media (orientation: portrait) and (max-height: 700px) {
+  :root { --connection-control-height: 44px; --connection-field-gap: 8px; --connection-block-gap: 8px; --connection-card-padding: 12px; --connection-copy-size: 14px; }
 }
