@@ -27,7 +27,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
           <div class="linking-heading"><h1>Bee Device</h1><p>Vinculación</p></div>
           <button class="linking-info" type="button" aria-label="Información" title="Información sobre la vinculación">i</button>
         </header>
-        <section class="linking-card">
+        <section class="linking-card connection-card">
           <div class="linking-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
             <img class="pairing-device-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado" />
           </div>
