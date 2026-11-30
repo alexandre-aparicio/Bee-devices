@@ -19,20 +19,23 @@ import { FormsModule } from "@angular/forms";
         </div>
       </header>
 
-      <section class="pairing-card">
+      <section class="pairing-card connection-card">
         <p class="pairing-intro">Introduce tus datos de acceso y servidor para vincular tu dispositivo de forma segura</p>
 
         <div class="pairing-fields">
-          <label class="field-label" for="pairing-user">Usuario</label>
-          <span class="field-caption">Nombre de usuario</span>
-          <div class="input-wrap">
+          <div class="pairing-field">
+            <label class="field-label" for="pairing-user">Usuario</label>
+            <span class="field-caption">Nombre de usuario</span>
+            <div class="input-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3-6 8-6s8 2 8 6z"/></svg>
             <input id="pairing-user" type="text" [ngModel]="deviceName"
               (ngModelChange)="deviceNameChange.emit($event)" maxlength="80"
               placeholder="ej. usuario@bee.com" autocomplete="username" required>
+            </div>
           </div>
 
-          <label class="field-label api-field-label" for="pairing-api">Servidor API</label>
+          <div class="pairing-field">
+          <label class="field-label" for="pairing-api">Servidor API</label>
           <span class="field-caption">Configuración del servidor API</span>
           <div class="input-wrap api-wrap" [class.api-editing]="apiEditing" (click)="enableApiEditing(apiInput)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/></svg>
@@ -40,6 +43,7 @@ import { FormsModule } from "@angular/forms";
               (ngModelChange)="apiUrlChange.emit($event)" [readOnly]="!apiEditing"
               (blur)="commitApiUrl()" autocomplete="url" spellcheck="false">
             <span class="https-pill" *ngIf="!apiEditing">HTTPS activo</span>
+          </div>
           </div>
         </div>
 
@@ -55,7 +59,7 @@ import { FormsModule } from "@angular/forms";
         <p class="help-text">¿Dónde encuentro mi código?</p>
       </section>
 
-      <div class="pairing-decoration" aria-hidden="true">
+      <div class="pairing-decoration connection-card" aria-hidden="true">
         <img src="assets/phone-bee-signal.webp" alt="">
       </div>
     </main>
