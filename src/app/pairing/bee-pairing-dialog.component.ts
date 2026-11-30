@@ -1,13 +1,12 @@
 import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { BeeConnectionHeaderComponent } from "../connection-header.component";
 import { BeeButtonComponent, BeeCardComponent, BeeFieldComponent } from "../shared/ui/bee-ui";
 
 @Component({
   selector: "bee-pairing-dialog",
   standalone: true,
-  imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent, BeeButtonComponent, BeeCardComponent, BeeFieldComponent],
+  imports: [CommonModule, BeeConnectionHeaderComponent, BeeButtonComponent, BeeCardComponent, BeeFieldComponent],
   template: `
     <main class="connection-screen" aria-label="Sincronización Bee Device">
       <bee-connection-header title="Bee Device" subtitle="Sincronización" action="close"
@@ -31,7 +30,7 @@ import { BeeButtonComponent, BeeCardComponent, BeeFieldComponent } from "../shar
           <div class="connection-field">
             <label class="connection-label" for="pairing-api">Servidor API</label>
             <span class="connection-caption">Configuración del servidor API</span>
-            <bee-field #apiField className="connection-input connection-input--action"
+            <bee-field #apiField className="connection-input connection-input--action" (click)="enableApiEditing()"
               id="pairing-api" type="url" [value]="apiUrl"
               (valueChange)="apiUrlChange.emit($event)" [readonly]="!apiEditing"
               (blur)="commitApiUrl()" autocomplete="url">
