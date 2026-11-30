@@ -41,6 +41,8 @@ export class ConnectedDevicesClient {
   private baseUrl = this.defaultBaseUrl;
   private credential = "";
   private deviceId = "";
+  pendingSince = "";
+  get pendingDeviceId(): string { return this.deviceId; }
   private readonly sessionKey = "bee.connected-devices.session";
 
   status: "unpaired" | "pending" | "active" = "unpaired";
@@ -177,6 +179,7 @@ export class ConnectedDevicesClient {
 
     this.deviceId = result.deviceId;
     this.credential = pairingCredential;
+    this.pendingSince = new Date().toISOString();
     await this.persistSession();
     this.status = "pending";
     this.device = null;
@@ -186,6 +189,25 @@ export class ConnectedDevicesClient {
       deviceId: this.deviceId,
       status: this.status
     });
+  }
+
+  async checkApprovalStatus(): Promise<"pending" | "active"> {
+    if (!this.credential || this.status !== "pending") {
+      throw new Error("No existe una solicitud pendiente que se pueda comprobar.");
+    }
+    const result = await this.request<PairStatus>("/connected-devices/pairing-status", {
+      pairingSecret: this.credential
+    });
+    this.setPermissions(result.availablePermissions ?? []);
+    if (result.status === "pending") return "pending";
+    if (result.status === "active") {
+      this.status = "active";
+      await this.persistSession();
+      await this.refreshDevice();
+      return "active";
+    }
+    this.clear();
+    throw new Error("Bee Core ha cerrado o revocado la solicitud de emparejamiento.");
   }
 
   async waitForApproval(onStatus: (status: "pending" | "active") => void): Promise<void> {
@@ -288,11 +310,12 @@ export class ConnectedDevicesClient {
     const stored = await Preferences.get({ key: this.sessionKey });
     if (!stored.value) return this.status;
     try {
-      const session = JSON.parse(stored.value) as { credential?: string; deviceId?: string; baseUrl?: string };
+      const session = JSON.parse(stored.value) as { credential?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
       if (!session.credential || !session.deviceId) throw new Error("Stored device session is incomplete.");
       if (session.baseUrl) this.setBaseUrl(session.baseUrl);
       this.credential = session.credential;
       this.deviceId = session.deviceId;
+      this.pendingSince = session.pendingSince ?? "";
       const state = await this.request<PairStatus>("/connected-devices/pairing-status", { pairingSecret: this.credential });
       this.setPermissions(state.availablePermissions ?? []);
       if (state.status === "active") {
@@ -319,7 +342,7 @@ export class ConnectedDevicesClient {
 
   private async persistSession(): Promise<void> {
     if (!this.credential || !this.deviceId) return;
-    await Preferences.set({ key: this.sessionKey, value: JSON.stringify({ credential: this.credential, deviceId: this.deviceId, baseUrl: this.baseUrl }) });
+    await Preferences.set({ key: this.sessionKey, value: JSON.stringify({ credential: this.credential, deviceId: this.deviceId, baseUrl: this.baseUrl, pendingSince: this.pendingSince }) });
   }
 
   private async clearPersistedSession(): Promise<void> {
@@ -338,6 +361,7 @@ export class ConnectedDevicesClient {
     void this.clearPersistedSession();
     this.credential = "";
     this.deviceId = "";
+    this.pendingSince = "";
     this.device = null;
     this.capabilities = [];
     this.permissions = [];
