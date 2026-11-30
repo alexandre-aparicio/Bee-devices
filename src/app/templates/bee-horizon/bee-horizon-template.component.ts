@@ -1,27 +1,74 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Output, ViewEncapsulation } from "@angular/core";
+import { Component, ViewEncapsulation } from "@angular/core";
 import { TimeTrackingComponent } from "../../time-tracking.component";
 import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
 import { APP_VERSION } from "../../build-info";
+import { BeeConnectionScreenComponent } from "../../connection-screen.component";
+import { BeePairingDialogComponent } from "../../pairing/bee-pairing-dialog.component";
+import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
+
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, BeeConnectionScreenComponent, BeePairingDialogComponent, BeePendingApprovalComponent], encapsulation: ViewEncapsulation.None,
  template: `
- <ng-container *ngIf="client.status === 'active'">
+ <ng-container [ngSwitch]="context.status">
+ <ng-container *ngSwitchCase="'unpaired'">
+  <bee-connection-screen class="linking-flow-screen" subtitle="Vinculación" action="info" layout="linking"
+    (actionClick)="supportRequested.emit()">
+    <section class="linking-card connection-card">
+      <div class="linking-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
+        <img class="pairing-device-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
+      </div>
+      <h2>Dispositivo no vinculado</h2>
+      <p class="linking-copy">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
+      <p class="linking-instructions">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
+      <div class="linking-status"><span></span><span>Estado: <strong>Desconectado</strong></span></div>
+      <button type="button" class="linking-sync" (click)="pairingRequested.emit()" [disabled]="busy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
+        <span>Sincronizar</span>
+      </button>
+    </section>
+  </bee-connection-screen>
+
+  <bee-pairing-dialog
+    *ngIf="pairingOpen"
+    [deviceName]="deviceName" [apiUrl]="apiUrl" [busy]="busy" [error]="error"
+    (deviceNameChange)="deviceNameChange.emit($event)"
+    (apiUrlChange)="apiUrlChange.emit($event)"
+    (apiUrlCommit)="apiUrlCommit.emit()"
+    (scan)="scanRequested.emit()"
+    (help)="supportRequested.emit()"
+    (close)="pairingCloseRequested.emit()">
+  </bee-pairing-dialog>
+ </ng-container>
+ <bee-pending-approval
+   *ngSwitchCase="'pending'"
+   [deviceName]="deviceName"
+   [userLabel]="pendingUserLabel"
+   [userEmail]="pendingUserEmail"
+   [requestedAt]="pendingRequestedAt"
+   [deviceId]="context.pendingDeviceId"
+   [checking]="checkingApproval"
+   [error]="error"
+   (check)="approvalCheckRequested.emit()"
+   (back)="approvalCheckRequested.emit()"
+   (help)="supportRequested.emit()">
+ </bee-pending-approval>
+ <ng-container *ngSwitchCase="'active'">
   <div class="horizon-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
    <nav class="horizon-menu" aria-label="Menú principal" (click)="$event.stopPropagation()">
     <section class="horizon-menu-profile">
      <div class="horizon-profile-row">
       <div class="horizon-avatar" aria-hidden="true">{{ownerInitials}}</div>
       <div class="horizon-profile-copy">
-       <strong>{{client.ownerSummary?.name?.trim() || 'Desconocido'}}</strong>
+       <strong>{{context.ownerSummary?.name?.trim() || 'Desconocido'}}</strong>
        <span class="horizon-sync-pill"><i></i>Sincronizado con Bee Core</span>
       </div>
      </div>
      <div class="horizon-device-line">
       <bee-horizon-icon name="device" [size]="20"/>
-      <span>{{client.device?.name || deviceName}} · Conectado</span>
+      <span>{{context.device?.name || deviceName}} · Conectado</span>
      </div>
     </section>
     <div class="horizon-menu-content">
@@ -76,7 +123,7 @@ import { APP_VERSION } from "../../build-info";
   <main class="bee-home-reference" *ngIf="activeSection === 'home'">
 
    <section class="bee-home-intro">
-    <h1>¡Hola, {{client.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
+    <h1>¡Hola, {{context.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
     <div class="bee-home-status"><i></i>vinculado con Bee Core</div>
     <p>{{todayLabel}}</p>
    </section>
@@ -98,6 +145,7 @@ import { APP_VERSION } from "../../build-info";
   <main class="horizon-tracking" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><div class="horizon-back"><button type="button" (click)="selectHome()">← Inicio</button><small>{{timeTrackingView === 'history' ? 'HISTORIAL' : 'CONTROL HORARIO'}}</small></div><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
   <footer class="bee-app-footer" aria-label="Pie de aplicación"><span>Bee Devices</span><span>v{{appVersion}}</span></footer>
   </div>
+ </ng-container>
  </ng-container>`,
  styles:[`
  .horizon-menu-trigger{position:fixed;z-index:850;top:max(17px,env(safe-area-inset-top));left:17px;width:46px;height:46px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid #ffffff38;border-radius:15px;background:#ffffff20;backdrop-filter:blur(14px);box-shadow:0 6px 20px #2c287b25;cursor:pointer}.horizon-menu-trigger span{width:18px;height:2px;border-radius:4px;background:#fff}
@@ -212,16 +260,15 @@ import { APP_VERSION } from "../../build-info";
  `]
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
- @Output() supportRequested = new EventEmitter<void>();
  readonly appVersion = APP_VERSION;
  controlMenuExpanded = true;
  get ownerInitials(): string {
-  const name = this.client.ownerSummary?.name?.trim() || "";
+  const name = this.context.ownerSummary?.name?.trim() || "";
   if (!name) return "??";
   return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
  }
  toggleControlMenu(): void { this.controlMenuExpanded = !this.controlMenuExpanded; }
  showSupportInformation(): void { this.menuOpenChange.emit(false); this.supportRequested.emit(); }
  get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
- get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
+ get initials(): string { const name=this.context.device?.name || this.deviceName || "Bee"; return name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
 }
