@@ -51,7 +51,7 @@ Los encabezados de conexión y aplicación son componentes distintos porque tien
 
 El cliente conserva credenciales, sesión, emparejamiento, autorización, capacidades y llamadas API. Los templates no reciben `ConnectedDevicesClient`, credenciales ni métodos de API.
 
-Reciben `DeviceTemplateContext`, con los datos de lectura necesarios para la presentación, y emiten acciones al coordinador.
+Reciben `DeviceTemplateContext`, con los datos de lectura necesarios para la presentación, y emiten acciones al coordinador. Control Horario recibe las capacidades como datos de entrada; su componente visual no inyecta ni conoce `ConnectedDevicesClient`. El acceso al conector se encapsula en `TimeTrackingApiService`, separado de la presentación.
 
 ## Contrato obligatorio
 
@@ -83,4 +83,5 @@ La migración es estructural, no un rediseño: conserva las reglas, medidas y co
 4. Un dispositivo sin asignación usa Bee Horizon en Connection, Pending y Active.
 5. La asignación de Bee Core cambia el template sin cambiar el estado funcional.
 6. Los templates reciben solo contexto de lectura y emiten acciones; no acceden al cliente ni a la sesión.
+7. Control Horario no depende directamente de `ConnectedDevicesClient`; la comunicación del plugin se encapsula en `TimeTrackingApiService`.
 7. Se conserva el comportamiento de QR, autorización, restauración de sesión, heartbeat y capacidades.
