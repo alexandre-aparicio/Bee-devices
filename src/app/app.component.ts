@@ -9,11 +9,12 @@ import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
 import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.component";
+import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active'">
@@ -52,18 +53,18 @@ import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.componen
         (close)="closePairing()">
       </bee-pairing-dialog>
 
-      <main class="pending-screen" *ngIf="client.status === 'pending'">
-        <div class="pending-card">
-          <div class="pending-orbit"><span></span></div>
-          <p class="onboarding-kicker">BEE DEVICES</p>
-          <h1>Emparejando dispositivo</h1>
-          <p>La solicitud se ha enviado correctamente.</p>
-          <div class="pending-status"><span class="pending-pulse"></span><strong>Pendiente de aceptación</strong></div>
-          <p class="pending-help">Un administrador debe aceptar el dispositivo desde Bee Core. Esta pantalla se actualizará automáticamente.</p>
-          <div class="pending-server"><span class="server-dot"></span>{{ serverLabel }}</div>
-          <div class="feedback error-feedback" *ngIf="error" role="alert">{{ error }}</div>
-        </div>
-      </main>
+      <bee-pending-approval
+        *ngIf="client.status === 'pending'"
+        [deviceName]="deviceName"
+        [userLabel]="pendingUserLabel"
+        [requestedAt]="pendingRequestedAt"
+        [deviceId]="client.pendingDeviceId"
+        [checking]="checkingApproval"
+        [error]="error"
+        (check)="checkPendingApproval()"
+        (help)="showSupportInformation()"
+        (back)="checkPendingApproval()">
+      </bee-pending-approval>
 
       <bee-device-template
         *ngIf="client.status === 'active'"
@@ -298,6 +299,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private appStateListener?: PluginListenerHandle;
   private destroyed = false;
   private approvalPolling = false;
+  checkingApproval = false;
+  pendingUserLabel = "";
 
   constructor(
     readonly client: ConnectedDevicesClient,
@@ -352,6 +355,35 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.client.status === "active") return "EMPAREJADO";
     if (this.client.status === "pending") return "Pendiente";
     return "Sin vincular";
+  }
+
+  get pendingRequestedAt(): string {
+    if (!this.client.pendingSince) return "";
+    const date = new Date(this.client.pendingSince);
+    if (Number.isNaN(date.getTime())) return "";
+    const today = new Date();
+    const sameDay = date.toDateString() === today.toDateString();
+    return (sameDay ? "Hoy, " : date.toLocaleDateString("es-ES") + ", ") + date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  showSupportInformation(): void {
+    this.error = "Para recibir asistencia, contacta con el administrador de tu organización.";
+  }
+
+  async checkPendingApproval(): Promise<void> {
+    if (this.checkingApproval || this.client.status !== "pending") return;
+    this.checkingApproval = true;
+    this.error = "";
+    try {
+      const status = await this.client.checkApprovalStatus();
+      if (status === "pending") this.message = "La solicitud continúa pendiente de autorización en Bee Core.";
+      else this.message = "Dispositivo autorizado. Cargando configuración…";
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : "No se pudo comprobar el estado de autorización.";
+    } finally {
+      this.checkingApproval = false;
+      this.updateView(() => undefined);
+    }
   }
 
   get serverLabel(): string {
