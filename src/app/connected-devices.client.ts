@@ -31,6 +31,7 @@ type PairStatus = {
   grantedCapabilities: string[];
   grantedPermissions?: string[];
   availablePermissions?: ConnectorPermission[];
+  owner?: { name?: string; email?: string } | null;
 };
 
 type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorPermission[]; templateId?: string | null; appearance?: { templateId?: string | null } | null };
@@ -42,6 +43,7 @@ export class ConnectedDevicesClient {
   private credential = "";
   private deviceId = "";
   pendingSince = "";
+  ownerSummary: { name: string; email: string } | null = null;
   get pendingDeviceId(): string { return this.deviceId; }
   private readonly sessionKey = "bee.connected-devices.session";
 
@@ -199,6 +201,7 @@ export class ConnectedDevicesClient {
       pairingSecret: this.credential
     });
     this.setPermissions(result.availablePermissions ?? []);
+    this.ownerSummary = result.owner ? { name: result.owner.name?.trim() ?? "", email: result.owner.email?.trim() ?? "" } : null;
     if (result.status === "pending") return "pending";
     if (result.status === "active") {
       this.status = "active";
@@ -225,6 +228,7 @@ export class ConnectedDevicesClient {
           pairingSecret: this.credential
         });
         this.setPermissions(result.availablePermissions ?? []);
+        this.ownerSummary = result.owner ? { name: result.owner.name?.trim() ?? "", email: result.owner.email?.trim() ?? "" } : null;
       } catch (error) {
         const status = (error as { status?: number })?.status;
         if (status === 401 || status === 403 || status === 404) {
@@ -318,6 +322,7 @@ export class ConnectedDevicesClient {
       this.pendingSince = session.pendingSince ?? "";
       const state = await this.request<PairStatus>("/connected-devices/pairing-status", { pairingSecret: this.credential });
       this.setPermissions(state.availablePermissions ?? []);
+      this.ownerSummary = state.owner ? { name: state.owner.name?.trim() ?? "", email: state.owner.email?.trim() ?? "" } : null;
       if (state.status === "active") {
         await this.refreshDevice();
         return this.status;
