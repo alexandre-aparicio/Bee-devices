@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, ViewEncapsulation } from "@angular/core";
+import { Component, EventEmitter, Output, ViewEncapsulation } from "@angular/core";
 import { TimeTrackingComponent } from "../../time-tracking.component";
 import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
@@ -206,7 +206,7 @@ import { APP_VERSION } from "../../build-info";
  `]
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
- readonly appVersion = APP_VERSION;
+ @Output() supportRequested = new EventEmitter<void>();\n readonly appVersion = APP_VERSION;
  controlMenuExpanded = true;
  get ownerInitials(): string {
   const name = this.client.ownerSummary?.name?.trim() || "";
@@ -214,7 +214,7 @@ export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
   return name.split(/\\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
  }
  toggleControlMenu(): void { this.controlMenuExpanded = !this.controlMenuExpanded; }
- showSupportInformation(): void { this.menuOpenChange.emit(false); }
+ showSupportInformation(): void { this.menuOpenChange.emit(false); this.supportRequested.emit(); }
  get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
  get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
 }
