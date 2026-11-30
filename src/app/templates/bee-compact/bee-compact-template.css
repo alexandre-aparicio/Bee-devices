@@ -262,7 +262,6 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 
 @media (orientation:portrait) { .connection-screen--pairing .connection-screen__content { flex:1 1 auto; min-height:0; } }
 
-
 /* Pending approval */
 
     bee-pending-approval{display:block;min-height:100dvh;background:#f1f3f5;color:#171f30;font-family:inherit}
@@ -329,7 +328,6 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
     }
     @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
   
-
 
 /* Time tracking */
 
