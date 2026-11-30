@@ -160,17 +160,17 @@ import { APP_VERSION } from "../../build-info";
  .bee-app-footer{flex:0 0 30px;min-height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-top:1px solid #e8e9ed;color:#858b98;font-size:10px;letter-spacing:.2px}
  .bee-home-reference{width:100%;height:auto;min-height:0;flex:1 1 0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7;color:#151923;font-family:inherit}
  .bee-home-header{position:relative;z-index:2;flex:0 0 62px;height:62px;padding:0 20px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-bottom:1px solid #e5e6e9}
- .bee-home-reference .horizon-menu-trigger{position:relative;top:auto;left:auto;z-index:3;width:42px;height:42px;display:flex;gap:4px;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none;padding:8px;align-items:flex-start}
+ .bee-home-header .horizon-menu-trigger{position:relative;top:auto;left:auto;z-index:3;width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none;padding:8px}
  .bee-home-reference .horizon-menu-trigger span{width:23px;height:2.2px;background:#1c2028;border-radius:2px}
  .bee-home-wordmark{display:flex;justify-content:center;align-items:center;gap:7px;color:#161b26;font-size:20px;font-weight:750;letter-spacing:-.65px;white-space:nowrap}
  .bee-home-wordmark svg{width:29px;height:34px;color:#151b27}
  .bee-home-settings{width:44px;height:44px;justify-self:end;display:grid;place-items:center;border-radius:50%;background:#f0effb;color:#625bb1}
  .bee-home-settings svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  .bee-home-intro{flex:0 0 auto;padding:24px 21px 19px;background:#f3f4f7}
- .bee-home-intro h1{margin:0 0 17px;color:#171c27;font-size:clamp(28px,8.2vw,34px);line-height:1.12;font-weight:750;letter-spacing:-1.05px}
- .bee-home-status{width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:20px;background:#d9f1e5;color:#276b4f;font-size:13px;line-height:1.25;font-weight:500}
+ .bee-home-intro h1{margin:0 0 14px;color:#171c27;font-size:clamp(24px,6.8vw,28px);line-height:1.15;font-weight:750;letter-spacing:-.8px}
+ .bee-home-status{width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:4px 9px;border-radius:20px;background:#d9f1e5;color:#276b4f;font-size:12px;line-height:1.25;font-weight:500}
  .bee-home-status i{width:8px;height:8px;border-radius:50%;background:#39a879;box-shadow:0 0 0 3px #39a87920}
- .bee-home-intro p{margin:10px 0 0;color:#626875;font-size:15px;line-height:1.35;text-transform:capitalize;font-weight:400}
+ .bee-home-intro p{margin:8px 0 0;color:#626875;font-size:13px;line-height:1.35;text-transform:capitalize;font-weight:400}
  .bee-home-main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;margin:0;padding:clamp(18px,3vh,28px) 18px max(12px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#fff 0%,#fff 76%,#f2f3f8 76%,#f2f3f8 100%)}
  .bee-home-emblem{position:relative;width:min(78vw,330px);aspect-ratio:1;display:grid;place-items:center;flex:none;margin:0 auto clamp(24px,5.5vh,44px)}
  .bee-home-ring{position:absolute;left:50%;top:50%;border:2px solid #dcd9f1;border-radius:50%;transform:translate(-50%,-50%)}
