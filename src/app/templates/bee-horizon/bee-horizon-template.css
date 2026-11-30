@@ -1,3 +1,15 @@
+.template-bee-horizon {
+  --bee-ui-primary: #625bf6;
+  --bee-ui-on-primary: #ffffff;
+  --bee-ui-surface: #ffffff;
+  --bee-ui-text: #1c2038;
+  --bee-ui-muted: #777d96;
+  --bee-ui-border: #e6e8ed;
+  --bee-ui-radius: 12px;
+  --bee-ui-card-radius: 20px;
+  --bee-ui-control-height: 48px;
+}
+
 
  .horizon-menu-trigger{position:fixed;z-index:850;top:max(17px,env(safe-area-inset-top));left:17px;width:46px;height:46px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid #ffffff38;border-radius:15px;background:#ffffff20;backdrop-filter:blur(14px);box-shadow:0 6px 20px #2c287b25;cursor:pointer}.horizon-menu-trigger span{width:18px;height:2px;border-radius:4px;background:#fff}
  .horizon-backdrop{position:fixed;inset:0;z-index:900;background:rgba(20,22,29,.34);display:flex;align-items:stretch}
