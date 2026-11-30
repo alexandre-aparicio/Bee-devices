@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap");
+@import "@angular/material/prebuilt-themes/azure-blue.css";
 
 :root {
   color-scheme: light;
@@ -54,3 +55,64 @@ bee-root { display:block; min-height:100vh; }
 @media (orientation: portrait) and (max-height: 700px) {
   :root { --connection-control-height: 44px; --connection-field-gap: 8px; --connection-block-gap: 8px; --connection-card-padding: 12px; --connection-copy-size: 14px; }
 }
+
+/* Bee UI Kit: estructura compartida; cada template personaliza estos tokens. */
+:root {
+  --bee-ui-primary: #625bf6;
+  --bee-ui-on-primary: #ffffff;
+  --bee-ui-surface: #ffffff;
+  --bee-ui-text: #1c2038;
+  --bee-ui-muted: #777d96;
+  --bee-ui-border: #e6e8ed;
+  --bee-ui-radius: 12px;
+  --bee-ui-card-radius: 20px;
+  --bee-ui-control-height: 48px;
+}
+
+.bee-ui-button {
+  min-height: var(--bee-ui-control-height);
+  padding-inline: 20px;
+  border-radius: var(--bee-ui-radius) !important;
+  font: 700 14px/1.2 inherit;
+  letter-spacing: 0 !important;
+  box-shadow: none !important;
+}
+.bee-ui-button.mat-mdc-unelevated-button {
+  --mdc-filled-button-container-color: var(--bee-ui-primary);
+  --mdc-filled-button-label-text-color: var(--bee-ui-on-primary);
+}
+.bee-ui-button--secondary {
+  background: var(--bee-ui-surface) !important;
+  color: var(--bee-ui-primary) !important;
+  border: 1px solid var(--bee-ui-border) !important;
+}
+.bee-ui-button--text {
+  background: transparent !important;
+  color: var(--bee-ui-primary) !important;
+  box-shadow: none !important;
+}
+.bee-ui-card {
+  color: var(--bee-ui-text);
+  background: var(--bee-ui-surface);
+  border-radius: var(--bee-ui-card-radius) !important;
+  box-shadow: none !important;
+}
+.bee-ui-card--outlined { border: 1px solid var(--bee-ui-border); }
+.bee-ui-card--flat { border: 0; }
+.bee-ui-field { width: 100%; }
+.bee-ui-field .mdc-text-field--outlined {
+  min-height: var(--bee-ui-control-height);
+  border-radius: var(--bee-ui-radius);
+}
+.bee-ui-field .mdc-notched-outline__leading,
+.bee-ui-field .mdc-notched-outline__notch,
+.bee-ui-field .mdc-notched-outline__trailing {
+  border-color: var(--bee-ui-border);
+}
+.bee-ui-field.mat-focused .mdc-notched-outline__leading,
+.bee-ui-field.mat-focused .mdc-notched-outline__notch,
+.bee-ui-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--bee-ui-primary);
+}
+.bee-ui-field--invalid { --mdc-outlined-text-field-outline-color: #c94c60; }
+.bee-ui-field--full-width { display: block; }
