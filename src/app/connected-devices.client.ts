@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Preferences } from "@capacitor/preferences";
+import { DEFAULT_DEVICE_TEMPLATE_ID } from "./templates/template.types";
 
 export type ConnectorPermission = { pluginId: string; key: string; module: string; resource: string; action: string; label: string };
 
@@ -52,7 +53,7 @@ export class ConnectedDevicesClient {
   capabilities: string[] = [];
   permissions: ConnectorPermission[] = [];
   /** Plantilla local por defecto cuando Bee Core no asigna una. */
-  templateId = "bee-horizon";
+  templateId = DEFAULT_DEVICE_TEMPLATE_ID;
 
   setBaseUrl(value: string): void {
     const parsed = new URL(value.trim());
@@ -279,7 +280,7 @@ export class ConnectedDevicesClient {
       this.device = result.device;
       this.deviceId = result.device.id;
       const requestedTemplate = result.appearance?.templateId || result.device.appearance?.templateId || result.device.templateId || result.templateId || "";
-      this.templateId = requestedTemplate === "menu-bottom" || requestedTemplate === "bee-compact" ? "bee-compact" : "bee-horizon";
+      this.templateId = requestedTemplate === "menu-bottom" || requestedTemplate === "bee-compact" ? "bee-compact" : DEFAULT_DEVICE_TEMPLATE_ID;
       this.setPermissions(result.availablePermissions ?? []);
       this.capabilities = Array.isArray(result.device.grantedCapabilities)
         ? result.device.grantedCapabilities
@@ -374,7 +375,7 @@ export class ConnectedDevicesClient {
     this.device = null;
     this.capabilities = [];
     this.permissions = [];
-    this.templateId = "bee-horizon";
+    this.templateId = DEFAULT_DEVICE_TEMPLATE_ID;
     this.status = "unpaired";
   }
 }
