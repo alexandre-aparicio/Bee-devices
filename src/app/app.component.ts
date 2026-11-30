@@ -1,6 +1,5 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { BarcodeFormat, BarcodeScanner } from "@capacitor-mlkit/barcode-scanning";
 import { App } from "@capacitor/app";
 import type { PluginListenerHandle } from "@capacitor/core";
@@ -8,85 +7,12 @@ import { ConnectedDevicesClient } from "./connected-devices.client";
 import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
-import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.component";
-import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.component";
-import { BeeConnectionHeaderComponent } from "./connection-header.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent, BeeConnectionHeaderComponent],
-  template: `
-    <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
-      <header class="topbar" *ngIf="client.status === 'active' && activeTemplate.id !== 'bee-horizon'">
-        <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div class="brand-copy"><span>BEE PROJECTS</span><strong>Devices</strong></div></div>
-        <div class="connection-state connected"><i></i> SINCRONIZADO</div>
-      </header>
-
-      <!-- Estado 1: una card a todo el alto -->
-      <main class="connection-screen" *ngIf="client.status === 'unpaired'">
-        <bee-connection-header title="Bee Device" subtitle="Vinculación" action="info"></bee-connection-header>
-
-        <section class="connection-card">
-          <div class="connection-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
-            <img class="connection-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
-          </div>
-          <h2 class="connection-title">Dispositivo no vinculado</h2>
-          <p class="connection-copy">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
-          <p class="connection-copy connection-copy--spaced">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
-
-          <div class="connection-status"><span></span><span>Estado: <strong>Desconectado</strong></span></div>
-          <button type="button" class="connection-button" (click)="openPairing()" [disabled]="busy">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
-            <span>Sincronizar</span>
-          </button>
-        </section>
-      </main>
-      <bee-pairing-dialog
-        *ngIf="pairingOpen && client.status === 'unpaired'"
-        [deviceName]="deviceName"
-        [apiUrl]="apiUrl"
-        [busy]="busy"
-        [error]="error"
-        (deviceNameChange)="deviceName = $event"
-        (apiUrlChange)="apiUrl = $event"
-        (apiUrlCommit)="validateApiUrl()"
-        (scan)="scanAndPair()"
-        (close)="closePairing()">
-      </bee-pairing-dialog>
-
-      <bee-pending-approval
-        *ngIf="client.status === 'pending'"
-        [deviceName]="deviceName"
-        [userLabel]="pendingUserLabel"
-        [userEmail]="pendingUserEmail"
-        [requestedAt]="pendingRequestedAt"
-        [deviceId]="client.pendingDeviceId"
-        [checking]="checkingApproval"
-        [error]="error"
-        (check)="checkPendingApproval()"
-        (help)="showSupportInformation()"
-        (back)="checkPendingApproval()">
-      </bee-pending-approval>
-
-      <bee-device-template
-        *ngIf="client.status === 'active'"
-        [templateId]="activeTemplate.id"
-        [client]="client"
-        [busy]="busy"
-        [deviceName]="deviceName"
-        [activeSection]="activeSection"
-        [timeTrackingView]="timeTrackingView"
-        [menuOpen]="menuOpen"
-        (activeSectionChange)="activeSection = $event"
-        (timeTrackingViewChange)="timeTrackingView = $event"
-        (menuOpenChange)="menuOpen = $event"
-        (refreshRequested)="refresh()"
-        (supportRequested)="showSupportInformation()"
-      ></bee-device-template>
-      <footer class="app-version-footer"><span>Bee Devices</span><span>v{{ appVersion }}</span></footer>
-    </div>
-`,
+  imports: [CommonModule, DeviceTemplateComponent],
+  templateUrl: "./app.component.html",
   styles: [`
     :host { display:block; min-height:100vh; }
     .app-shell { min-height:100vh; }
