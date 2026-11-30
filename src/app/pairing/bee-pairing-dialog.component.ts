@@ -31,7 +31,7 @@ import { BeeButtonComponent, BeeCardComponent, BeeFieldComponent } from "../shar
             <label class="connection-label" for="pairing-api">Servidor API</label>
             <span class="connection-caption">Configuración del servidor API</span>
             <bee-field #apiField className="connection-input connection-input--action" (click)="enableApiEditing()"
-              id="pairing-api" type="url" [value]="apiUrl"
+              id="pairing-api" type="url" [value]="apiUrl" [editing]="apiEditing"
               (valueChange)="apiUrlChange.emit($event)" [readonly]="!apiEditing"
               (blur)="commitApiUrl()" autocomplete="url">
               <svg beeFieldPrefix viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/></svg>
