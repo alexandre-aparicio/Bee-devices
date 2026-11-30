@@ -5,18 +5,19 @@ import { DeviceTemplateBase } from "../device-template-base";
 import { BeeConnectionScreenComponent } from "../../connection-screen.component";
 import { BeePairingDialogComponent } from "../../pairing/bee-pairing-dialog.component";
 import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
+import { BeeButtonComponent, BeeCardComponent } from "../../shared/ui/bee-ui";
 import { APP_VERSION } from "../../build-info";
 
 
 @Component({
- selector:"bee-compact-template",standalone:true,imports:[CommonModule,TimeTrackingComponent,BeeConnectionScreenComponent,BeePairingDialogComponent,BeePendingApprovalComponent],encapsulation:ViewEncapsulation.None,
+ selector:"bee-compact-template",standalone:true,imports:[CommonModule,TimeTrackingComponent,BeeConnectionScreenComponent,BeePairingDialogComponent,BeePendingApprovalComponent,BeeButtonComponent,BeeCardComponent],encapsulation:ViewEncapsulation.None,
  styleUrl: "./bee-compact-template.css",
  template:`
  <ng-container [ngSwitch]="context.status">
  <ng-container *ngSwitchCase="'unpaired'">
   <bee-connection-screen class="linking-flow-screen" subtitle="Vinculación" action="info" layout="linking"
     (actionClick)="supportRequested.emit()">
-    <section class="connection-card">
+    <bee-card hostClass="connection-card">
       <div class="connection-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
         <img class="connection-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
       </div>
@@ -24,11 +25,11 @@ import { APP_VERSION } from "../../build-info";
       <p class="connection-copy">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
       <p class="connection-copy connection-copy--spaced">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
       <div class="connection-status"><span></span><span>Estado: <strong>Desconectado</strong></span></div>
-      <button type="button" class="connection-button" (click)="pairingRequested.emit()" [disabled]="busy">
+      <bee-button className="connection-button" (click)="pairingRequested.emit()" [disabled]="busy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
         <span>Sincronizar</span>
-      </button>
-    </section>
+      </bee-button>
+    </bee-card>
   </bee-connection-screen>
 
   <bee-pairing-dialog
