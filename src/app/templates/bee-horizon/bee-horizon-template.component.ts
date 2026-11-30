@@ -29,7 +29,7 @@ import { APP_VERSION } from "../../build-info";
       <span>Control Horario</span><bee-horizon-icon name="chevron-down" [size]="20" [class]="controlMenuExpanded ? 'expanded' : ''"/>
      </button>
      <div class="horizon-menu-subitems" *ngIf="controlMenuExpanded">
-      <button class="horizon-menu-item" [class.selected]="activeSection === 'home'" type="button" (click)="selectHome()">
+      <button class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" type="button" (click)="openTimeTracking('clock')" [disabled]="!canClockIn && !canClockOut">
        <bee-horizon-icon name="home" [size]="24"/> <span>Inicio / Fichar</span>
       </button>
       <button class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" type="button" (click)="openTimeTracking('history')" [disabled]="!canRead">
@@ -206,15 +206,16 @@ import { APP_VERSION } from "../../build-info";
  `]
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
- @Output() supportRequested = new EventEmitter<void>();\n readonly appVersion = APP_VERSION;
+ @Output() supportRequested = new EventEmitter<void>();
+ readonly appVersion = APP_VERSION;
  controlMenuExpanded = true;
  get ownerInitials(): string {
   const name = this.client.ownerSummary?.name?.trim() || "";
   if (!name) return "??";
-  return name.split(/\\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
+  return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
  }
  toggleControlMenu(): void { this.controlMenuExpanded = !this.controlMenuExpanded; }
  showSupportInformation(): void { this.menuOpenChange.emit(false); this.supportRequested.emit(); }
  get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
- get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
+ get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
 }
