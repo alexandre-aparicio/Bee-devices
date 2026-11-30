@@ -26,11 +26,14 @@
 bee-root { display:block; min-height:100vh; }
 
 /* Inicio sin sincronizar */
-.linking-screen {
-  height:calc(100% - 30px); min-height:0; flex:1; overflow:hidden;
-  box-sizing:border-box; background:var(--connection-bg); color:var(--connection-text);
-  display:flex; flex-direction:column; align-items:stretch; padding:0 10px var(--connection-screen-bottom);
-}
+bee-connection-screen { display:block; min-height:0; }
+.connection-screen { box-sizing:border-box; width:100%; min-height:0; overflow:hidden; display:flex; flex-direction:column; align-items:stretch; background:var(--connection-bg); color:var(--connection-text); }
+.connection-screen__content { width:100%; min-width:0; min-height:0; flex:1 1 auto; display:flex; flex-direction:column; align-items:stretch; gap:var(--connection-card-gap); }
+.connection-screen--linking { height:calc(100% - 30px); min-height:0; flex:1; padding:0 10px var(--connection-screen-bottom); }
+.connection-screen--pairing { position:absolute; inset:0; width:100%; height:100dvh; padding:calc(env(safe-area-inset-top) + var(--connection-screen-top)) 10px calc(env(safe-area-inset-bottom) + var(--connection-screen-bottom)); }
+bee-connection-screen:has(.connection-screen--pairing) { position:fixed; inset:0; z-index:1300; display:block; font-family:inherit; color:#171f30; }
+.connection-screen--pairing .connection-screen__content { align-items:stretch; gap:var(--connection-card-gap); }
+.connection-screen--pairing .pairing-card, .connection-screen--pairing .pairing-decoration { align-self:center; }
 /* Encabezado compartido por las dos pantallas del flujo de conexión. */
 bee-connection-header { display:block; width:100%; flex:none; }
 .connection-header {
@@ -54,7 +57,7 @@ bee-connection-header { display:block; width:100%; flex:none; }
   background:var(--connection-surface); box-shadow:var(--connection-card-shadow);
 }
 .linking-card {
-  width:100%; max-width:520px; min-height:0; flex:1; margin:var(--connection-card-gap) auto 0;
+  width:100%; max-width:520px; min-height:0; flex:1; margin:0 auto;
   padding:clamp(12px,2.4vh,24px) var(--connection-card-padding) var(--connection-card-padding);
   display:flex; flex-direction:column; align-items:stretch; overflow:hidden;
 }
@@ -95,20 +98,14 @@ bee-connection-header { display:block; width:100%; flex:none; }
 
 /* Formulario: dos tarjetas hermanas, con separación y márgenes controlados. */
 bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-family:inherit; color:#171f30; }
-.pairing-screen {
-  position:absolute; inset:0; width:100%; height:100%; height:100dvh; box-sizing:border-box;
-  overflow:hidden; display:flex; flex-direction:column; align-items:center;
-  gap:var(--connection-card-gap);
-  padding:calc(env(safe-area-inset-top) + var(--connection-screen-top)) 20px calc(env(safe-area-inset-bottom) + var(--connection-screen-bottom));
-  background:var(--connection-bg);
-}
+.connection-screen--pairing { position:absolute; inset:0; width:100%; height:100dvh; box-sizing:border-box; overflow:hidden; display:flex; flex-direction:column; align-items:stretch; padding:calc(env(safe-area-inset-top) + var(--connection-screen-top)) 10px calc(env(safe-area-inset-bottom) + var(--connection-screen-bottom)); }
 /* El encabezado compartido conserva la misma altura en ambas pantallas. */
 
 .pairing-card {
   width:min(100%,460px); min-height:0; flex:0 0 auto; margin:0; padding:var(--connection-card-padding);
   display:flex; flex-direction:column;
 }
-.pairing-intro { margin:0 0 12px; color:#4f5664; font-size:13px; line-height:1.4; text-align:center; }
+.pairing-intro { margin:8px 0 12px; color:#4f5664; font-size:13px; line-height:1.4; text-align:center; }
 .pairing-fields { display:flex; flex-direction:column; gap:var(--connection-field-gap); }
 .pairing-field { display:flex; flex-direction:column; gap:5px; }
 .field-label { display:block; margin:0; color:#171c27; font-size:13px; font-weight:650; }
@@ -130,7 +127,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 .manual-divider { display:flex; align-items:center; gap:9px; margin:10px 0 5px; color:#777e8a; }
 .manual-divider span { height:1px; background:#d7d9de; flex:1; }
 .manual-divider em { font-size:11px; font-style:normal; white-space:nowrap; }
-.help-text { margin:0; text-align:center; color:#6660b9; font-size:12px; line-height:1.4; }
+.help-text { margin:auto 0 8px; text-align:center; color:#6660b9; font-size:12px; line-height:1.4; }
 
 /* Segunda tarjeta: solo ilustración decorativa, misma superficie que la tarjeta de campos. */
 .pairing-decoration {
@@ -141,7 +138,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 
 /* Composición vertical prioritaria: repartir el alto útil entre las dos tarjetas. */
 @media (orientation:portrait) {
-  .pairing-screen {
+  .connection-screen--pairing {
     justify-content:flex-start;
     gap:clamp(8px,1.4vh,12px);
     padding-top:calc(env(safe-area-inset-top) + clamp(8px,1.6vh,14px));
@@ -168,7 +165,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 
 /* En vertical bajo se reduce el relleno, no se crean huecos ni se ocultan tarjetas. */
 @media (orientation:portrait) and (max-height:700px) {
-  .pairing-screen { gap:8px; }
+  .connection-screen--pairing { gap:8px; }
   bee-connection-header .connection-header { height:62px; min-height:62px; }
   .pairing-card { padding:10px 13px; }
   .pairing-intro { margin-bottom:8px; line-height:1.32; }
@@ -197,7 +194,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 
 /* La pantalla inicial también reparte verticalmente su tarjeta principal. */
 @media (orientation:portrait) {
-  .linking-screen { min-height:0; }
+  .connection-screen--linking { min-height:0; }
   .linking-card { flex:1 1 auto; min-height:0; }
   .linking-illustration { flex:0 1 clamp(140px,25vh,220px); }
   .linking-status { margin-top:auto; }
@@ -205,7 +202,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 
 /* Ajustes de altura: se compacta el contenido, no se elimina ninguna tarjeta. */
 @media (orientation:portrait) and (max-height:700px) {
-  .pairing-screen { gap:8px; padding-top:calc(env(safe-area-inset-top) + 7px); padding-bottom:calc(env(safe-area-inset-bottom) + 6px); }
+  .connection-screen--pairing { gap:8px; padding-top:calc(env(safe-area-inset-top) + 7px); padding-bottom:calc(env(safe-area-inset-bottom) + 6px); }
   bee-connection-header .connection-header { height:62px; min-height:62px; }
   .pairing-close { width:36px; height:36px; }
   .pairing-card { padding:11px 14px; }
@@ -226,7 +223,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
   .pairing-decoration img { width:min(100%,260px); }
 }
 @media(max-width:600px) {
-  .linking-screen { padding:0 10px 10px; }
+  .connection-screen--linking { padding:0 10px 10px; }
   .linking-header { padding:0 22px; }
   .linking-card { padding:clamp(12px,2vh,20px) var(--connection-card-padding); }
   .linking-illustration { height:clamp(145px,26vh,205px); flex-basis:clamp(145px,26vh,205px); }
@@ -248,7 +245,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 
 /* Sincronización en vertical: formulario 3/4 e ilustración 1/4 del alto restante. */
 @media (orientation:portrait) {
-  .pairing-screen {
+  .connection-screen--pairing {
     align-items:stretch;
   }
   .pairing-card {
@@ -269,3 +266,5 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
     object-fit:contain;
   }
 }
+
+@media (orientation:portrait) { .connection-screen--pairing .connection-screen__content { flex:1 1 auto; min-height:0; } }
