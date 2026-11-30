@@ -10,12 +10,12 @@ import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
 import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.component";
 import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.component";
-import { BeeConnectionHeaderComponent } from "./connection-header.component";
+import { BeeConnectionScreenComponent } from "./connection-screen.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent, BeeConnectionHeaderComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent, BeeConnectionScreenComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active' && activeTemplate.id !== 'bee-horizon'">
@@ -23,8 +23,7 @@ import { BeeConnectionHeaderComponent } from "./connection-header.component";
         <div class="connection-state connected"><i></i> SINCRONIZADO</div>
       </header>
 
-      <main class="linking-screen" *ngIf="client.status === 'unpaired'">
-        <bee-connection-header title="Bee Device" subtitle="Vinculación" action="info"></bee-connection-header>
+      <bee-connection-screen *ngIf="client.status === 'unpaired'" subtitle="Vinculación" action="info" layout="linking">
         <section class="linking-card connection-card">
           <div class="linking-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
             <img class="pairing-device-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado" />
@@ -36,7 +35,7 @@ import { BeeConnectionHeaderComponent } from "./connection-header.component";
           <button type="button" class="linking-sync" (click)="openPairing()" [disabled]="busy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg><span>Sincronizar</span></button>
           
         </section>
-      </main>
+      </bee-connection-screen>
 
       <bee-pairing-dialog
         *ngIf="pairingOpen && client.status === 'unpaired'"
