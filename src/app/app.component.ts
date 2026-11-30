@@ -10,11 +10,12 @@ import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
 import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.component";
 import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.component";
+import { BeeConnectionHeaderComponent } from "./connection-header.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent, BeeConnectionHeaderComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active' && activeTemplate.id !== 'bee-horizon'">
@@ -23,10 +24,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
       </header>
 
       <main class="linking-screen" *ngIf="client.status === 'unpaired'">
-        <header class="linking-header">
-          <div class="linking-heading"><h1>Bee Device</h1><p>Vinculación</p></div>
-          <button class="linking-info" type="button" aria-label="Información" title="Información sobre la vinculación">i</button>
-        </header>
+        <bee-connection-header title="Bee Device" subtitle="Vinculación" action="info"></bee-connection-header>
         <section class="linking-card connection-card">
           <div class="linking-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
             <img class="pairing-device-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado" />
