@@ -1,0 +1,35 @@
+<div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
+  <bee-device-template
+    [templateId]="activeTemplate.id"
+    [client]="client"
+    [busy]="busy"
+    [deviceName]="deviceName"
+    [apiUrl]="apiUrl"
+    [pairingOpen]="pairingOpen"
+    [error]="error"
+    [pendingUserLabel]="pendingUserLabel"
+    [pendingUserEmail]="pendingUserEmail"
+    [pendingRequestedAt]="pendingRequestedAt"
+    [checkingApproval]="checkingApproval"
+    [activeSection]="activeSection"
+    [timeTrackingView]="timeTrackingView"
+    [menuOpen]="menuOpen"
+    (pairingRequested)="openPairing()"
+    (pairingCloseRequested)="closePairing()"
+    (deviceNameChange)="deviceName = $event"
+    (apiUrlChange)="apiUrl = $event"
+    (apiUrlCommit)="validateApiUrl()"
+    (scanRequested)="scanAndPair()"
+    (approvalCheckRequested)="checkPendingApproval()"
+    (activeSectionChange)="activeSection = $event"
+    (timeTrackingViewChange)="timeTrackingView = $event"
+    (menuOpenChange)="menuOpen = $event"
+    (refreshRequested)="refresh()"
+    (supportRequested)="showSupportInformation()">
+  </bee-device-template>
+
+  <footer class="app-version-footer">
+    <span>Bee Devices</span>
+    <span>v{{ appVersion }}</span>
+  </footer>
+</div>
