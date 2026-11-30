@@ -99,7 +99,7 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
 })
 export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() initialView: "clock" | "history" = "clock";
-  @Input() capabilities: string[] = [];
+  @Input() capabilities: readonly string[] = [];
 
   get canAccess(): boolean { return this.canRead || this.canClockIn || this.canClockOut; }
   view: "clock" | "history" = "clock";
