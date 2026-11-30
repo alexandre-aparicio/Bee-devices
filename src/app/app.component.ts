@@ -57,6 +57,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
         *ngIf="client.status === 'pending'"
         [deviceName]="deviceName"
         [userLabel]="pendingUserLabel"
+        [userEmail]="pendingUserEmail"
         [requestedAt]="pendingRequestedAt"
         [deviceId]="client.pendingDeviceId"
         [checking]="checkingApproval"
@@ -300,7 +301,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private destroyed = false;
   private approvalPolling = false;
   checkingApproval = false;
-  pendingUserLabel = "";
+
 
   constructor(
     readonly client: ConnectedDevicesClient,
@@ -355,6 +356,14 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.client.status === "active") return "EMPAREJADO";
     if (this.client.status === "pending") return "Pendiente";
     return "Sin vincular";
+  }
+
+  get pendingUserLabel(): string {
+    return this.client.ownerSummary?.name || "Desconocido";
+  }
+
+  get pendingUserEmail(): string {
+    return this.client.ownerSummary?.email || "Desconocido";
   }
 
   get pendingRequestedAt(): string {
