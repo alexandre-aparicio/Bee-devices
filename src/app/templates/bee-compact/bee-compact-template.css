@@ -610,13 +610,6 @@ bee-pairing-dialog .connection-screen {
   .connection-screen { padding: 0 10px 10px; }
 }
 @media (orientation: portrait) and (max-height: 700px) {
-  :root {
-    --connection-control-height: 44px;
-    --connection-field-gap: 8px;
-    --connection-block-gap: 8px;
-    --connection-card-padding: 12px;
-    --connection-copy-size: 14px;
-  }
   .connection-illustration { flex-basis: clamp(110px, 21vh, 155px); }
   .connection-intro { font-size: 12px; }
   .connection-caption { font-size: 10px; }
