@@ -9,7 +9,7 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
 @Component({
  selector:"bee-compact-template",standalone:true,imports:[CommonModule,TimeTrackingComponent,BeeConnectionScreenComponent,BeePairingDialogComponent,BeePendingApprovalComponent],encapsulation:ViewEncapsulation.None,
  template:`
- <ng-container [ngSwitch]="client.status">
+ <ng-container [ngSwitch]="context.status">
  <ng-container *ngSwitchCase="'unpaired'">
   <bee-connection-screen
     [busy]="busy"
@@ -36,7 +36,7 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
    [userLabel]="pendingUserLabel"
    [userEmail]="pendingUserEmail"
    [requestedAt]="pendingRequestedAt"
-   [deviceId]="client.pendingDeviceId"
+   [deviceId]="context.pendingDeviceId"
    [checking]="checkingApproval"
    [error]="error"
    (check)="approvalCheckRequested.emit()"
@@ -58,14 +58,14 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
    </div><button class="compact-menu-item" type="button" (click)="requestRefresh()" [disabled]="busy">↻ <span>Actualizar dispositivo</span><b>›</b></button><div class="compact-caption">Sesión sincronizada · Bee Core</div>
   </nav></div>
   <main class="compact-home" *ngIf="activeSection === 'home'">
-   <section class="compact-welcome"><p>ESPACIO DE TRABAJO</p><h1>Hola, <em>{{client.device?.name || deviceName}}</em></h1><div>Tu dispositivo está sincronizado y listo para trabajar.</div><span>● CONECTADO A BEE CORE</span></section>
+   <section class="compact-welcome"><p>ESPACIO DE TRABAJO</p><h1>Hola, <em>{{context.device?.name || deviceName}}</em></h1><div>Tu dispositivo está sincronizado y listo para trabajar.</div><span>● CONECTADO A BEE CORE</span></section>
    <section class="compact-actions">
     <button class="compact-action" *ngIf="canClockIn || canClockOut" type="button" (click)="openTimeTracking('clock')"><strong>◷ Entrada / Salida</strong><small>Gestiona tu jornada laboral</small><b>↗</b></button>
     <button class="compact-action" *ngIf="canRead" type="button" (click)="openTimeTracking('history')"><strong>▤ Jornadas</strong><small>Consulta tu historial de actividad</small><b>↗</b></button>
     <p *ngIf="!canShowTimeTracking">Tu administrador todavía no ha asignado funcionalidades.</p>
    </section>
-   <section class="compact-permissions"><div><small>ESTADO DEL DISPOSITIVO</small><h2>Todo en orden</h2></div><span>{{client.capabilities.length}} permisos</span>
-    <div class="compact-capabilities" *ngIf="client.capabilities.length; else noCompactCapabilities"><b *ngFor="let c of client.capabilities">✓ {{capabilityLabel(c)}}</b></div>
+   <section class="compact-permissions"><div><small>ESTADO DEL DISPOSITIVO</small><h2>Todo en orden</h2></div><span>{{context.capabilities.length}} permisos</span>
+    <div class="compact-capabilities" *ngIf="context.capabilities.length; else noCompactCapabilities"><b *ngFor="let c of context.capabilities">✓ {{capabilityLabel(c)}}</b></div>
     <ng-template #noCompactCapabilities><p>No hay permisos asignados actualmente.</p></ng-template>
     <footer><button type="button" (click)="requestRefresh()" [disabled]="busy">↻ Actualizar estado</button></footer>
    </section>
