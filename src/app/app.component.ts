@@ -8,11 +8,12 @@ import { ConnectedDevicesClient } from "./connected-devices.client";
 import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
 import { APP_BUILD, APP_VERSION } from "./build-info";
+import { BeePairingDialogComponent } from "./pairing/bee-pairing-dialog.component";
 
 @Component({
   selector: "bee-root",
   standalone: true,
-  imports: [CommonModule, FormsModule, DeviceTemplateComponent],
+  imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
       <header class="topbar" *ngIf="client.status === 'active'">
@@ -38,32 +39,18 @@ import { APP_BUILD, APP_VERSION } from "./build-info";
         </section>
       </main>
 
-      <div class="pairing-backdrop" *ngIf="pairingOpen && client.status === 'unpaired'" (click)="closePairing()">
-        <section class="pairing-dialog" role="dialog" aria-modal="true" aria-labelledby="pairing-title" (click)="$event.stopPropagation()">
-          <button type="button" class="pairing-close" (click)="closePairing()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-          <div class="pairing-dialog-content">
-            <div class="pairing-heading">
-              <h2 id="pairing-title">Sincronizar Bee Devices</h2>
-              <p>Conecta y sincroniza tus dispositivos Bee. Introduce tus datos de acceso y servidor para vincular tu dispositivo de forma segura.</p>
-            </div>
-            <section class="pairing-form-card">
-              <div class="pairing-brand"><span class="pairing-bee-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c-5-7-11-2-7 3M16 8c5-7 11-2 7 3M16 9v17M10 13c-5 0-7 7-2 9l8 3 8-3c5-2 3-9-2-9l-6 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17h12M11 21h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><strong>BEE DEVICES</strong></div>
-              <label class="pairing-field-label" for="device-name">Usuario</label>
-              <span class="pairing-field-hint">Nombre de usuario</span>
-              <div class="pairing-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 20c0-4 3.2-6 8-6s8 2 8 6"/></svg><input id="device-name" [(ngModel)]="deviceName" maxlength="80" placeholder="ej. usuario@bee.com" autocomplete="username" required></div>
-              <label class="pairing-field-label api-label" for="server-url">Servidor API</label>
-              <span class="pairing-field-hint">Configuración del servidor API</span>
-              <div class="pairing-input-wrap api-input-wrap" [class.api-editing]="apiUrlEditable" (click)="enableApiUrlEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h11a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 1 9Z"/></svg><input id="server-url" [(ngModel)]="apiUrl" [readonly]="!apiUrlEditable" (blur)="validateApiUrl()" autocomplete="url" spellcheck="false" aria-label="Dirección del servidor API"><span class="https-pill" *ngIf="!apiUrlEditable">HTTPS activo</span><span class="api-edit-hint" *ngIf="apiUrlEditable">Editable</span></div>
-              <button type="button" class="pair-scan-button" (click)="scanAndPair()" [disabled]="busy || !deviceName.trim()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8h3v3H8zM15 8h2v2h-2zM8 15h2v2H8zM14 14h3v3h-3z"/></svg><span>{{ busy ? 'Preparando lector…' : 'Escanear código QR' }}</span></button>
-              <div class="pairing-divider"><span></span><em>-- o configurar manualmente --</em><span></span></div>
-              <button type="button" class="pairing-help-link" (click)="showPairingHelp = !showPairingHelp">¿Dónde encuentro mi código?</button>
-              <p class="pairing-help-copy" *ngIf="showPairingHelp">Genera el código QR desde el panel de Bee Core, en la sección de dispositivos conectados.</p>
-              <p class="pairing-error" *ngIf="error" role="alert">{{ error }}</p>
-            </section>
-            <section class="pairing-device-hint"><svg viewBox="0 0 150 82" aria-hidden="true"><rect x="17" y="7" width="38" height="68" rx="7" fill="#eef0ff" stroke="#525c70" stroke-width="3"/><path d="M29 14h14M33 67h6" stroke="#525c70" stroke-width="2" stroke-linecap="round"/><path d="M73 27q13 13 0 26M82 20q20 20 0 40" fill="none" stroke="#8a84e8" stroke-width="3" stroke-linecap="round"/><path d="M119 22c-8-13-18-6-12 2M119 22c8-13 18-6 12 2M119 24v45m-11-35c-9 0-12 12-3 16l14 5 14-5c9-4 6-16-3-16l-11 7z" fill="#dedbff" stroke="#59617a" stroke-width="2.5" stroke-linejoin="round"/><path d="M108 45h22M110 54h18" stroke="#7770dc" stroke-width="2.5"/></svg></section>
-          </div>
-        </section>
-      </div>
+      <bee-pairing-dialog
+        *ngIf="pairingOpen && client.status === 'unpaired'"
+        [deviceName]="deviceName"
+        [apiUrl]="apiUrl"
+        [busy]="busy"
+        [error]="error"
+        (deviceNameChange)="deviceName = $event"
+        (apiUrlChange)="apiUrl = $event"
+        (apiUrlCommit)="validateApiUrl()"
+        (scan)="scanAndPair()"
+        (close)="closePairing()">
+      </bee-pairing-dialog>
 
       <main class="pending-screen" *ngIf="client.status === 'pending'">
         <div class="pending-card">
