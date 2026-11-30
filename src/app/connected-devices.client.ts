@@ -38,7 +38,7 @@ type DeviceMeResult = { device: DeviceProfile; availablePermissions?: ConnectorP
 
 @Injectable({ providedIn: "root" })
 export class ConnectedDevicesClient {
-  readonly defaultBaseUrl = "https://api.beeprojects.com";
+  readonly defaultBaseUrl = "https://beecore.beeprojects.net/api";
   private baseUrl = this.defaultBaseUrl;
   private credential = "";
   private deviceId = "";
@@ -316,8 +316,12 @@ export class ConnectedDevicesClient {
     try {
       const session = JSON.parse(stored.value) as { credential?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
       if (!session.credential || !session.deviceId) throw new Error("Stored device session is incomplete.");
-      if (session.baseUrl) this.setBaseUrl(session.baseUrl);
+      const savedBaseUrl = session.baseUrl?.trim();
+      // Migra las sesiones guardadas con el endpoint antiguo al dominio oficial de Bee Core.
+      if (savedBaseUrl && new URL(savedBaseUrl).hostname !== "api.beeprojects.com") this.setBaseUrl(savedBaseUrl);
+      else this.setBaseUrl(this.defaultBaseUrl);
       this.credential = session.credential;
+      await this.persistSession();
       this.deviceId = session.deviceId;
       this.pendingSince = session.pendingSince ?? "";
       const state = await this.request<PairStatus>("/connected-devices/pairing-status", { pairingSecret: this.credential });
