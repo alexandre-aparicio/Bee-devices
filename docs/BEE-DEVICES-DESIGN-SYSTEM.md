@@ -133,6 +133,15 @@ La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREEN
 - No usar `:has()`, selectores globales ni reglas de la plantilla Bee Horizon para estilizar la ventana de vinculación.
 - Bee Compact no forma parte de este alcance y no debe modificarse.
 
+## Estado de implementación actual
+
+Esta guía establece el estándar que debe seguir el trabajo visual a partir de ahora; no afirma que toda la biblioteca común ya esté implementada.
+
+- La pantalla sin vincular continúa actualmente dentro de `app.component.ts`.
+- La ventana de sincronización ya está separada en `BeePairingDialogComponent`.
+- Los componentes comunes descritos en el apartado 5 son el contrato de reutilización que se debe implementar y adoptar progresivamente; no se debe dar por hecho que ya existe un catálogo completo de componentes compartidos.
+- Antes de declarar cumplida la reutilización, ambas pantallas deben consumir las mismas implementaciones de tarjeta, campo, botón, cierre e iconografía donde corresponda.
+
 ## 10. Reglas estrictas para futuras implementaciones
 
 1. Leer esta guía y la definición de las dos pantallas antes de tocar UI.
