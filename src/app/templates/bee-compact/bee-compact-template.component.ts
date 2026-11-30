@@ -17,7 +17,7 @@ import { APP_VERSION } from "../../build-info";
  <ng-container *ngSwitchCase="'unpaired'">
   <bee-connection-screen class="linking-flow-screen" subtitle="Vinculación" action="info" layout="linking"
     (actionClick)="supportRequested.emit()">
-    <bee-card layout="vertical" [fill]="true">
+    <bee-card layout="vertical" [fill]="true" hostClass="bee-ui-card--white">
       <div bee-card-media class="bee-ui-card__media" role="img" aria-label="Dispositivo Bee buscando una conexión">
         <img class="bee-ui-card__image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
       </div>

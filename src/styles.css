@@ -216,3 +216,60 @@ bee-root { display:block; min-height:100vh; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* Connection card: full available height, equal thirds and explicit white surface. */
+.linking-flow-screen .connection-screen {
+  height: auto;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.linking-flow-screen .connection-screen__content {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.linking-flow-screen bee-card {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--connection-card-max-width);
+  margin: 0 auto;
+}
+.bee-ui-card--vertical.bee-ui-card--white {
+  display: grid !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  flex: 1 1 0;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  background: #ffffff !important;
+  --mdc-elevated-card-container-color: #ffffff;
+  --mat-card-elevated-container-color: #ffffff;
+}
+.bee-ui-card--white {
+  background: #ffffff !important;
+  --mdc-elevated-card-container-color: #ffffff;
+  --mat-card-elevated-container-color: #ffffff;
+}
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media],
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content],
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content] {
+  justify-content: center;
+}
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] {
+  justify-content: center;
+  margin-top: 0;
+}
