@@ -1,14 +1,51 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Output, ViewEncapsulation } from "@angular/core";
+import { Component, ViewEncapsulation } from "@angular/core";
 import { TimeTrackingComponent } from "../../time-tracking.component";
 import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
 import { APP_VERSION } from "../../build-info";
+import { BeeConnectionScreenComponent } from "../../connection/bee-connection-screen.component";
+import { BeePairingDialogComponent } from "../../pairing/bee-pairing-dialog.component";
+import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, BeeConnectionScreenComponent, BeePairingDialogComponent, BeePendingApprovalComponent], encapsulation: ViewEncapsulation.None,
  template: `
- <ng-container *ngIf="client.status === 'active'">
+ <ng-container [ngSwitch]="client.status">
+ <ng-container *ngSwitchCase="'unpaired'">
+  <bee-connection-screen
+    [busy]="busy"
+    (pairingRequested)="pairingRequested.emit()"
+    (supportRequested)="supportRequested.emit()">
+  </bee-connection-screen>
+  <bee-pairing-dialog
+    *ngIf="pairingOpen"
+    [deviceName]="deviceName"
+    [apiUrl]="apiUrl"
+    [busy]="busy"
+    [error]="error"
+    (deviceNameChange)="deviceNameChange.emit($event)"
+    (apiUrlChange)="apiUrlChange.emit($event)"
+    (apiUrlCommit)="apiUrlCommit.emit()"
+    (scan)="scanRequested.emit()"
+    (help)="supportRequested.emit()"
+    (close)="pairingCloseRequested.emit()">
+  </bee-pairing-dialog>
+ </ng-container>
+ <bee-pending-approval
+   *ngSwitchCase="'pending'"
+   [deviceName]="deviceName"
+   [userLabel]="pendingUserLabel"
+   [userEmail]="pendingUserEmail"
+   [requestedAt]="pendingRequestedAt"
+   [deviceId]="client.pendingDeviceId"
+   [checking]="checkingApproval"
+   [error]="error"
+   (check)="approvalCheckRequested.emit()"
+   (back)="approvalCheckRequested.emit()"
+   (help)="supportRequested.emit()">
+ </bee-pending-approval>
+ <ng-container *ngSwitchCase="'active'">
   <div class="horizon-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
    <nav class="horizon-menu" aria-label="Menú principal" (click)="$event.stopPropagation()">
     <section class="horizon-menu-profile">
@@ -98,6 +135,7 @@ import { APP_VERSION } from "../../build-info";
   <main class="horizon-tracking" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><div class="horizon-back"><button type="button" (click)="selectHome()">← Inicio</button><small>{{timeTrackingView === 'history' ? 'HISTORIAL' : 'CONTROL HORARIO'}}</small></div><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
   <footer class="bee-app-footer" aria-label="Pie de aplicación"><span>Bee Devices</span><span>v{{appVersion}}</span></footer>
   </div>
+ </ng-container>
  </ng-container>`,
  styles:[`
  .horizon-menu-trigger{position:fixed;z-index:850;top:max(17px,env(safe-area-inset-top));left:17px;width:46px;height:46px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid #ffffff38;border-radius:15px;background:#ffffff20;backdrop-filter:blur(14px);box-shadow:0 6px 20px #2c287b25;cursor:pointer}.horizon-menu-trigger span{width:18px;height:2px;border-radius:4px;background:#fff}
@@ -212,7 +250,6 @@ import { APP_VERSION } from "../../build-info";
  `]
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
- @Output() supportRequested = new EventEmitter<void>();
  readonly appVersion = APP_VERSION;
  controlMenuExpanded = true;
  get ownerInitials(): string {
