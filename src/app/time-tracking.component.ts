@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ConnectedDevicesClient } from "./connected-devices.client";
+import { TimeTrackingApiService } from "./time-tracking-api.service";
 
 type ClockEvent = { type: "clock_in" | "break_start" | "break_end" | "clock_out"; occurredAt: string; source?: string };
 type TimeSession = { id: string; status: "working" | "on_break" | "closed"; startedAt: string; endedAt: string | null; events: ClockEvent[] };
@@ -99,6 +99,7 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
 })
 export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() initialView: "clock" | "history" = "clock";
+  @Input() capabilities: string[] = [];
 
   get canAccess(): boolean { return this.canRead || this.canClockIn || this.canClockOut; }
   view: "clock" | "history" = "clock";
@@ -118,9 +119,9 @@ export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
   private ticker?: ReturnType<typeof setInterval>;
   private pendingOperationId = "";
 
-  constructor(private readonly client: ConnectedDevicesClient, private readonly cdr: ChangeDetectorRef) {}
+  constructor(private readonly api: TimeTrackingApiService, private readonly cdr: ChangeDetectorRef) {}
 
-  get canClockIn(): boolean { return this.client.capabilities.includes("time-tracking-connected.clock-in"); }
+  get canClockIn(): boolean { return this.capabilities.includes("time-tracking-connected.clock-in"); }
   get canClockOut(): boolean { return this.client.capabilities.includes("time-tracking-connected.clock-out"); }
   get canRead(): boolean { return this.client.capabilities.includes("time-tracking-connected.records.read"); }
 
@@ -160,7 +161,7 @@ export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy(): void { if (this.ticker) clearInterval(this.ticker); }
 
   private async request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-    return this.client.requestPlugin<T>(path, { method, body });
+    return this.api.request<T>(path, method, body);
   }
 
   async loadStatus(): Promise<void> {
