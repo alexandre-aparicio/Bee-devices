@@ -1,6 +1,18 @@
 export type DeviceTemplateId = "bee-horizon" | "bee-compact";
-
+export const DEFAULT_DEVICE_TEMPLATE_ID: DeviceTemplateId = "bee-horizon";
 export type LegacyDeviceTemplateId = "menu-top" | "menu-bottom";
+export type DevicePresentationState = "connection" | "pending" | "active";
+export type DeviceConnectionStatus = "unpaired" | "pending" | "active";
+
+/** Read-only view model. Templates never receive session credentials or API methods. */
+export interface DeviceTemplateContext {
+  status: DeviceConnectionStatus;
+  device: { name?: string } | null;
+  pendingDeviceId: string;
+  ownerSummary: { name: string; email: string } | null;
+  capabilities: readonly string[];
+  permissions: ReadonlyArray<{ key: string; label: string }>;
+}
 
 export interface DeviceTemplateDefinition {
   id: DeviceTemplateId;
@@ -10,7 +22,10 @@ export interface DeviceTemplateDefinition {
   menuPresentation: "fullscreen" | "half-screen";
   homeComposition: "hero-cards" | "compact-list";
   component: "bee-horizon-template" | "bee-compact-template";
+  states: readonly DevicePresentationState[];
 }
+
+const REQUIRED_TEMPLATE_STATES: readonly DevicePresentationState[] = ["connection", "pending", "active"];
 
 /** Plantillas compiladas en el APK. La posición del menú es una propiedad, no el nombre. */
 export const DEVICE_TEMPLATES: Record<DeviceTemplateId, DeviceTemplateDefinition> = {
@@ -21,7 +36,8 @@ export const DEVICE_TEMPLATES: Record<DeviceTemplateId, DeviceTemplateDefinition
     menuPosition: "top",
     menuPresentation: "fullscreen",
     homeComposition: "hero-cards",
-    component: "bee-horizon-template"
+    component: "bee-horizon-template",
+    states: REQUIRED_TEMPLATE_STATES
   },
   "bee-compact": {
     id: "bee-compact",
@@ -30,6 +46,7 @@ export const DEVICE_TEMPLATES: Record<DeviceTemplateId, DeviceTemplateDefinition
     menuPosition: "bottom",
     menuPresentation: "half-screen",
     homeComposition: "compact-list",
-    component: "bee-compact-template"
+    component: "bee-compact-template",
+    states: REQUIRED_TEMPLATE_STATES
   }
 };
