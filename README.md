@@ -143,11 +143,15 @@ Los identificadores anteriores `menu-top` y `menu-bottom` siguen siendo alias de
 
 La selección se obtiene de `appearance.templateId` en `GET /connected-devices/device/me`, con compatibilidad para `device.templateId` y `templateId`.
 
-### Especificación del rediseño de Bee Horizon
+### Definición visual vigente de Bee Devices
 
-La nueva dirección visual violeta índigo de Bee Horizon, su alcance de pantallas, el flujo de dispositivo sin enlazar y sincronización, el menú extendido y el sistema de iconos SVG intercambiables están documentados en [docs/BEE-HORIZON-VISUAL-REDESIGN-PROMPT.md](docs/BEE-HORIZON-VISUAL-REDESIGN-PROMPT.md).
+El alcance visual documentado se limita actualmente a dos pantallas: **Dispositivo sin vincular** y **Sincronizar Bee Devices**.
 
-Bee Horizon se establece como plantilla visual predeterminada y fallback. Esta especificación documenta el objetivo aprobado; no significa que el rediseño ya esté implementado. Bee Compact conserva una identidad independiente. La selección por tenant desde Bee Core no cambia.
+- [Definición de las dos pantallas](docs/BEE-DEVICES-TWO-SCREENS.md): contenido, orden, comportamiento y criterios de aceptación.
+- [Guía estricta de estilos y componentes](docs/BEE-DEVICES-DESIGN-SYSTEM.md): tokens, tipografía, geometría, componentes reutilizables, arquitectura y reglas obligatorias para futuras pantallas.
+- [Referencia histórica](docs/BEE-HORIZON-VISUAL-REDESIGN-PROMPT.md): redirige a la definición vigente y declara obsoleto el alcance integral anterior.
+
+La guía de estilos es normativa para ambas pantallas. No se debe ampliar el alcance ni reutilizar referencias visuales antiguas sin una petición expresa. Bee Compact queda fuera de este trabajo.
 
 ## Desarrollo web
 
