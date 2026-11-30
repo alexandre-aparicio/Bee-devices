@@ -122,8 +122,8 @@ export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
   constructor(private readonly api: TimeTrackingApiService, private readonly cdr: ChangeDetectorRef) {}
 
   get canClockIn(): boolean { return this.capabilities.includes("time-tracking-connected.clock-in"); }
-  get canClockOut(): boolean { return this.client.capabilities.includes("time-tracking-connected.clock-out"); }
-  get canRead(): boolean { return this.client.capabilities.includes("time-tracking-connected.records.read"); }
+  get canClockOut(): boolean { return this.capabilities.includes("time-tracking-connected.clock-out"); }
+  get canRead(): boolean { return this.capabilities.includes("time-tracking-connected.records.read"); }
 
   ngOnInit(): void {
     if (!this.canAccess) return;
