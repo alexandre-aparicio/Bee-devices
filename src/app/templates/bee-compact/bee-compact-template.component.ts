@@ -2,12 +2,53 @@ import { CommonModule } from "@angular/common";
 import { Component, ViewEncapsulation } from "@angular/core";
 import { TimeTrackingComponent } from "../../time-tracking.component";
 import { DeviceTemplateBase } from "../device-template-base";
+import { BeeConnectionScreenComponent } from "../../connection/bee-connection-screen.component";
+import { BeePairingDialogComponent } from "../../pairing/bee-pairing-dialog.component";
+import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
 
 @Component({
- selector:"bee-compact-template",standalone:true,imports:[CommonModule,TimeTrackingComponent],encapsulation:ViewEncapsulation.None,
+ selector:"bee-compact-template",standalone:true,imports:[CommonModule,TimeTrackingComponent,BeeConnectionScreenComponent,BeePairingDialogComponent,BeePendingApprovalComponent],encapsulation:ViewEncapsulation.None,
  template:`
- <ng-container *ngIf="client.status === 'active'">
-  <button class="compact-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+ <ng-container [ngSwitch]="client.status">
+ <ng-container *ngSwitchCase="'unpaired'">
+  <bee-connection-screen
+    [busy]="busy"
+    (pairingRequested)="pairingRequested.emit()"
+    (supportRequested)="supportRequested.emit()">
+  </bee-connection-screen>
+  <bee-pairing-dialog
+    *ngIf="pairingOpen"
+    [deviceName]="deviceName"
+    [apiUrl]="apiUrl"
+    [busy]="busy"
+    [error]="error"
+    (deviceNameChange)="deviceNameChange.emit($event)"
+    (apiUrlChange)="apiUrlChange.emit($event)"
+    (apiUrlCommit)="apiUrlCommit.emit()"
+    (scan)="scanRequested.emit()"
+    (help)="supportRequested.emit()"
+    (close)="pairingCloseRequested.emit()">
+  </bee-pairing-dialog>
+ </ng-container>
+ <bee-pending-approval
+   *ngSwitchCase="'pending'"
+   [deviceName]="deviceName"
+   [userLabel]="pendingUserLabel"
+   [userEmail]="pendingUserEmail"
+   [requestedAt]="pendingRequestedAt"
+   [deviceId]="client.pendingDeviceId"
+   [checking]="checkingApproval"
+   [error]="error"
+   (check)="approvalCheckRequested.emit()"
+   (back)="approvalCheckRequested.emit()"
+   (help)="supportRequested.emit()">
+ </bee-pending-approval>
+ <ng-container *ngSwitchCase="'active'">
+   <header class="topbar">
+   <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div class="brand-copy"><span>BEE PROJECTS</span><strong>Devices</strong></div></div>
+   <div class="connection-state connected"><i></i> SINCRONIZADO</div>
+  </header>
+ <button class="compact-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   <div class="compact-menu-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)"><nav class="compact-menu-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
    <button class="compact-close" type="button" (click)="menuOpenChange.emit(false)" aria-label="Cerrar menú">×</button><p class="compact-eyebrow">BEE DEVICES · MENÚ</p>
    <button class="compact-menu-item" type="button" [class.selected]="activeSection === 'home'" (click)="selectHome()">⌂ <span>Inicio</span><b>›</b></button>
@@ -30,8 +71,13 @@ import { DeviceTemplateBase } from "../device-template-base";
    </section>
   </main>
   <main class="compact-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><button type="button" (click)="selectHome()">← Volver al inicio</button><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
+ </ng-container>
  </ng-container>`,
  styles:[`
+ .topbar{height:68px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(115deg,#6d6bf0,#5a56e0);color:#fff}
+ .brand{display:flex;align-items:center;gap:12px}.brand-mark{width:34px;height:34px;border-radius:13px;background:#ffffff24;border:1px solid #ffffff35;display:flex;align-items:center;justify-content:center;gap:2px}.brand-mark span{width:4px;height:13px;border-radius:5px;background:#fff}.brand-mark span:nth-child(2){height:19px}.brand-mark span:nth-child(3){height:10px}
+ .brand-copy{display:flex;flex-direction:column;gap:1px}.brand-copy span{font-size:9px;letter-spacing:2px;color:#ffffffa8;font-weight:800}.brand-copy strong{font-size:18px;letter-spacing:-.4px}
+ .connection-state{display:flex;align-items:center;gap:9px;border:1px solid #ffffff35;border-radius:30px;padding:8px 10px;background:#ffffff18;color:#fff;font-size:10px;font-weight:650;white-space:nowrap}.connection-state i{width:7px;height:7px;border-radius:50%;background:#a5f3d0;box-shadow:0 0 0 4px #a5f3d022}
  .compact-menu-trigger{position:fixed;z-index:800;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border:0;border-radius:19px;background:linear-gradient(145deg,#7069ff,#514bd4);box-shadow:0 12px 30px #312c9c55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.compact-menu-trigger span{width:19px;height:2px;border-radius:3px;background:#fff}
  .compact-menu-backdrop{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;background:#11142b80;backdrop-filter:blur(5px)}.compact-menu-panel{position:relative;width:min(88%,440px);height:min(54vh,520px);min-height:340px;max-height:70vh;overflow:auto;margin:0 0 max(18px,env(safe-area-inset-bottom)) 16px;padding:58px 22px 24px;border-radius:24px;background:#fff;color:#303550;box-shadow:0 20px 70px #080a1f55;animation:compact-rise .34s ease both}
  .compact-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:12px;background:#f0efff;color:#5b55e8;font-size:25px}.compact-eyebrow,.compact-group>p{color:#9297aa;font-size:9px;letter-spacing:1.5px;font-weight:900}.compact-menu-item{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;margin:4px 0;padding:0 13px;border:0;border-radius:13px;background:transparent;color:#303550;text-align:left}.compact-menu-item.selected{background:#f0efff;color:#514bd4}.compact-menu-item b{margin-left:auto;color:#625bf6}.compact-group{margin-top:12px;padding-top:18px;border-top:1px solid #eceef5}.compact-caption{margin-top:35px;color:#9297aa;font-size:10px}
