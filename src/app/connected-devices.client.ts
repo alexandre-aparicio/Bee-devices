@@ -321,9 +321,9 @@ export class ConnectedDevicesClient {
       if (savedBaseUrl && new URL(savedBaseUrl).hostname !== "api.beeprojects.com") this.setBaseUrl(savedBaseUrl);
       else this.setBaseUrl(this.defaultBaseUrl);
       this.credential = session.credential;
-      await this.persistSession();
       this.deviceId = session.deviceId;
       this.pendingSince = session.pendingSince ?? "";
+      await this.persistSession();
       const state = await this.request<PairStatus>("/connected-devices/pairing-status", { pairingSecret: this.credential });
       this.setPermissions(state.availablePermissions ?? []);
       this.ownerSummary = state.owner ? { name: state.owner.name?.trim() ?? "", email: state.owner.email?.trim() ?? "" } : null;
