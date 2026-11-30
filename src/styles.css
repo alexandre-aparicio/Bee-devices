@@ -1,3 +1,4 @@
+@import "./styles/connection-flow.css";
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap");
 
 :root {
@@ -21,6 +22,3 @@ html, body { margin: 0; min-width: 320px; min-height: 100%; background: var(--be
 body { min-height: 100vh; font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 button, input { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
-
-
-@import "./styles/connection-flow.css";
