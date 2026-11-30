@@ -29,24 +29,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
         </header>
         <section class="linking-card">
           <div class="linking-illustration" role="img" aria-label="Dispositivo Bee buscando una conexión">
-            <svg class="pairing-device-svg" viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <g class="device-group">
-                <path fill="#E9ECEF" stroke="#8D99AE" stroke-width="2.5" stroke-linejoin="round" d="M22 102v32c0 5 3 9 8 12l48 28c6 3 14 3 20 0l50-29c5-3 8-7 8-12v-32z"/>
-                <path fill="#F8F9FA" stroke="#8D99AE" stroke-width="2.5" stroke-linejoin="round" d="m88 62 60 34c6 3 6 11 0 14l-50 29c-6 3-14 3-20 0l-50-29c-6-3-6-11 0-14l50-34c3-2 7-2 10 0z"/>
-                <path fill="#ADB5BD" stroke="#6C757D" stroke-width="1.5" d="m36 126 18 10c3 2 3 7 0 9l-18-10c-3-2-3-7 0-9z"/>
-                <path fill="#CED4DA" d="M56 112a4 2.5 0 1 1 8 0 4 2.5 0 1 1-8 0z"/>
-                <path fill="#8D99AE" d="M82 92c5-3 12-1 14 3s-2 9-8 11l-8 3-4-3 6-4c-4-3-4-8 0-10z"/>
-                <path fill="none" stroke="#8D99AE" stroke-width="2" d="M85 91c-4-9-15-11-17-5s6 9 14 8m9 0c7-7 17-4 16 2s-10 5-15 2"/>
-              </g>
-              <path class="link-line" fill="none" stroke="#6C757D" stroke-width="2" stroke-dasharray="5 5" d="m132 86 54-40"/>
-              <g class="wave-inner"><path fill="none" stroke="#CED4DA" stroke-width="2" stroke-linecap="round" d="M112 62c20-14 46-10 60 10"/></g>
-              <g class="wave-outer"><path fill="none" stroke="#DEE2E6" stroke-width="2" stroke-linecap="round" d="M98 46c30-20 70-14 90 16"/></g>
-              <g class="sparks-group" fill="none" stroke="#ADB5BD" stroke-width="2" stroke-linecap="round"><path d="m142 64-4-6m14 3 1-7m6 13 6-3m-25 7-7 1m13 6-3 6"/></g>
-              <g class="badge-group">
-                <path fill="#F9E8B2" d="M178 36a20 20 0 1 1 40 0 20 20 0 1 1-40 0z"/>
-                <g fill="none" stroke="#C99A2E" stroke-width="2.5" stroke-linecap="round"><path d="m192 41-3 3c-2 2-5 2-7 0s-2-5 0-7l4-4c2-2 5-2 7 0m11-2 3-3c2-2 5-2 7 0s2 5 0 7l-4 4c-2 2-5 2-7 0m-14-12 18 18"/></g>
-              </g>
-            </svg>
+            <img class="pairing-device-image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado" />
           </div>
           <h2>Dispositivo no vinculado</h2>
           <p class="linking-copy">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
@@ -274,16 +257,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
     .linking-info{width:27px;height:27px;border:2px solid #515c69;border-radius:50%;background:transparent;color:#515c69;font-family:Georgia,serif;font-size:17px;font-weight:700;line-height:22px;padding:0;text-align:center}
     .linking-card{width:100%;max-width:520px;min-height:0;flex:1;margin:16px auto 0;padding:clamp(12px,2.4vh,24px) 17px 17px;border:1px solid #e7e8eb;border-radius:19px;background:#fff;box-shadow:0 7px 17px #1e293b12;display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
     .linking-illustration{height:clamp(150px,27vh,220px);min-height:0;flex:0 1 220px;display:flex;align-items:center;justify-content:center;margin:0 0 8px}
-    .pairing-device-svg{width:min(100%,270px);height:100%;overflow:visible}
-    .wave-inner{transform-origin:132px 86px;animation:pairing-wave 2.1s ease-in-out infinite}
-    .wave-outer{transform-origin:132px 86px;animation:pairing-wave 2.1s .45s ease-in-out infinite}
-    .sparks-group{transform-origin:148px 74px;animation:pairing-spark 2.8s ease-in-out infinite}
-    .badge-group{transform-origin:198px 36px;animation:pairing-badge 2.4s ease-in-out infinite}
-    .link-line{animation:pairing-link 1.8s ease-in-out infinite}
-    @keyframes pairing-wave{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
-    @keyframes pairing-spark{0%,100%{opacity:.45;transform:rotate(-5deg) scale(.92)}50%{opacity:1;transform:rotate(5deg) scale(1.08)}}
-    @keyframes pairing-badge{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-    @keyframes pairing-link{0%,100%{opacity:.45}50%{opacity:1}}
+    .pairing-device-image{display:block;width:min(100%,270px);height:100%;object-fit:contain;}
     .linking-card h2{margin:0 0 16px;text-align:center;color:#182331;font-size:clamp(23px,6vw,29px);line-height:1.2;font-weight:780;letter-spacing:-.8px}
     .linking-copy,.linking-instructions{margin:0;color:#303743;text-align:center;font-size:clamp(15px,4vw,18px);line-height:1.43;font-weight:400}
     .linking-instructions{margin-top:16px}
@@ -312,7 +286,6 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
       .linking-instructions{margin-top:10px}
       .linking-status{margin-bottom:12px}
     }
-    @media(prefers-reduced-motion:reduce){.wave-inner,.wave-outer,.sparks-group,.badge-group,.link-line{animation:none}}
 
 `]
 })
