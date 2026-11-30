@@ -1,7 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
-import { ConnectedDevicesClient } from "../connected-devices.client";
-import type { DeviceTemplateId } from "./template.types";
+import type { DeviceTemplateContext, DeviceTemplateId } from "./template.types";
 import { BeeHorizonTemplateComponent } from "./bee-horizon/bee-horizon-template.component";
 import { BeeCompactTemplateComponent } from "./bee-compact/bee-compact-template.component";
 
@@ -12,7 +11,7 @@ import { BeeCompactTemplateComponent } from "./bee-compact/bee-compact-template.
   template: `
     <bee-compact-template
       *ngIf="templateId === compactId"
-      [client]="client"
+      [context]="context"
       [busy]="busy"
       [deviceName]="deviceName"
       [apiUrl]="apiUrl"
@@ -75,7 +74,7 @@ export class DeviceTemplateComponent {
   readonly compactId: DeviceTemplateId = "bee-compact";
 
   @Input({ required: true }) templateId: DeviceTemplateId = "bee-horizon";
-  @Input({ required: true }) client!: ConnectedDevicesClient;
+  @Input({ required: true }) context!: DeviceTemplateContext;
   @Input() busy = false;
   @Input() deviceName = "Dispositivo";
   @Input() apiUrl = "";
