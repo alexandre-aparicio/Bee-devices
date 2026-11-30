@@ -7,7 +7,7 @@ import { MatButtonModule } from "@angular/material/button";
   imports: [MatButtonModule],
   template: `
     <button
-      mat-flat-button
+      matButton="filled"
       class="bee-ui-button"
       [class.bee-ui-button--secondary]="variant === 'secondary'"
       [class.bee-ui-button--text]="variant === 'text'"
