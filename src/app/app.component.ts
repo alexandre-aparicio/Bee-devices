@@ -85,7 +85,7 @@ import { BeeConnectionScreenComponent } from "./connection-screen.component";
   styles: [`
     :host { display:block; min-height:100vh; }
     .app-shell { min-height:100vh; }
-    .app-shell:has(.bee-horizon-layout), .app-shell:has(.linking-screen) { height:100vh; height:100dvh; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+    .app-shell:has(.bee-horizon-layout), .app-shell:has(.connection-screen--linking) { height:100vh; height:100dvh; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
     .template-bee-horizon .app-version-footer { display:none; }
     .topbar { height:78px; padding:0 clamp(22px,6vw,92px); display:flex; align-items:center; justify-content:space-between; background:#11142b; color:#fff; }
     .brand { display:flex; align-items:center; gap:12px; }
