@@ -11,7 +11,7 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
 @Component({
  selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, BeeConnectionScreenComponent, BeePairingDialogComponent, BeePendingApprovalComponent], encapsulation: ViewEncapsulation.None,
  template: `
- <ng-container [ngSwitch]="client.status">
+ <ng-container [ngSwitch]="context.status">
  <ng-container *ngSwitchCase="'unpaired'">
   <bee-connection-screen
     [busy]="busy"
@@ -38,7 +38,7 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
    [userLabel]="pendingUserLabel"
    [userEmail]="pendingUserEmail"
    [requestedAt]="pendingRequestedAt"
-   [deviceId]="client.pendingDeviceId"
+   [deviceId]="context.pendingDeviceId"
    [checking]="checkingApproval"
    [error]="error"
    (check)="approvalCheckRequested.emit()"
@@ -52,13 +52,13 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
      <div class="horizon-profile-row">
       <div class="horizon-avatar" aria-hidden="true">{{ownerInitials}}</div>
       <div class="horizon-profile-copy">
-       <strong>{{client.ownerSummary?.name?.trim() || 'Desconocido'}}</strong>
+       <strong>{{context.ownerSummary?.name?.trim() || 'Desconocido'}}</strong>
        <span class="horizon-sync-pill"><i></i>Sincronizado con Bee Core</span>
       </div>
      </div>
      <div class="horizon-device-line">
       <bee-horizon-icon name="device" [size]="20"/>
-      <span>{{client.device?.name || deviceName}} · Conectado</span>
+      <span>{{context.device?.name || deviceName}} · Conectado</span>
      </div>
     </section>
     <div class="horizon-menu-content">
@@ -113,7 +113,7 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
   <main class="bee-home-reference" *ngIf="activeSection === 'home'">
 
    <section class="bee-home-intro">
-    <h1>¡Hola, {{client.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
+    <h1>¡Hola, {{context.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
     <div class="bee-home-status"><i></i>vinculado con Bee Core</div>
     <p>{{todayLabel}}</p>
    </section>
@@ -253,12 +253,12 @@ export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
  readonly appVersion = APP_VERSION;
  controlMenuExpanded = true;
  get ownerInitials(): string {
-  const name = this.client.ownerSummary?.name?.trim() || "";
+  const name = this.context.ownerSummary?.name?.trim() || "";
   if (!name) return "??";
   return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
  }
  toggleControlMenu(): void { this.controlMenuExpanded = !this.controlMenuExpanded; }
  showSupportInformation(): void { this.menuOpenChange.emit(false); this.supportRequested.emit(); }
  get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
- get initials(): string { const name=this.client.device?.name || this.deviceName || "Bee"; return name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
+ get initials(): string { const name=this.context.device?.name || this.deviceName || "Bee"; return name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
 }
