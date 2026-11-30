@@ -419,3 +419,14 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
     @media(max-width:600px){.tt-shell{padding:16px 12px 19px;border-radius:21px}.tt-action{width:148px;height:148px}}
 
   
+
+/* El host conserva el alto completo en Connection y en Bee Horizon Active. */
+.app-shell:has(.bee-horizon-layout),
+.app-shell:has(.linking-flow-screen) {
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
