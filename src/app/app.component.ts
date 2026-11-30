@@ -87,6 +87,8 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
   styles: [`
     :host { display:block; min-height:100vh; }
     .app-shell { min-height:100vh; }
+    .app-shell:has(.bee-horizon-layout) { height:100vh; height:100dvh; min-height:0; overflow:hidden; }
+    .template-bee-horizon .app-version-footer { display:none; }
     .topbar { height:78px; padding:0 clamp(22px,6vw,92px); display:flex; align-items:center; justify-content:space-between; background:#11142b; color:#fff; }
     .brand { display:flex; align-items:center; gap:12px; }
     .brand-mark { width:34px; height:34px; border-radius:11px; background:linear-gradient(145deg,#8b83ff,#5149e8); display:flex; align-items:center; justify-content:center; gap:2px; transform:rotate(-8deg); }

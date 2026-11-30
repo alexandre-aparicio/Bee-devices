@@ -62,7 +62,7 @@ import { APP_VERSION } from "../../build-info";
    </nav>
   </div>
 
-  <main class="bee-home-reference" *ngIf="activeSection === 'home'">
+  <div class="bee-horizon-layout">
    <header class="bee-home-header">
     <button class="horizon-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     <div class="bee-home-wordmark" aria-label="Bee Devices">
@@ -73,6 +73,8 @@ import { APP_VERSION } from "../../build-info";
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.4.8l-.2 1.5h-2.2l-.4-1.4a7.7 7.7 0 0 1-1.6 0l-.4 1.4H9.6l-.2-1.5a7.8 7.8 0 0 1-1.4-.8l-1.4.5-1.1-1.9 1.1-.9a7.7 7.7 0 0 1-.2-1.5l-1.3-.7.7-2.1 1.5.1c.3-.5.7-.9 1.2-1.2l-.1-1.5 2.1-.7.7 1.3a7.7 7.7 0 0 1 1.5 0l.7-1.3 2.1.7-.1 1.5c.5.3.9.7 1.2 1.2l1.5-.1.7 2.1-1.3.7a7.7 7.7 0 0 1-.2 1.5Z"/></svg>
     </div>
    </header>
+  <main class="bee-home-reference" *ngIf="activeSection === 'home'">
+
    <section class="bee-home-intro">
     <h1>¡Hola, {{client.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
     <div class="bee-home-status"><i></i>vinculado con Bee Core</div>
@@ -94,6 +96,8 @@ import { APP_VERSION } from "../../build-info";
    </section>
   </main>
   <main class="horizon-tracking" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><div class="horizon-back"><button type="button" (click)="selectHome()">← Inicio</button><small>{{timeTrackingView === 'history' ? 'HISTORIAL' : 'CONTROL HORARIO'}}</small></div><bee-time-tracking [initialView]="timeTrackingView"></bee-time-tracking></main>
+  <footer class="bee-app-footer" aria-label="Pie de aplicación"><span>Bee Devices</span><span>v{{appVersion}}</span></footer>
+  </div>
  </ng-container>`,
  styles:[`
  .horizon-menu-trigger{position:fixed;z-index:850;top:max(17px,env(safe-area-inset-top));left:17px;width:46px;height:46px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid #ffffff38;border-radius:15px;background:#ffffff20;backdrop-filter:blur(14px);box-shadow:0 6px 20px #2c287b25;cursor:pointer}.horizon-menu-trigger span{width:18px;height:2px;border-radius:4px;background:#fff}
@@ -125,7 +129,7 @@ import { APP_VERSION } from "../../build-info";
  .horizon-section-title{display:flex;align-items:end;justify-content:space-between;padding:27px 23px 13px}.horizon-section-title small{color:#9695b0;font-size:8px;font-weight:900;letter-spacing:1.5px}.horizon-section-title h2{margin:6px 0 0;color:#17172e;font-size:19px;letter-spacing:-.6px}.horizon-section-title>i{width:7px;height:7px;margin-bottom:5px;border-radius:50%;background:#6b67ec;box-shadow:0 0 0 5px #6b67ec17}
  .horizon-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 16px}.horizon-card{position:relative;min-height:185px;display:flex;flex-direction:column;align-items:flex-start;padding:16px;border:1px solid #ebeaf5;border-radius:21px;background:#fff;text-align:left;box-shadow:0 5px 18px #28244b08;cursor:pointer;transition:transform .18s,box-shadow .18s}.horizon-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #28244b12}.horizon-card-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#efeeff;color:#5b56df}.horizon-card-arrow{position:absolute;right:17px;top:20px;color:#b0aec8}.horizon-card>b{margin-top:16px;color:#242342;font-size:13px}.horizon-card>small{margin-top:7px;color:#9695a9;font-size:10px;line-height:1.5}.horizon-card>strong{display:flex;gap:8px;margin-top:auto;padding-top:12px;color:#5b56df;font-size:9px}.horizon-card>strong i{font-style:normal;font-size:14px}.horizon-card.history .horizon-card-icon{background:#f4eaff;color:#9b56d9}.horizon-empty{grid-column:1/-1;display:grid;gap:9px;padding:23px;border:1px dashed #d9d7f0;border-radius:18px;background:#fff}.horizon-empty b{color:#272644;font-size:13px}.horizon-empty small{color:#9291a7;font-size:11px;line-height:1.5}
  .horizon-status{margin:16px;padding:18px;border:1px solid #ebeaf5;border-radius:21px;background:#fff;box-shadow:0 5px 18px #28244b07}.horizon-status-head{display:flex;align-items:center;gap:11px}.horizon-shield{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#eaf8f1;color:#21966f}.horizon-status-head>span:nth-child(2){display:grid;gap:4px}.horizon-status-head small{color:#a09fb1;font-size:8px;letter-spacing:1px;font-weight:900}.horizon-status-head b{color:#292744;font-size:12px}.horizon-status-head em{margin-left:auto;padding:7px 9px;border-radius:20px;background:#f2f0ff;color:#625bf6;font-size:9px;font-style:normal;font-weight:850}.horizon-permissions{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.horizon-permissions span{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #dff1e9;border-radius:30px;background:#f5fbf8;color:#478a73;font-size:9px}.horizon-permissions i{font-style:normal;color:#21a276;font-weight:900}.horizon-status>p{color:#9998aa;font-size:10px}.horizon-update{display:flex;justify-content:space-between;width:100%;margin-top:15px;padding:12px 0 0;border:0;border-top:1px solid #f0eff6;background:none;color:#625bf6;font-size:10px;font-weight:850}.horizon-footer{display:flex;justify-content:space-between;padding:9px 22px 18px;color:#aaa9b9}.horizon-footer b{font-size:9px;letter-spacing:1.5px;color:#7773d8}.horizon-footer span{font-size:9px}
- .horizon-tracking{width:min(760px,100%);min-height:100vh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 12px 35px;background:#f1f2f4}.horizon-back{display:flex;align-items:center;justify-content:space-between;padding:0 6px 14px}.horizon-back button{border:0;border-radius:11px;padding:9px 12px;background:#efeeff;color:#5b56df;font-size:10px;font-weight:850}.horizon-back small{color:#aaa9b9;font-size:8px;font-weight:900;letter-spacing:1.3px}
+ .horizon-tracking{width:min(760px,100%);min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 12px 35px;background:#f1f2f4}.horizon-back{display:flex;align-items:center;justify-content:space-between;padding:0 6px 14px}.horizon-back button{border:0;border-radius:11px;padding:9px 12px;background:#efeeff;color:#5b56df;font-size:10px;font-weight:850}.horizon-back small{color:#aaa9b9;font-size:8px;font-weight:900;letter-spacing:1.3px}
  .horizon-home{width:min(760px,100%);min-height:100vh;margin:0 auto;background:#f1f2f4;overflow:hidden}
  .horizon-home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:355px;padding:calc(env(safe-area-inset-top) + 17px) 22px 48px;border-radius:0 0 34px 34px;background:linear-gradient(155deg,#6d6bf0 0%,#6361e9 48%,#5a56e0 100%);color:#fff;box-shadow:0 13px 36px #5b56df2c}
  .horizon-home-hero .orbit-a{width:290px;height:290px;right:-115px;top:15px}.horizon-home-hero .orbit-b{width:150px;height:150px;right:35px;bottom:-90px}
@@ -152,7 +156,9 @@ import { APP_VERSION } from "../../build-info";
  .horizon-home-footer{display:flex;justify-content:space-between;padding:20px 4px 5px;color:#aaa9b9}.horizon-home-footer b{font-size:8px;letter-spacing:1.5px;color:#7773d8}.horizon-home-footer span{font-size:9px}
  @media(max-width:430px){.horizon-home-hero{min-height:345px;padding-left:19px;padding-right:19px}.horizon-home-sheet{padding-left:12px;padding-right:12px}.horizon-home-sheet .tt-shell{padding:14px 10px 16px}}
  @keyframes horizon-menu-enter{from{transform:translateX(-105%);clip-path:inset(0 100% 0 0);opacity:.5}to{transform:translateX(0);clip-path:inset(0);opacity:1}}@media(max-width:430px){.horizon-hero{min-height:355px;padding-left:21px;padding-right:21px}.horizon-cards{gap:9px;padding:0 13px}.horizon-card{min-height:184px;padding:14px}.horizon-status{margin:14px 13px}.horizon-section-title{padding-left:19px;padding-right:19px}}@media(prefers-reduced-motion:reduce){.horizon-menu,.horizon-card,.horizon-menu-trigger{animation:none;transition:none}}
- .bee-home-reference{width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7;color:#151923;font-family:inherit}
+ .bee-horizon-layout{width:100%;height:100vh;height:100dvh;min-height:0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7}
+ .bee-app-footer{flex:0 0 30px;min-height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-top:1px solid #e8e9ed;color:#858b98;font-size:10px;letter-spacing:.2px}
+ .bee-home-reference{width:100%;height:auto;min-height:0;flex:1 1 0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7;color:#151923;font-family:inherit}
  .bee-home-header{position:relative;z-index:2;flex:0 0 62px;height:62px;padding:0 20px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-bottom:1px solid #e5e6e9}
  .bee-home-reference .horizon-menu-trigger{position:relative;top:auto;left:auto;z-index:3;width:42px;height:42px;display:flex;gap:4px;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none;padding:8px;align-items:flex-start}
  .bee-home-reference .horizon-menu-trigger span{width:23px;height:2.2px;background:#1c2028;border-radius:2px}
@@ -177,7 +183,7 @@ import { APP_VERSION } from "../../build-info";
  @media(max-width:430px){.bee-home-header{height:62px;padding:0 15px}.bee-home-wordmark{font-size:19px}.bee-home-intro{padding:24px 21px 18px}.bee-home-main{padding:clamp(16px,3vh,24px) 15px max(10px,env(safe-area-inset-bottom))}.bee-home-emblem{width:min(78vw,320px);margin-bottom:clamp(22px,5vh,40px)}.bee-home-copy p{font-size:clamp(16px,4.7vw,18px)}.bee-home-wide-break{display:none}}
  @media(min-width:700px){.bee-home-reference{max-width:520px;box-shadow:0 0 0 1px #e6e7eb}.bee-home-intro{padding-left:30px}.bee-home-main{padding-top:65px}}
  @media (orientation:landscape){
-  .bee-home-reference{width:100%;max-width:none;min-height:100dvh;height:auto;overflow:visible}
+  .bee-home-reference{width:100%;max-width:none;min-height:0;height:auto;overflow:hidden;flex:1 1 0}
   .bee-home-header{height:60px;padding:0 22px;grid-template-columns:48px 1fr 48px}
   .bee-home-intro{padding:18px 28px 16px}
   .bee-home-main{display:grid;flex:1 0 auto;min-height:0;grid-template-columns:minmax(160px,38vh) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(18px,4vw,48px);align-items:center;padding:18px clamp(22px,5vw,64px) 12px}
