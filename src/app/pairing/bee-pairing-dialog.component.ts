@@ -2,17 +2,18 @@ import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { BeeConnectionHeaderComponent } from "../connection-header.component";
+import { BeeButtonComponent, BeeCardComponent } from "../shared/ui/bee-ui";
 
 @Component({
   selector: "bee-pairing-dialog",
   standalone: true,
-  imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent],
+  imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent, BeeButtonComponent, BeeCardComponent],
   template: `
     <main class="connection-screen" aria-label="Sincronización Bee Device">
       <bee-connection-header title="Bee Device" subtitle="Sincronización" action="close"
         [disabled]="busy" (actionClick)="requestClose()"></bee-connection-header>
 
-      <section class="connection-card connection-card--main connection-card--centered">
+      <bee-card hostClass="connection-card connection-card--main connection-card--centered">
         <p class="connection-intro">Introduce tus datos de acceso y servidor para vincular tu dispositivo de forma segura</p>
 
         <div class="connection-form">
@@ -42,19 +43,19 @@ import { BeeConnectionHeaderComponent } from "../connection-header.component";
 
         <p class="connection-error" *ngIf="error" role="alert">{{ error }}</p>
 
-        <button type="button" class="connection-button connection-button--spaced"
+        <bee-button className="connection-button connection-button--spaced"
           [disabled]="busy || !deviceName.trim()" (click)="scan.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8h3v3H8zM15 8h2v2h-2zM8 15h2v2H8zM14 14h3v3h-3z"/></svg>
           <span>{{ busy ? 'Preparando lector…' : 'Escanear código QR' }}</span>
-        </button>
+        </bee-button>
 
         <div class="connection-divider"><span></span><em>-- o configurar manualmente --</em><span></span></div>
         <p class="connection-help">¿Dónde encuentro mi código?</p>
-      </section>
+      </bee-card>
 
-      <div class="connection-card connection-card--media" aria-hidden="true">
+      <bee-card hostClass="connection-card connection-card--media" aria-hidden="true">
         <img class="connection-image" src="assets/phone-bee-signal.webp" alt="">
-      </div>
+      </bee-card>
     </main>
   `,
 
