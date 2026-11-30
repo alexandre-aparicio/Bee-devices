@@ -38,11 +38,15 @@ Cada incidencia debe incluir: ID, proyecto, prioridad, problema, resultado esper
 - **Proyecto:** Bee Devices
 - **Prioridad:** P1
 - **Problema:** la pantalla Inicio / Resumen de hoy mantiene el diseño anterior. No debe describirse como una pantalla ya rediseñada con Bee Horizon.
-- **Resultado esperado:** diseñar e implementar la pantalla conforme a la referencia visual que se apruebe, sustituyendo realmente la presentación anterior y sin limitarse a recolorear o conservar la composición heredada.
-- **Archivos/áreas afectadas:** pantalla principal/dashboard y sus estilos/componentes asociados (identificar rutas exactas antes de modificar).
-- **Estado:** PENDIENTE.
-- **Dependencias:** referencia visual definitiva y aprobación del usuario.
-- **Verificación:** captura real de la app instalada, comparada con la referencia; comprobar tamaños, colores, tipografía, espaciado, iconografía, estados y comportamiento.
+- **Resultado esperado:** reproducir estrictamente la referencia visual proporcionada para la pantalla principal que aparece después de que un administrador autoriza el dispositivo. La imagen es el contrato visual: no reinterpretar, modernizar, simplificar ni adaptar a Bee Horizon/Bee Compact o a pantallas anteriores. No conservar clases, tarjetas, botones, cabeceras, contenedores, márgenes ni elementos heredados que contradigan la referencia; no añadir elementos que no aparezcan en ella. Se permite reutilizar únicamente lógica funcional compatible (servicios, API, autenticación, permisos, navegación, validaciones y estados).
+- **Referencia visual:** https://beeprojects.net/robo_bee_theme/static/src/assets/images/icon/uno.png
+- **Comportamiento explícito del menú:** el botón de menú debe abrir el menú que existe actualmente. No rediseñar, reorganizar ni corregir ese menú en esta tarea; su revisión queda para una tarea posterior.
+- **Implementación aislada:** tratar Inicio como una unidad independiente, con componente y estilos encapsulados cuando corresponda. No modificar otras pantallas, navegación general (salvo la conexión imprescindible al menú existente), Bee Core ni servicios ajenos.
+- **Alcance excluido:** no tocar Dispositivo sin vincular, Sincronizar Bee Devices, Pendiente de autorización, Control Horario ni Historial. No añadir funcionalidades ni cambiar textos/procesos ajenos a la referencia.
+- **Estado:** PENDIENTE — referencia y alcance definidos; implementación aún no iniciada.
+- **Dependencias:** inspección del repositorio y estado de main antes de crear rama independiente.
+- **Verificación obligatoria:** build Angular/TypeScript, estilos, eventos y adaptación móvil; ejecutar la app, generar captura real Android, compararla con la referencia, corregir diferencias y repetir. Generar APK. Si no se puede generar captura real, declararlo expresamente y no afirmar fidelidad visual.
+- **Git y aprobación:** trabajar en rama independiente; enumerar archivos y pruebas. No integrar en main hasta que el usuario revise y apruebe expresamente la captura.
 
 ### BD-002 — Rediseñar Control Horario
 
@@ -177,3 +181,8 @@ PR #22 de Bee Devices se cerró sin merge; sus cambios se trasladaron a PR #23. 
 ## Historial de actualización
 
 - 2026-11-30: creación inicial del backlog. Se corrige el inventario de pantallas según la aclaración del usuario: Inicio / Resumen de hoy, Control Horario e Historial mantienen el diseño anterior; las dos pantallas nuevas del flujo de vinculación están integradas; Pendiente de autorización es una pantalla nueva independiente.
+
+
+### Ampliación de BD-001 — 2026-11-30
+
+El usuario confirma que esta es la pantalla que aparece una vez el administrador ha permitido/autoriza el dispositivo. El botón de menú conserva su función actual de abrir el menú existente; la rectificación visual o funcional del menú se pospone y queda fuera de esta tarea. Se aplica el PROMPT MAESTRO — REPRODUCCIÓN VISUAL ESTRICTA DE BEE DEVICES proporcionado por el usuario como criterio de implementación, aislamiento, comprobación visual, validación técnica y control Git. La aprobación visual del usuario es requisito previo al merge en main.
