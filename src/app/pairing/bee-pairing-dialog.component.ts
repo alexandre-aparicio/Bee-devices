@@ -1,13 +1,13 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { BeeConnectionHeaderComponent } from "../connection-header.component";
-import { BeeButtonComponent, BeeCardComponent } from "../shared/ui/bee-ui";
+import { BeeButtonComponent, BeeCardComponent, BeeFieldComponent } from "../shared/ui/bee-ui";
 
 @Component({
   selector: "bee-pairing-dialog",
   standalone: true,
-  imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent, BeeButtonComponent, BeeCardComponent],
+  imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent, BeeButtonComponent, BeeCardComponent, BeeFieldComponent],
   template: `
     <main class="connection-screen" aria-label="Sincronización Bee Device">
       <bee-connection-header title="Bee Device" subtitle="Sincronización" action="close"
@@ -20,24 +20,24 @@ import { BeeButtonComponent, BeeCardComponent } from "../shared/ui/bee-ui";
           <div class="connection-field">
             <label class="connection-label" for="pairing-user">Usuario</label>
             <span class="connection-caption">Nombre de usuario</span>
-            <div class="connection-input">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3-6 8-6s8 2 8 6z"/></svg>
-              <input id="pairing-user" type="text" [ngModel]="deviceName"
-                (ngModelChange)="deviceNameChange.emit($event)" maxlength="80"
-                placeholder="ej. usuario@bee.com" autocomplete="username" required>
-            </div>
+            <bee-field className="connection-input" id="pairing-user" type="text"
+              [value]="deviceName" (valueChange)="deviceNameChange.emit($event)"
+              [maxLength]="80" placeholder="ej. usuario@bee.com"
+              autocomplete="username" [required]="true">
+              <svg beeFieldPrefix viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3-6 8-6s8 2 8 6z"/></svg>
+            </bee-field>
           </div>
 
           <div class="connection-field">
             <label class="connection-label" for="pairing-api">Servidor API</label>
             <span class="connection-caption">Configuración del servidor API</span>
-            <div class="connection-input connection-input--action" [class.is-editing]="apiEditing" (click)="enableApiEditing(apiInput)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/></svg>
-              <input #apiInput id="pairing-api" type="url" [ngModel]="apiUrl"
-                (ngModelChange)="apiUrlChange.emit($event)" [readOnly]="!apiEditing"
-                (blur)="commitApiUrl()" autocomplete="url" spellcheck="false">
-              <span class="connection-pill" *ngIf="!apiEditing">HTTPS activo</span>
-            </div>
+            <bee-field #apiField className="connection-input connection-input--action"
+              id="pairing-api" type="url" [value]="apiUrl"
+              (valueChange)="apiUrlChange.emit($event)" [readonly]="!apiEditing"
+              (blur)="commitApiUrl()" autocomplete="url">
+              <svg beeFieldPrefix viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9z"/></svg>
+              <span beeFieldSuffix class="connection-pill" *ngIf="!apiEditing">HTTPS activo</span>
+            </bee-field>
           </div>
         </div>
 
@@ -72,11 +72,12 @@ export class BeePairingDialogComponent {
   @Output() help = new EventEmitter<void>();
   @Output() close = new EventEmitter<void>();
   apiEditing = false;
+  @ViewChild("apiField") private apiField?: BeeFieldComponent;
 
-  enableApiEditing(input: HTMLInputElement): void {
+  enableApiEditing(): void {
     if (this.apiEditing) return;
     this.apiEditing = true;
-    input.focus();
+    this.apiField?.focus();
   }
 
   commitApiUrl(): void {
