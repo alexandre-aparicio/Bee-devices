@@ -41,7 +41,7 @@ import { BeeCompactTemplateComponent } from "./bee-compact/bee-compact-template.
 
     <bee-horizon-template
       *ngIf="templateId !== compactId"
-      [client]="client"
+      [context]="context"
       [busy]="busy"
       [deviceName]="deviceName"
       [apiUrl]="apiUrl"
