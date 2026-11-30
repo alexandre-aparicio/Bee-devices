@@ -1,0 +1,12 @@
+.connection-header__brand {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-weight: 800;
+}
+.connection-header__copy { display: grid; gap: 2px; text-align: center; }
+.connection-header__copy h1,
+.connection-header__copy p { margin: 0; }
+.connection-header__reserved-action { width: 40px; height: 40px; }
