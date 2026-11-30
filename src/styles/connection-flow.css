@@ -147,8 +147,72 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
 }
 .pairing-decoration img { display:block; width:min(100%,360px); height:100%; max-height:100%; object-fit:contain; object-position:center; }
 
+/* Composición vertical prioritaria: repartir el alto útil entre las dos tarjetas. */
+@media (orientation:portrait) {
+  .pairing-screen {
+    justify-content:flex-start;
+    gap:clamp(8px,1.4vh,12px);
+    padding-top:calc(env(safe-area-inset-top) + clamp(8px,1.6vh,14px));
+    padding-bottom:calc(env(safe-area-inset-bottom) + clamp(8px,1.4vh,12px));
+  }
+  .pairing-header { min-height:50px; }
+  .pairing-card {
+    flex:0 0 auto;
+    gap:0;
+    padding:clamp(12px,2vh,18px);
+  }
+  .pairing-decoration {
+    flex:1 1 0;
+    min-height:clamp(124px,20vh,220px);
+    padding:clamp(6px,1.2vh,12px);
+  }
+  .pairing-decoration img {
+    width:100%;
+    height:100%;
+    max-height:100%;
+    object-fit:contain;
+  }
+}
+
+/* En vertical bajo se reduce el relleno, no se crean huecos ni se ocultan tarjetas. */
+@media (orientation:portrait) and (max-height:700px) {
+  .pairing-screen { gap:8px; }
+  .pairing-header { min-height:44px; }
+  .pairing-card { padding:10px 13px; }
+  .pairing-intro { margin-bottom:8px; line-height:1.32; }
+  .pairing-fields { gap:8px; }
+  .pairing-field { gap:3px; }
+  .field-label { font-size:12px; }
+  .field-caption { font-size:10px; line-height:1.15; }
+  .input-wrap { height:44px; }
+  .linking-sync.pairing-scan { margin-top:9px; }
+  .manual-divider { margin:7px 0 4px; }
+  .pairing-decoration { min-height:112px; }
+}
+
+/* En vertical muy bajo: compactar textos secundarios antes de sacrificar la ilustración. */
+@media (orientation:portrait) and (max-height:600px) {
+  .pairing-intro { display:none; }
+  .pairing-card { padding:9px 12px; }
+  .pairing-fields { gap:7px; }
+  .input-wrap { height:42px; }
+  .linking-sync { height:44px; min-height:44px; flex-basis:44px; }
+  .linking-sync.pairing-scan { margin-top:7px; }
+  .manual-divider { margin:6px 0 3px; }
+  .pairing-decoration { min-height:96px; }
+  .pairing-decoration img { width:min(100%,260px); }
+}
+
+/* La pantalla inicial también reparte verticalmente su tarjeta principal. */
+@media (orientation:portrait) {
+  .linking-screen { min-height:0; }
+  .linking-card { flex:1 1 auto; min-height:0; }
+  .linking-illustration { flex:0 1 clamp(140px,25vh,220px); }
+  .linking-status { margin-top:auto; }
+}
+
 /* Ajustes de altura: se compacta el contenido, no se elimina ninguna tarjeta. */
-@media(max-height:700px) {
+@media (orientation:portrait) and (max-height:700px) {
   .pairing-screen { gap:8px; padding-top:calc(env(safe-area-inset-top) + 7px); padding-bottom:calc(env(safe-area-inset-bottom) + 6px); }
   .pairing-header { min-height:44px; }
   .pairing-close { width:36px; height:36px; }
@@ -165,7 +229,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
   .manual-divider em,.help-text { font-size:10px; }
   .pairing-decoration { padding:5px; }
 }
-@media(max-height:600px) {
+@media (orientation:portrait) and (max-height:600px) {
   .pairing-intro { display:none; }
   .pairing-decoration img { width:min(100%,260px); }
 }
@@ -178,7 +242,7 @@ bee-pairing-dialog { position:fixed; inset:0; z-index:1300; display:block; font-
   .linking-copy,.linking-instructions { font-size:clamp(14px,3.8vw,17px); line-height:1.42; }
   .linking-instructions { margin-top:14px; }
 }
-@media(max-height:700px) {
+@media (orientation:portrait) and (max-height:700px) {
   .linking-illustration { height:clamp(110px,21vh,155px); flex-basis:clamp(110px,21vh,155px); }
   .linking-card { padding-top:10px; }
   .linking-card h2 { margin-bottom:10px; }
