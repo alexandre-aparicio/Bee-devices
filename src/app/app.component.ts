@@ -79,6 +79,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
         (timeTrackingViewChange)="timeTrackingView = $event"
         (menuOpenChange)="menuOpen = $event"
         (refreshRequested)="refresh()"
+        (supportRequested)="showSupportInformation()"
       ></bee-device-template>
       <footer class="app-version-footer">Bee Devices v{{ appVersion }} · build {{ appBuild }}</footer>
     </div>
