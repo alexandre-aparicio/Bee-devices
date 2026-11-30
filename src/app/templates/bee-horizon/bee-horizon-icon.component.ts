@@ -33,7 +33,6 @@ import { Component, Input, ViewEncapsulation } from "@angular/core";
       </ng-container>
     </svg>
   `,
-  styles: [`.bee-horizon-svg-icon{display:inline-block;flex:none;vertical-align:middle;overflow:visible}`]
 })
 export class BeeHorizonIconComponent {
   @Input() name = "info";
