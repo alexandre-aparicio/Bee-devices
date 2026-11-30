@@ -17,7 +17,7 @@ import { BeePendingApprovalComponent } from "./pairing/bee-pending-approval.comp
   imports: [CommonModule, FormsModule, DeviceTemplateComponent, BeePairingDialogComponent, BeePendingApprovalComponent],
   template: `
     <div class="app-shell" [attr.data-template]="activeTemplate.id" [ngClass]="'template-' + activeTemplate.id">
-      <header class="topbar" *ngIf="client.status === 'active'">
+      <header class="topbar" *ngIf="client.status === 'active' && activeTemplate.id !== 'bee-horizon'">
         <button *ngIf="activeTemplate.id === 'bee-horizon'" type="button" class="menu-trigger" (click)="menuOpen = true" aria-label="Abrir menú"><span></span><span></span><span></span></button>
         <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div class="brand-copy"><span>BEE PROJECTS</span><strong>Devices</strong></div></div>
         <div class="connection-state connected"><i></i> SINCRONIZADO</div>
