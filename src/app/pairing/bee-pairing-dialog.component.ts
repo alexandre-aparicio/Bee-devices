@@ -8,7 +8,7 @@ import { BeeConnectionHeaderComponent } from "../connection-header.component";
   standalone: true,
   imports: [CommonModule, FormsModule, BeeConnectionHeaderComponent],
   template: `
-    <main class="pairing-screen" aria-label="Sincronización Bee Device">
+    <main class="linking-screen" aria-label="Sincronización Bee Device">
       <bee-connection-header title="Bee Device" subtitle="Sincronización" action="close"
         [disabled]="busy" (actionClick)="requestClose()"></bee-connection-header>
 
