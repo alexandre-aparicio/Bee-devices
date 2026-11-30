@@ -14,9 +14,9 @@ import { MatCardModule } from "@angular/material/card";
       [class.bee-ui-card--flat]="flat"
       [class.bee-ui-card--vertical]="layout === 'vertical'"
       [class.bee-ui-card--fill]="fill">
-      <ng-content select="[beeCardMedia]"></ng-content>
-      <ng-content select="[beeCardContent]"></ng-content>
-      <ng-content select="[beeCardActions]"></ng-content>
+      <ng-content select="[bee-card-media]"></ng-content>
+      <ng-content select="[bee-card-content]"></ng-content>
+      <ng-content select="[bee-card-actions]"></ng-content>
       <ng-content></ng-content>
     </mat-card>
   `
