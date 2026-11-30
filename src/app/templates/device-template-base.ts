@@ -1,9 +1,9 @@
 import { Directive, EventEmitter, Input, Output } from "@angular/core";
-import { ConnectedDevicesClient } from "../connected-devices.client";
+import type { DeviceTemplateContext } from "./template.types";
 
 @Directive()
 export abstract class DeviceTemplateBase {
-  @Input({ required: true }) client!: ConnectedDevicesClient;
+  @Input({ required: true }) context!: DeviceTemplateContext;
   @Input() busy = false;
   @Input() deviceName = "Dispositivo";
   @Input() apiUrl = "";
@@ -32,16 +32,16 @@ export abstract class DeviceTemplateBase {
   @Output() unlinkRequested = new EventEmitter<void>();
 
   get canShowTimeTracking(): boolean {
-    return this.client.capabilities.some(permission => [
+    return this.context.capabilities.some(permission => [
       "time-tracking-connected.clock-in",
       "time-tracking-connected.clock-out",
       "time-tracking-connected.records.read"
     ].includes(permission));
   }
 
-  get canClockIn(): boolean { return this.client.capabilities.includes("time-tracking-connected.clock-in"); }
-  get canClockOut(): boolean { return this.client.capabilities.includes("time-tracking-connected.clock-out"); }
-  get canRead(): boolean { return this.client.capabilities.includes("time-tracking-connected.records.read"); }
+  get canClockIn(): boolean { return this.context.capabilities.includes("time-tracking-connected.clock-in"); }
+  get canClockOut(): boolean { return this.context.capabilities.includes("time-tracking-connected.clock-out"); }
+  get canRead(): boolean { return this.context.capabilities.includes("time-tracking-connected.records.read"); }
 
   selectHome(): void {
     this.activeSectionChange.emit("home");
@@ -61,5 +61,7 @@ export abstract class DeviceTemplateBase {
     this.menuOpenChange.emit(false);
   }
 
-  capabilityLabel(id: string): string { return this.client.permissionLabel(id); }
+  capabilityLabel(id: string): string {
+    return this.context.permissions.find(permission => permission.key === id)?.label ?? id;
+  }
 }
