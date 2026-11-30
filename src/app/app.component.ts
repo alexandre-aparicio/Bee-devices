@@ -6,6 +6,7 @@ import type { PluginListenerHandle } from "@capacitor/core";
 import { ConnectedDevicesClient } from "./connected-devices.client";
 import { DeviceTemplateComponent } from "./templates/device-template.component";
 import { resolveDeviceTemplate } from "./templates/template.registry";
+import type { DeviceTemplateContext } from "./templates/template.types";
 import { APP_BUILD, APP_VERSION } from "./build-info";
 
 @Component({
@@ -220,6 +221,17 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly appBuild = APP_BUILD;
 
   get activeTemplate() { return resolveDeviceTemplate(this.client.templateId); }
+
+  get templateContext(): DeviceTemplateContext {
+    return {
+      status: this.client.status,
+      device: this.client.device ? { name: this.client.device.name } : null,
+      pendingDeviceId: this.client.pendingDeviceId,
+      ownerSummary: this.client.ownerSummary,
+      capabilities: this.client.capabilities,
+      permissions: this.client.permissions.map(permission => ({ key: permission.key, label: permission.label }))
+    };
+  }
 
   openPairing(): void { this.error = ""; this.message = ""; this.apiUrlEditable = false; this.showPairingHelp = false; this.pairingOpen = true; }
   closePairing(): void { if (!this.busy) this.pairingOpen = false; }
