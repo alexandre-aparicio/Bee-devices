@@ -115,6 +115,21 @@ import { DeviceTemplateBase } from "../device-template-base";
  .bee-home-lower-space{flex:1 0 75px;width:100%;min-height:75px}.bee-home-support{width:100%;min-height:52px;display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 8px;color:#626875;font-size:15px}.bee-home-help-icon{width:19px;height:19px;display:inline-grid;place-items:center;border:1.7px solid #687080;border-radius:50%;font-size:13px;font-weight:650;line-height:1}
  @media(max-width:430px){.bee-home-header{height:68px;padding:0 15px}.bee-home-wordmark{font-size:19px}.bee-home-intro{padding:27px 24px 25px}.bee-home-main{padding:55px 15px 20px}.bee-home-emblem{width:min(82vw,320px);margin-bottom:30px}.bee-home-copy p{font-size:16px}.bee-home-wide-break{display:none}}
  @media(min-width:700px){.bee-home-reference{max-width:520px;box-shadow:0 0 0 1px #e6e7eb}.bee-home-intro{padding-left:30px}.bee-home-main{padding-top:65px}}
+ @media (orientation:landscape) and (max-height:600px){
+  .bee-home-reference{min-height:100dvh;height:auto;overflow:visible}
+  .bee-home-header{height:54px;padding:0 18px;grid-template-columns:44px 1fr 44px}
+  .bee-home-reference .horizon-menu-trigger{width:40px;height:40px}
+  .bee-home-intro{padding:12px 24px 14px}
+  .bee-home-intro h1{font-size:clamp(22px,5vh,30px);margin-bottom:5px}
+  .bee-home-intro p{margin-top:5px;font-size:clamp(12px,2.8vh,15px)}
+  .bee-home-status{font-size:11px;padding:4px 9px}
+  .bee-home-main{flex:1 0 auto;min-height:0;padding:12px 18px 10px;justify-content:center}
+  .bee-home-emblem{width:min(34vh,220px);margin:0 auto 10px}
+  .bee-home-copy h2{font-size:clamp(18px,4vh,23px);margin-bottom:5px}
+  .bee-home-copy p{font-size:clamp(12px,2.7vh,15px);line-height:1.35}
+  .bee-home-lower-space{flex:0 1 12px;min-height:8px}
+  .bee-home-support{min-height:32px;font-size:12px;padding:0 8px}
+ }
  @media(prefers-reduced-motion:reduce){.bee-home-reference *{scroll-behavior:auto!important}}
 
  `]
