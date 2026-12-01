@@ -1,15 +1,44 @@
 <button class="compact-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
 <div class="compact-menu-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
   <nav class="compact-menu-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
-    <button class="compact-close" type="button" (click)="menuOpenChange.emit(false)" aria-label="Cerrar menú">×</button>
-    <p class="compact-eyebrow">BEE DEVICES · MENÚ</p>
-    <button class="compact-menu-item" type="button" [class.selected]="activeSection === 'home'" (click)="homeSelected.emit()">⌂ <span>Inicio</span><b>›</b></button>
-    <div class="compact-group" *ngIf="canShowTimeTracking">
-      <p>CONTROL HORARIO</p>
-      <button class="compact-menu-item" *ngIf="canClockIn || canClockOut" type="button" (click)="timeTrackingSelected.emit('clock')">◷ <span>Entrada / Salida</span><b>›</b></button>
-      <button class="compact-menu-item" *ngIf="canRead" type="button" (click)="timeTrackingSelected.emit('history')">▤ <span>Jornadas</span><b>›</b></button>
+    <div class="compact-menu-header">
+      <button class="compact-home-button" type="button" (click)="homeSelected.emit()" aria-label="Ir al inicio" title="Inicio">⌂</button>
+      <p class="compact-eyebrow">BEE DEVICES · MENÚ</p>
+      <button class="compact-close" type="button" (click)="menuOpenChange.emit(false)" aria-label="Cerrar menú">×</button>
     </div>
-    <button class="compact-menu-item" type="button" (click)="refreshRequested.emit()" [disabled]="busy">↻ <span>Actualizar dispositivo</span><b>›</b></button>
-    <div class="compact-caption">Sesión sincronizada · Bee Core</div>
+
+    <div class="compact-menu-navigation">
+      <div class="compact-group" *ngIf="canShowTimeTracking">
+        <button
+          class="compact-menu-item compact-menu-accordion"
+          type="button"
+          [class.selected]="activeSection === 'time-tracking' || timeTrackingExpanded"
+          [attr.aria-expanded]="timeTrackingExpanded"
+          (click)="toggleTimeTracking()">
+          <span class="compact-menu-icon" aria-hidden="true">◷</span>
+          <span>Control horario</span>
+          <b class="compact-menu-chevron" [class.expanded]="timeTrackingExpanded" aria-hidden="true">›</b>
+        </button>
+
+        <div class="compact-submenu" *ngIf="timeTrackingExpanded">
+          <button
+            class="compact-submenu-item"
+            *ngIf="canClockIn || canClockOut"
+            type="button"
+            (click)="timeTrackingSelected.emit('clock')">
+            <span>Entrada / salida</span>
+            <b aria-hidden="true">›</b>
+          </button>
+          <button
+            class="compact-submenu-item"
+            *ngIf="canRead"
+            type="button"
+            (click)="timeTrackingSelected.emit('history')">
+            <span>Consultar históricos</span>
+            <b aria-hidden="true">›</b>
+          </button>
+        </div>
+      </div>
+    </div>
   </nav>
 </div>
