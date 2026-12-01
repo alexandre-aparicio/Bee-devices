@@ -20,6 +20,9 @@ export class BeeHorizonMenuComponent {
   @Input() canClockIn = false;
   @Input() canClockOut = false;
   @Input() canRead = false;
+  @Input() canManageIncidents = false;
+  @Input() canOpenSupport = false;
+  @Input() canLogout = false;
 
   @Output() menuOpenChange = new EventEmitter<boolean>();
   @Output() timeTrackingSelected = new EventEmitter<"clock" | "history">();
@@ -31,6 +34,11 @@ export class BeeHorizonMenuComponent {
     const name = this.ownerName?.trim() || "";
     if (!name) return "??";
     return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
+  }
+
+  get clockActionLabel(): string {
+    if (this.canClockIn && this.canClockOut) return "Empezar turno / Finalizar turno";
+    return this.canClockIn ? "Empezar turno" : "Finalizar turno";
   }
 
   toggleControlMenu(): void {
