@@ -52,7 +52,59 @@ No introducir nuevos colores de marca por pantalla. Los estados semánticos pued
 - Mantener alineaciones, anchos y espacios de la referencia. No centrar, ensanchar, estrechar ni reordenar elementos por preferencia del implementador.
 - Los valores de móvil compacto pueden reducirse proporcionalmente, sin alterar orden ni jerarquía.
 
-## 5. Componentes reutilizables obligatorios
+## 5. Sistema obligatorio de ocupación vertical y scroll
+
+Esta norma se aplica a todas las pantallas y templates. No es una preferencia visual ni una regla opcional: cada pantalla debe comportarse correctamente tanto cuando su contenido cabe en el espacio disponible como cuando lo supera.
+
+### 5.1 Los dos modos de layout
+
+**Modo `fit` — el contenido cabe, sin scroll vertical**
+
+- La pantalla ocupa todo el alto útil disponible del viewport, respetando las safe areas y descontando las zonas reservadas por el shell o el sistema.
+- La estructura conserva las dimensiones propias de sus elementos no flexibles (por ejemplo, cabeceras, controles e imágenes con proporción definida).
+- El área de contenido utiliza el espacio restante disponible. Los componentes que estén diseñados para crecer pueden expandirse para aprovecharlo.
+- Cuando una composición define secciones de igual tamaño, estas se reparten el espacio disponible en partes exactamente iguales.
+- No debe quedar un hueco inferior accidental ni contenido cortado.
+- No se permite scroll vertical de la pantalla en este modo.
+
+**Modo `content` — el contenido supera el espacio disponible, con scroll**
+
+- La pantalla adopta la altura natural que necesita el contenido, como mínimo el alto útil del viewport.
+- Los componentes mantienen sus dimensiones y proporciones naturales; no se comprimen ni se estiran para forzar que todo quepa.
+- Las secciones de igual tamaño dejan de estar obligadas a repartirse el viewport: siguen la altura que requiera su contenido y la regla específica de su componente.
+- El scroll vertical queda habilitado para poder acceder a todo el contenido.
+- No se permite ocultar contenido, solapar elementos ni limitar el desplazamiento mediante alturas máximas u overflow que impidan llegar al final.
+
+### 5.2 Selección y actualización del modo
+
+- El modo se determina a partir de la relación entre el espacio útil realmente disponible y la altura real necesaria para presentar el contenido completo.
+- La medición debe contemplar el contenido renderizado, la cabecera y demás elementos que consuman espacio vertical, así como safe areas y cualquier área reservada por la aplicación.
+- La solución debe reaccionar a cambios de tamaño del viewport, orientación, aparición/desaparición de contenido, cambios de fuente, carga de imágenes y cambios dinámicos de estado.
+- La detección no puede depender de una condición circular en la que activar el scroll o cambiar el modo altere la propia medición utilizada para decidirlo. Debe existir un mecanismo común, estable y verificable de medición y selección.
+- La lógica de selección del modo debe centralizarse y reutilizarse; no se implementarán detectores distintos ni cálculos improvisados en cada pantalla o template.
+- El cambio entre `fit` y `content` no debe producir saltos visibles, pérdida de posición, recortes ni parpadeos.
+
+### 5.3 Restricciones de implementación
+
+- No resolver este comportamiento mediante alturas fijas arbitrarias, valores mágicos, `overflow: hidden` para esconder el desbordamiento ni reglas CSS aisladas por pantalla.
+- No aplicar `height: 100%` sin que toda la cadena de contenedores tenga una altura disponible definida y comprobada.
+- No forzar que todas las tarjetas crezcan: solo se expanden en modo `fit` aquellas que, por la composición de la pantalla, deban ocupar el espacio libre.
+- No reducir tipografías, paddings o controles automáticamente para evitar el scroll, salvo que exista una regla responsive explícita y aprobada para ese breakpoint.
+- Los templates pueden decidir la composición y qué regiones son expandibles, pero deben respetar el contrato común de los modos `fit` y `content`.
+
+### 5.4 Criterios obligatorios de validación
+
+Cada pantalla debe comprobarse, como mínimo, en estos escenarios:
+
+1. Contenido corto en viewport alto: modo `fit`, ocupa el alto útil completo y no deja hueco inferior.
+2. Contenido justo al límite: no aparece scroll innecesario ni se corta el último elemento.
+3. Contenido largo: modo `content`, scroll funcional hasta el último elemento y sin compresión.
+4. Cambio de orientación o tamaño: el modo se recalcula y la composición sigue siendo correcta.
+5. Contenido dinámico: añadir o retirar bloques, mostrar errores o ayudas y cargar contenido recalcula el modo correctamente.
+
+La validación debe incluir capturas y comprobación funcional en los escenarios con y sin scroll. Una compilación correcta, por sí sola, no demuestra que esta norma se cumpla.
+
+## 6. Componentes reutilizables obligatorios
 
 La implementación técnica y sus APIs están documentadas en [BEE-UI-KIT.md](./BEE-UI-KIT.md). Los componentes Bee encapsulan Angular Material; las plantillas no deben importar Material directamente.
 
@@ -100,7 +152,7 @@ Antes de crear una pantalla nueva, comprobar si estos componentes cubren sus nec
 
 Los componentes nuevos se añaden en `src/app/shared/ui/` y se exportan desde `bee-ui.ts`. No se deben crear implementaciones duplicadas dentro de cada template.
 
-## 6. Reglas de composición por pantalla
+## 7. Reglas de composición por pantalla
 
 La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREENS.md](./BEE-DEVICES-TWO-SCREENS.md). La guía común no autoriza a cambiar esa composición.
 
@@ -108,7 +160,7 @@ La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREEN
 - Pantalla 2: botón X, título y descripción, tarjeta de formulario, identidad Bee Devices, usuario, servidor API, escaneo QR, separador manual y ayuda.
 - No añadir otras pantallas, estados visuales o flujos al alcance documentado sin una nueva petición explícita.
 
-## 7. Iconografía e ilustración
+## 8. Iconografía e ilustración
 
 - Mantener la abeja y la ilustración del dispositivo de las referencias. No redibujar ni cambiar su estilo sin autorización.
 - La ilustración debe conservar proporciones y encuadre; no recortarla ni sustituirla por una imagen de stock.
@@ -116,7 +168,7 @@ La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREEN
 - No mezclar outline, filled, 3D, emojis o estilos de librerías diferentes en una misma vista.
 - Los iconos de campos (usuario y servidor) deben compartir tamaño, grosor óptico y alineación.
 
-## 8. Movimiento e interacción
+## 9. Movimiento e interacción
 
 - La ventana de sincronización entra desde arriba a la izquierda hacia abajo a la derecha, de forma suave y breve.
 - El movimiento no debe cambiar la posición final ni causar saltos en el layout.
@@ -124,7 +176,7 @@ La composición concreta de cada vista está descrita en [BEE-DEVICES-TWO-SCREEN
 - El cierre, el foco de edición del servidor y el escaneo deben conservar sus comportamientos funcionales.
 - No añadir animaciones a la pantalla 1 que no estén en su referencia.
 
-## 9. Arquitectura y separación de responsabilidades
+## 10. Arquitectura y separación de responsabilidades
 
 - Cada pantalla debe ser un componente Angular standalone independiente.
 - Los estilos de pantalla se encapsulan; no depender de selectores globales, clases heredadas de otras pantallas o estilos accidentales del shell.
@@ -145,7 +197,7 @@ El Bee UI Kit dispone de wrappers compartidos para botón, tarjeta y campo, ya a
 - Los componentes Bee encapsulan Angular Material; no se debe importar Material directamente desde los templates. Las pantallas de Connection, Sincronización/QR y Pending ya consumen `bee-button`, `bee-card` y `bee-field` donde corresponde.
 - El catálogo se ampliará cuando aparezcan necesidades reales (diálogos, selectores, badges, tablas e iconografía), evitando crear componentes sin consumidor. La migración del resto de Active y Control Horario queda pendiente de revisión visual.
 
-## 10. Reglas estrictas para futuras implementaciones
+## 11. Reglas estrictas para futuras implementaciones
 
 1. Leer esta guía y la definición de las dos pantallas antes de tocar UI.
 2. Usar las capturas aprobadas como contrato visual; no completar huecos con imaginación.
@@ -158,7 +210,7 @@ El Bee UI Kit dispone de wrappers compartidos para botón, tarjeta y campo, ya a
 9. Validar build Angular y APK Android; la compilación no sustituye la revisión visual.
 10. No fusionar a `main` hasta que la fidelidad visual y las pruebas necesarias estén verificadas.
 
-## 11. Lista de comprobación de aceptación
+## 12. Lista de comprobación de aceptación
 
 - [ ] Solo están definidas las dos pantallas del documento de alcance.
 - [ ] Ambas usan exactamente los mismos tokens de marca.
