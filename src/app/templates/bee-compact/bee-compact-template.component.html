@@ -19,11 +19,11 @@
     <div class="compact-active-layout">
       <bee-compact-header></bee-compact-header>
       <bee-compact-menu
-        [menuOpen]="menuOpen" [busy]="busy" [activeSection]="activeSection"
+        [menuOpen]="menuOpen" [activeSection]="activeSection"
         [canShowTimeTracking]="canShowTimeTracking" [canClockIn]="canClockIn"
         [canClockOut]="canClockOut" [canRead]="canRead"
         (menuOpenChange)="menuOpenChange.emit($event)" (homeSelected)="selectHome()"
-        (timeTrackingSelected)="openTimeTracking($event)" (refreshRequested)="requestRefresh()">
+        (timeTrackingSelected)="openTimeTracking($event)">
       </bee-compact-menu>
 
       <bee-compact-home
