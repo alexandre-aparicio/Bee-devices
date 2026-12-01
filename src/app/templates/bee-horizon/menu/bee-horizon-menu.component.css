@@ -22,3 +22,5 @@
  @keyframes horizon-menu-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
  @media(max-height:700px){.horizon-menu-profile{min-height:235px;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:18px}.horizon-profile-copy>strong{font-size:18px}.horizon-menu-item{min-height:46px;font-size:16px}.horizon-account-section .horizon-menu-item{min-height:46px}.horizon-section-toggle{min-height:42px;font-size:17px}}
  @media(min-width:700px){.horizon-menu{width:min(64vw,440px)}}
+
+@media (prefers-reduced-motion: reduce) { .horizon-menu { animation: none; } }
