@@ -14,8 +14,8 @@
       </div>
     </section>
 
-    <div class="horizon-menu-content">
-      <section class="horizon-menu-group" *ngIf="canClockIn || canClockOut || canRead">
+    <section class="horizon-menu-primary" aria-label="Menú de trabajo">
+      <div class="horizon-menu-group" *ngIf="canClockIn || canClockOut || canRead">
         <button class="horizon-section-toggle" type="button" (click)="toggleControlMenu()" [attr.aria-expanded]="controlMenuExpanded">
           <span>Control Horario</span>
           <bee-horizon-icon name="chevron-down" [size]="20" [class]="controlMenuExpanded ? 'expanded' : ''"/>
@@ -23,44 +23,39 @@
         <div class="horizon-menu-subitems" *ngIf="controlMenuExpanded">
           <button *ngIf="canClockIn || canClockOut" class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" type="button" (click)="timeTrackingSelected.emit('clock')">
             <bee-horizon-icon name="clock" [size]="24"/>
-            <span>{{clockActionLabel}}</span>
+            <span>Turno de Trabajo</span>
           </button>
           <button *ngIf="canRead" class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" type="button" (click)="timeTrackingSelected.emit('history')">
             <bee-horizon-icon name="calendar" [size]="24"/>
             <span>Consultar Historial</span>
           </button>
         </div>
-      </section>
-
+      </div>
       <div class="horizon-menu-divider"></div>
+    </section>
 
-      <section class="horizon-account-section">
-        <h2>Cuenta y Soporte</h2>
-        <button class="horizon-menu-item" type="button">
-          <bee-horizon-icon name="user-circle" [size]="24"/>
-          <span>Mi Perfil</span>
-        </button>
-        <button class="horizon-menu-item" type="button">
-          <bee-horizon-icon name="settings" [size]="24"/>
-          <span>Ajustes de la aplicación</span>
-        </button>
-        <button *ngIf="canOpenSupport" class="horizon-menu-item" type="button" (click)="supportRequested.emit()">
-          <bee-horizon-icon name="help-circle" [size]="24"/>
-          <span>Ayuda y Centro de Soporte</span>
-        </button>
-        <button *ngIf="canManageIncidents" class="horizon-menu-item" type="button" aria-label="Incidencias y Solicitudes">
-          <bee-horizon-icon name="alert-circle" [size]="24"/>
-          <span>Incidencias y Solicitudes</span>
-        </button>
-      </section>
-
-      <div class="horizon-menu-spacer"></div>
-      <div class="horizon-menu-divider horizon-logout-divider"></div>
+    <section class="horizon-account-section">
+      <h2>Cuenta y Soporte</h2>
+      <button class="horizon-menu-item" type="button">
+        <bee-horizon-icon name="user-circle" [size]="24"/>
+        <span>Mi Perfil</span>
+      </button>
+      <button class="horizon-menu-item" type="button">
+        <bee-horizon-icon name="settings" [size]="24"/>
+        <span>Ajustes de la aplicación</span>
+      </button>
+      <button *ngIf="canOpenSupport" class="horizon-menu-item" type="button" (click)="supportRequested.emit()">
+        <bee-horizon-icon name="help-circle" [size]="24"/>
+        <span>Ayuda y Centro de Soporte</span>
+      </button>
+      <button *ngIf="canManageIncidents" class="horizon-menu-item" type="button" aria-label="Incidencias y Solicitudes">
+        <bee-horizon-icon name="alert-circle" [size]="24"/>
+        <span>Incidencias y Solicitudes</span>
+      </button>
       <button *ngIf="canLogout" class="horizon-logout" type="button">
         <bee-horizon-icon name="logout" [size]="24"/>
         <span>Cerrar sesión</span>
       </button>
-      <p class="horizon-menu-version">Bee Devices v{{appVersion}} · Bee Core Connected</p>
-    </div>
+    </section>
   </nav>
 </div>
