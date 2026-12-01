@@ -14,7 +14,6 @@ export class BeeHorizonMenuComponent {
   @Input() menuOpen = false;
   @Input() ownerName = "Desconocido";
   @Input() deviceName = "Dispositivo";
-  @Input() appVersion = "";
   @Input() activeSection: "home" | "time-tracking" = "home";
   @Input() timeTrackingView: "clock" | "history" = "clock";
   @Input() canClockIn = false;
@@ -34,10 +33,6 @@ export class BeeHorizonMenuComponent {
     const name = this.ownerName?.trim() || "";
     if (!name) return "??";
     return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
-  }
-
-  get clockActionLabel(): string {
-    return "Turno de Trabajo";
   }
 
   toggleControlMenu(): void {
