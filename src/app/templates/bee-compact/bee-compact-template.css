@@ -532,3 +532,15 @@ bee-synchronization-page .connection-screen {
 }
 
 @media(max-width:600px){.compact-home,.compact-page{width:calc(100% - 28px);padding-top:18px}.compact-welcome{padding:22px}}
+
+/* Bee Compact active home: viewport composition without page scrolling. */
+.app-shell:has(.compact-active-layout){height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.compact-active-layout{box-sizing:border-box;display:flex;flex:1 1 0;flex-direction:column;min-height:0;width:100%;overflow:hidden;background:#f1f2f4}
+bee-compact-home{display:flex;flex:1 1 0;min-height:0;overflow:hidden}
+.compact-home-card-host .compact-home-card{display:flex!important;flex:1 1 0;min-height:0;width:100%;padding:20px!important;overflow:hidden}
+.compact-home-card-content{flex:1 1 0;min-height:0}
+.compact-page{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+/* The selected template host must participate in the viewport flex layout. */
+bee-device-template:has(.compact-active-layout),
+bee-compact-template:has(.compact-active-layout){display:flex;flex:1 1 0;min-height:0;width:100%}
