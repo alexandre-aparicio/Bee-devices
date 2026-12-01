@@ -8,7 +8,7 @@
   --connection-screen-offset: 0px;
 }
 
-.connection-card-host {
+.connection-card-slot {
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -17,10 +17,10 @@
   margin-inline: auto;
 }
 
-.connection-card-host.connection-card--main {
+.connection-card-slot--main {
   flex: 4 1 0;
 }
 
-.connection-card-host.connection-card--media {
+.connection-card-slot--media {
   flex: 1 1 0;
 }
