@@ -1,0 +1,18 @@
+.bee-header-base {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: minmax(40px, auto) minmax(0, 1fr) minmax(40px, auto);
+  align-items: center;
+  gap: 14px;
+}
+.bee-header-base__leading,
+.bee-header-base__main,
+.bee-header-base__trailing {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.bee-header-base__main { justify-content: center; }
+.bee-header-base__trailing { justify-content: flex-end; }

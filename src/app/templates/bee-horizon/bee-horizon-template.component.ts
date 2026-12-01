@@ -4,49 +4,37 @@ import { TimeTrackingComponent } from "../../time-tracking.component";
 import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
 import { APP_VERSION } from "../../build-info";
-import { BeeConnectionScreenComponent } from "../../connection-screen.component";
-import { BeePairingDialogComponent } from "../../pairing/bee-pairing-dialog.component";
+import { ConnectionPageComponent } from "../../connection/connection-page/connection-page.component";
+import { SynchronizationPageComponent } from "../../connection/synchronization-page/synchronization-page.component";
 import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
-import { BeeButtonComponent, BeeCardComponent } from "../../shared/ui/bee-ui";
+
 
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, BeeConnectionScreenComponent, BeePairingDialogComponent, BeePendingApprovalComponent, BeeButtonComponent, BeeCardComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, SynchronizationPageComponent, BeePendingApprovalComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
  styleUrl: "./bee-horizon-template.css",
  template: `
  <ng-container [ngSwitch]="context.status">
  <ng-container *ngSwitchCase="'unpaired'">
-  <bee-connection-screen class="linking-flow-screen" subtitle="Vinculación" action="info" layout="linking"
-    (actionClick)="supportRequested.emit()">
-    <bee-card layout="vertical" [fill]="true" hostClass="bee-ui-card--white">
-      <div bee-card-media class="bee-ui-card__media" role="img" aria-label="Dispositivo Bee buscando una conexión">
-        <img class="bee-ui-card__image" src="assets/bee-hub-disconnected.webp" alt="Bee Hub desconectado">
-      </div>
-      <div bee-card-content class="bee-ui-card__content">
-        <h2 class="bee-ui-card__title">Dispositivo no vinculado</h2>
-        <p class="bee-ui-card__description">Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.</p>
-        <p class="bee-ui-card__description">Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.</p>
-      </div>
-      <div bee-card-actions class="bee-ui-card__actions">
-        <div class="bee-ui-card__status"><span class="bee-ui-card__status-dot"></span><span>Estado: <strong>Desconectado</strong></span></div>
-        <bee-button variant="primary" (click)="pairingRequested.emit()" [disabled]="busy">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
-          <span>Sincronizar</span>
-        </bee-button>
-      </div>
-    </bee-card>
-  </bee-connection-screen>
+  <bee-connection-page
+    [busy]="busy"
+    (pairingRequested)="pairingRequested.emit()"
+    (supportRequested)="supportRequested.emit()">
+  </bee-connection-page>
 
-  <bee-pairing-dialog
+  <bee-synchronization-page
     *ngIf="pairingOpen"
-    [deviceName]="deviceName" [apiUrl]="apiUrl" [busy]="busy" [error]="error"
+    [deviceName]="deviceName"
+    [apiUrl]="apiUrl"
+    [busy]="busy"
+    [error]="error"
     (deviceNameChange)="deviceNameChange.emit($event)"
     (apiUrlChange)="apiUrlChange.emit($event)"
     (apiUrlCommit)="apiUrlCommit.emit()"
     (scan)="scanRequested.emit()"
     (help)="supportRequested.emit()"
     (close)="pairingCloseRequested.emit()">
-  </bee-pairing-dialog>
+  </bee-synchronization-page>
  </ng-container>
  <bee-pending-approval
    *ngSwitchCase="'pending'"
