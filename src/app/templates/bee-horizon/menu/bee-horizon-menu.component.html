@@ -44,11 +44,11 @@
           <bee-horizon-icon name="settings" [size]="24"/>
           <span>Ajustes de la aplicación</span>
         </button>
-        <button class="horizon-menu-item" type="button" (click)="supportRequested.emit()">
+        <button *ngIf="canOpenSupport" class="horizon-menu-item" type="button" (click)="supportRequested.emit()">
           <bee-horizon-icon name="help-circle" [size]="24"/>
           <span>Ayuda y Centro de Soporte</span>
         </button>
-        <button class="horizon-menu-item" type="button" aria-label="Incidencias y Solicitudes">
+        <button *ngIf="canManageIncidents" class="horizon-menu-item" type="button" aria-label="Incidencias y Solicitudes">
           <bee-horizon-icon name="alert-circle" [size]="24"/>
           <span>Incidencias y Solicitudes</span>
         </button>
@@ -56,7 +56,7 @@
 
       <div class="horizon-menu-spacer"></div>
       <div class="horizon-menu-divider horizon-logout-divider"></div>
-      <button class="horizon-logout" type="button">
+      <button *ngIf="canLogout" class="horizon-logout" type="button">
         <bee-horizon-icon name="logout" [size]="24"/>
         <span>Cerrar sesión</span>
       </button>
