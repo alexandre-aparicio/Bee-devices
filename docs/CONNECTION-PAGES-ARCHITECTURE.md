@@ -1,6 +1,6 @@
 # Connection pages architecture
 
-This structure establishes the physical boundaries for the three device onboarding pages.
+This structure establishes independent page components for the three device onboarding screens while keeping device-session and API orchestration in the application layer.
 
 ## Pages
 
@@ -8,21 +8,33 @@ This structure establishes the physical boundaries for the three device onboardi
 - `connection/synchronization-page`: credentials, API endpoint and QR synchronization.
 - `connection/waiting-confirmation-page`: request submitted, waiting for Bee Core authorization.
 
-Each page owns an Angular component TypeScript file, an HTML template and an encapsulated stylesheet. Page components are presentational; API/session orchestration remains in the application layer.
+Each page owns an Angular component TypeScript file, an HTML template and a component stylesheet. Page components expose inputs and outputs; they do not own ConnectedDevicesClient, session state or API orchestration.
 
 ## Shared layout
 
-- `connection/shared/connection-header`: header content for the three onboarding pages.
+- `connection/shared/connection-header`: target shared header for the three onboarding pages.
 - `shared/layout/header-base`: shared dimensions and three composition areas (leading, main and trailing).
 - `shared/layout/app-header`: application header with different content but the same base geometry.
 - `shared/layout/app-footer`: reusable footer for application pages. It is not part of the three onboarding pages.
 
-## Templates
+## Template responsibility
 
-Templates will compose these shared pages and provide template-specific classes, design tokens and layout. The projected page content is the composition boundary: templates can arrange content without duplicating page behavior or markup.
+Bee Horizon and Bee Compact select the page and supply template-specific presentation. They must not duplicate page markup or page behavior. Template styles continue to own the visual skin and responsive composition; page component styles own the page component's structural host rules.
 
 ## Migration status
 
-This commit creates the target structure only. Existing screens and runtime wiring are intentionally left unchanged. The next step is to move the existing markup and styles into these components, connect the templates through composition slots, and remove the old duplicated markup after validating both templates.
+### Connection — migrated
 
-The project keeps `src/styles.css` as its single global stylesheet. Component styles remain encapsulated; template styles remain responsible for template-specific presentation.
+- The duplicated unpaired-screen markup has been moved out of both template components into `connection-page.component.html`.
+- `ConnectionPageComponent` exposes the existing busy state and emits the existing pairing and support actions.
+- Both Bee Horizon and Bee Compact render the same `bee-connection-page` component.
+- The existing `BeeConnectionScreenComponent`, its header/action behavior, card components, CSS classes and template-specific styling remain in use. The pairing dialog and its API/QR event wiring remain in the template/application flow.
+- `AppComponent` remains responsible for pairing state and API/session orchestration.
+
+### Synchronization and Waiting Confirmation — pending
+
+Their page files currently establish the target structure only. Their existing runtime components and behavior have not yet been migrated.
+
+## Stylesheets
+
+The project keeps `src/styles.css` as its single global stylesheet. Page component styles are encapsulated by Angular. Template styles remain responsible for template-specific presentation; shared legacy connection-flow selectors are retained until their ownership can be migrated without changing the existing screens.
