@@ -1,0 +1,78 @@
+
+ <ng-container [ngSwitch]="context.status">
+ <ng-container *ngSwitchCase="'unpaired'">
+  <bee-connection-page
+    [busy]="busy"
+    (pairingRequested)="pairingRequested.emit()"
+    (supportRequested)="supportRequested.emit()">
+  </bee-connection-page>
+
+  <bee-synchronization-page
+    *ngIf="pairingOpen"
+    [deviceName]="deviceName"
+    [apiUrl]="apiUrl"
+    [busy]="busy"
+    [error]="error"
+    (deviceNameChange)="deviceNameChange.emit($event)"
+    (apiUrlChange)="apiUrlChange.emit($event)"
+    (apiUrlCommit)="apiUrlCommit.emit()"
+    (scan)="scanRequested.emit()"
+    (help)="supportRequested.emit()"
+    (close)="pairingCloseRequested.emit()">
+  </bee-synchronization-page>
+ </ng-container>
+ <bee-waiting-confirmation-page
+   *ngSwitchCase="'pending'"
+   [deviceName]="deviceName"
+   [requestedAt]="pendingRequestedAt"
+   [checking]="checkingApproval"
+   [error]="error"
+  >
+ </bee-waiting-confirmation-page>
+ <ng-container *ngSwitchCase="'active'">
+
+
+  <div class="bee-horizon-layout">
+   <bee-page-header [menuOpen]="menuOpen" (menuToggle)="menuOpenChange.emit(true)"></bee-page-header>
+   <bee-horizon-menu
+      [menuOpen]="menuOpen"
+      [ownerName]="context.ownerSummary?.name || 'Desconocido'"
+      [deviceName]="context.device?.name || deviceName"
+      [appVersion]="appVersion"
+      [activeSection]="activeSection"
+      [timeTrackingView]="timeTrackingView"
+      [canClockIn]="canClockIn"
+      [canClockOut]="canClockOut"
+      [canRead]="canRead"
+      (menuOpenChange)="menuOpenChange.emit($event)"
+      (timeTrackingSelected)="openTimeTracking($event)"
+      (supportRequested)="showSupportInformation()">
+    </bee-horizon-menu>
+   
+  <main class="bee-home-reference" *ngIf="activeSection === 'home'">
+
+   <section class="bee-home-intro">
+    <h1>¡Hola, {{context.ownerSummary?.name?.trim() || 'Desconocido'}}!</h1>
+    <div class="bee-home-status"><i></i>vinculado con Bee Core</div>
+    <p>{{todayLabel}}</p>
+   </section>
+   <section class="bee-home-main" aria-label="Estado del dispositivo">
+    <div class="bee-home-emblem" aria-hidden="true">
+     <div class="bee-home-ring ring-outer"></div><div class="bee-home-ring ring-middle"></div><div class="bee-home-ring ring-inner"></div>
+     <svg class="bee-home-hex" viewBox="0 0 220 220">
+      <path class="hex-shadow" d="M110 13 193 61v96l-83 48-83-48V61Z"/>
+      <path class="hex-border" d="M110 13 193 61v96l-83 48-83-48V61Z"/>
+      <path class="hex-inset" d="M110 29 179 69v80l-69 40-69-40V69Z"/>
+      <g class="bee-home-mark"><path d="M110 80c-12-17-30-13-31-1-.8 8 7 14 16 15-10 7-15 18-14 31 1.4 19 14 35 29 44 15-9 28-25 29-44 1-13-4-24-14-31 9-1 17-7 16-15-1-12-19-16-31 1Z"/><path d="M110 80V66m-8 9c-9-13-22-12-27-5m43 5c9-13 22-12 27-5M91 111h38m-39 14h40m-33 14h26"/></g>
+     </svg>
+    </div>
+    <div class="bee-home-copy"><h2>Todo listo para comenzar</h2><p>Tu dispositivo está sincronizado y configurado correctamente.</p></div>
+    <div class="bee-home-lower-space" aria-hidden="true"></div>
+    <footer class="bee-home-support"><span class="bee-home-help-icon">?</span><span>Ayuda y soporte</span></footer>
+   </section>
+  </main>
+  <main class="horizon-tracking" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking"><div class="horizon-back"><button type="button" (click)="selectHome()">← Inicio</button><small>{{timeTrackingView === 'history' ? 'HISTORIAL' : 'CONTROL HORARIO'}}</small></div><bee-time-tracking [initialView]="timeTrackingView" [capabilities]="context.capabilities"></bee-time-tracking></main>
+  <footer class="bee-app-footer" aria-label="Pie de aplicación"><span>Bee Devices</span><span>v{{appVersion}}</span></footer>
+  </div>
+ </ng-container>
+ </ng-container>
