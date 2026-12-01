@@ -45,12 +45,12 @@
  .bee-horizon-layout{width:100%;height:100vh;height:100dvh;min-height:0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7}
  .bee-app-footer{flex:0 0 30px;min-height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-top:1px solid #e8e9ed;color:#858b98;font-size:10px;letter-spacing:.2px}
  .bee-home-reference{width:100%;height:auto;min-height:0;flex:1 1 0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7;color:#151923;font-family:inherit}
- .bee-home-header{position:relative;z-index:2;flex:0 0 62px;height:62px;padding:0 20px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-bottom:1px solid #e5e6e9}
+ 
  .bee-home-header .horizon-menu-trigger{position:relative;top:auto;left:auto;z-index:3;width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none;padding:8px}
  .bee-home-reference .horizon-menu-trigger span{width:23px;height:2.2px;background:#1c2028;border-radius:2px}
- .bee-home-wordmark{display:flex;justify-content:center;align-items:center;gap:7px;color:#161b26;font-size:20px;font-weight:750;letter-spacing:-.65px;white-space:nowrap}
+ 
  .bee-home-wordmark svg{width:29px;height:34px;color:#151b27}
- .bee-home-settings{width:44px;height:44px;justify-self:end;display:grid;place-items:center;border-radius:50%;background:#f0effb;color:#625bb1}
+ 
  .bee-home-settings svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  .bee-home-intro{flex:0 0 auto;padding:24px 21px 19px;background:#f3f4f7}
  .bee-home-intro h1{margin:0 0 14px;color:#171c27;font-size:clamp(24px,6.8vw,28px);line-height:1.15;font-weight:750;letter-spacing:-.8px}
@@ -66,11 +66,11 @@
  .bee-home-mark{fill:none;stroke:#aaa5d4;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
  .bee-home-copy{text-align:center;width:100%;max-width:520px}.bee-home-copy h2{margin:0 0 22px;color:#171d29;font-size:clamp(22px,6.1vw,26px);line-height:1.25;font-weight:750;letter-spacing:-.65px}.bee-home-copy p{margin:0 auto;color:#171b24;font-size:clamp(16px,4.7vw,19px);line-height:1.42;font-weight:400}
  .bee-home-lower-space{flex:1 1 auto;width:100%;min-height:clamp(18px,4vh,40px)}.bee-home-support{width:100%;min-height:52px;display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 8px;color:#626875;font-size:15px;font-weight:400}.bee-home-help-icon{width:19px;height:19px;display:inline-grid;place-items:center;border:1.7px solid #687080;border-radius:50%;font-size:13px;font-weight:650;line-height:1}
- @media(max-width:430px){.bee-home-header{height:62px;padding:0 15px}.bee-home-wordmark{font-size:19px}.bee-home-intro{padding:24px 21px 18px}.bee-home-main{padding:clamp(16px,3vh,24px) 15px max(10px,env(safe-area-inset-bottom))}.bee-home-emblem{width:min(78vw,320px);margin-bottom:clamp(22px,5vh,40px)}.bee-home-copy p{font-size:clamp(16px,4.7vw,18px)}.bee-home-wide-break{display:none}}
+ @media(max-width:430px){.bee-home-intro{padding:24px 21px 18px}.bee-home-main{padding:clamp(16px,3vh,24px) 15px max(10px,env(safe-area-inset-bottom))}.bee-home-emblem{width:min(78vw,320px);margin-bottom:clamp(22px,5vh,40px)}.bee-home-copy p{font-size:clamp(16px,4.7vw,18px)}.bee-home-wide-break{display:none}}
  @media(min-width:700px){.bee-home-reference{max-width:520px;box-shadow:0 0 0 1px #e6e7eb}.bee-home-intro{padding-left:30px}.bee-home-main{padding-top:65px}}
  @media (orientation:landscape){
   .bee-home-reference{width:100%;max-width:none;min-height:0;height:auto;overflow:hidden;flex:1 1 0}
-  .bee-home-header{height:60px;padding:0 22px;grid-template-columns:48px 1fr 48px}
+  
   .bee-home-intro{padding:18px 28px 16px}
   .bee-home-main{display:grid;flex:1 0 auto;min-height:0;grid-template-columns:minmax(160px,38vh) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(18px,4vw,48px);align-items:center;padding:18px clamp(22px,5vw,64px) 12px}
   .bee-home-emblem{grid-column:1;grid-row:1;width:min(38vh,280px);margin:0 auto}
@@ -81,8 +81,8 @@
   .bee-home-support{grid-column:1/-1;grid-row:2;min-height:38px;font-size:13px}
  }
  @media (orientation:landscape) and (max-height:600px){
-  .bee-home-header{height:50px;padding:0 16px}
-  .bee-home-reference .horizon-menu-trigger{width:40px;height:40px}
+  
+  
   .bee-home-intro{padding:8px 20px 10px}
   .bee-home-intro h1{font-size:clamp(21px,5vh,29px);margin-bottom:4px}
   .bee-home-intro p{margin-top:4px;font-size:clamp(11px,2.8vh,14px)}
