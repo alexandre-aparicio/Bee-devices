@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TimeTrackingApiService } from "./time-tracking-api.service";
+import { TimeTrackingClockPageComponent } from "./templates/bee-horizon/time-tracking/clock-page/time-tracking-clock-page.component";
 
 type ClockEvent = { type: "clock_in" | "break_start" | "break_end" | "clock_out"; occurredAt: string; source?: string };
 type TimeSession = { id: string; status: "working" | "on_break" | "closed"; startedAt: string; endedAt: string | null; events: ClockEvent[] };
@@ -10,41 +11,21 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
 @Component({
   selector: "bee-time-tracking",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TimeTrackingClockPageComponent],
   template: `
-    <section class="tt-shell" *ngIf="canAccess">
-      <header class="tt-heading">
-        <div><span class="tt-eyebrow">BEE PROJECTS · DISPOSITIVO</span><h2>Control Horario</h2><p>Gestiona tu jornada y consulta tus registros.</p></div>
-        <button type="button" class="tt-refresh" (click)="refresh()" [disabled]="loading || busy" aria-label="Actualizar">↻</button>
-      </header>
-
-      <div class="tt-feedback error" *ngIf="error" role="alert">{{ error }}</div>
-      <div class="tt-feedback success" *ngIf="message" role="status">{{ message }}</div>
-
-      <section class="tt-clock" *ngIf="view==='clock' && (canClockIn || canClockOut)">
-        <div class="tt-state" *ngIf="loading">Consultando el estado de tu jornada…</div>
-        <ng-container *ngIf="!loading">
-          <div class="tt-status" [class.working]="session?.status==='working'" [class.paused]="session?.status==='on_break'">
-            <span class="tt-status-dot"></span>{{ session ? (session.status==='on_break' ? 'Jornada en pausa' : 'Jornada iniciada') : 'Jornada no iniciada' }}
-          </div>
-          <p class="tt-started" *ngIf="session">Entrada registrada · {{ session.startedAt | date:'shortTime' }}</p>
-          <div class="tt-action-wrap">
-            <button *ngIf="!session" type="button" class="tt-action start" (click)="clock('in')" [disabled]="busy || !canClockIn">
-              <span>▶</span><strong>{{ busy ? 'Registrando…' : 'Iniciar jornada' }}</strong>
-            </button>
-            <button *ngIf="session && session.status==='working'" type="button" class="tt-action finish" (click)="clock('out')" [disabled]="busy || !canClockOut">
-              <span>■</span><strong>{{ busy ? 'Registrando…' : 'Finalizar jornada' }}</strong>
-            </button>
-            <div *ngIf="session?.status==='on_break'" class="tt-paused-note">Tu jornada está en pausa. Reanuda la actividad desde el sistema que gestiona tus pausas antes de finalizar.</div>
-            <div *ngIf="!canClockIn && !session || session && !canClockOut && session.status==='working'" class="tt-permission-note">Este dispositivo no tiene concedido el permiso necesario para esta acción.</div>
-          </div>
-          <div class="tt-counter">
-            <span>TIEMPO TRABAJADO</span>
-            <strong>{{ workedTime }}</strong>
-            <small>El tiempo se calcula a partir de los eventos confirmados por Bee Core.</small>
-          </div>
-        </ng-container>
-      </section>
+    <section class="tt-root" *ngIf="canAccess">
+      <bee-horizon-time-tracking-clock-page
+        *ngIf="view==='clock' && (canClockIn || canClockOut)"
+        [session]="session"
+        [loading]="loading"
+        [busy]="busy"
+        [canClockIn]="canClockIn"
+        [canClockOut]="canClockOut"
+        [workedTime]="workedTime"
+        [error]="error"
+        [message]="message"
+        (clockAction)="clock($event)">
+      </bee-horizon-time-tracking-clock-page>
 
       <section class="tt-history" *ngIf="view==='history' && canRead">
         <div class="tt-history-head"><div><h3>Mis jornadas</h3><p>Registros asociados a este dispositivo y usuario.</p></div><span>{{ sessions.length }} registros</span></div>

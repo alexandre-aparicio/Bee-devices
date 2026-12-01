@@ -1,0 +1,208 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: #202642;
+}
+
+.clock-page {
+  width: 100%;
+  min-width: 0;
+}
+
+bee-card .clock-page-card {
+  display: block;
+  width: 100%;
+}
+
+.clock-page-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 22px !important;
+  background: #fff;
+  overflow: hidden;
+}
+
+.clock-page-heading {
+  padding: 2px 2px 17px;
+}
+
+.clock-page-heading h1 {
+  margin: 0;
+  color: #242944;
+  font-size: clamp(21px, 3vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -.55px;
+  font-weight: 750;
+}
+
+.clock-page-heading p {
+  margin: 6px 0 0;
+  color: #858ba1;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.clock-page-divider {
+  height: 1px;
+  flex: 0 0 1px;
+  background: #eceef5;
+}
+
+.clock-page-feedback {
+  margin-top: 13px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.clock-page-feedback--error { color: #a52e42; background: #fff1f2; }
+.clock-page-feedback--success { color: #197653; background: #edf9f3; }
+
+.clock-page-loading {
+  padding: 34px 12px;
+  color: #858ba1;
+  text-align: center;
+  font-size: 13px;
+}
+
+.clock-page-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 8px 13px;
+  border: 1px solid #e9e8f4;
+  border-radius: 30px;
+  background: #f6f6fa;
+  color: #777b91;
+  font-size: 12px;
+  font-weight: 700;
+}
+.clock-page-status.is-active {
+  color: #21966f;
+  border-color: #d8f0e5;
+  background: #eaf8f1;
+}
+.clock-page-status.is-paused {
+  color: #c47a21;
+  border-color: #f5e5ce;
+  background: #fff5e8;
+}
+.clock-page-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.clock-page-entry {
+  margin: 10px 0 0;
+  color: #858ba1;
+  text-align: center;
+  font-size: 12px;
+}
+
+.clock-page-action-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 0 24px;
+}
+
+.clock-page-icon-circle {
+  display: grid;
+  place-items: center;
+  width: clamp(108px, 27vw, 138px);
+  aspect-ratio: 1;
+  border: 7px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #7774fa, #514bd4);
+  box-shadow: 0 13px 30px #5b56df25, 0 0 0 1px #e9e8f4;
+}
+.clock-page-icon-circle svg {
+  width: 42%;
+  height: 42%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.clock-page-action {
+  min-width: 190px;
+  min-height: 46px;
+  margin-top: 17px;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #7774fa, #514bd4);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 7px 17px #5b56df28;
+}
+.clock-page-action.is-finish {
+  background: linear-gradient(110deg, #f27b88, #d94358);
+  box-shadow: 0 7px 17px #d9435828;
+}
+.clock-page-action:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.clock-page-note {
+  max-width: 420px;
+  margin: 12px 0 0;
+  color: #858ba1;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.clock-page-worked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding: 18px 14px 15px;
+  border: 1px solid #eeedf7;
+  border-radius: 16px;
+  background: #fafaff;
+  text-align: center;
+}
+.clock-page-worked > span {
+  color: #9998ad;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.35px;
+}
+.clock-page-worked strong {
+  color: #292744;
+  font-size: clamp(27px, 6vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.clock-page-worked small {
+  color: #9998aa;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .clock-page-card .bee-ui-card {
+    padding: 16px 13px;
+    border-radius: 19px !important;
+  }
+  .clock-page-action-area { padding: 21px 0; }
+}
