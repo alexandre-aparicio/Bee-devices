@@ -32,7 +32,7 @@
         [deviceName]="context.device?.name || deviceName">
       </bee-compact-home>
 
-      <main class="compact-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking">
+      <main class="bee-page-container compact-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking">
         <button type="button" (click)="selectHome()">← Volver al inicio</button>
         <bee-time-tracking [initialView]="timeTrackingView" [capabilities]="context.capabilities"></bee-time-tracking>
       </main>
