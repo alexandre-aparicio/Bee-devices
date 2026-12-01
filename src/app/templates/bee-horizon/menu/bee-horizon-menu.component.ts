@@ -28,7 +28,7 @@ export class BeeHorizonMenuComponent {
   @Output() timeTrackingSelected = new EventEmitter<"clock" | "history">();
   @Output() supportRequested = new EventEmitter<void>();
 
-  controlMenuExpanded = true;
+  controlMenuExpanded = false;
 
   get ownerInitials(): string {
     const name = this.ownerName?.trim() || "";
@@ -37,8 +37,7 @@ export class BeeHorizonMenuComponent {
   }
 
   get clockActionLabel(): string {
-    if (this.canClockIn && this.canClockOut) return "Empezar turno / Finalizar turno";
-    return this.canClockIn ? "Empezar turno" : "Finalizar turno";
+    return "Turno de Trabajo";
   }
 
   toggleControlMenu(): void {
