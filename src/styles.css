@@ -94,14 +94,6 @@ bee-root { display:block; min-height:100vh; }
   color: var(--bee-ui-primary) !important;
   box-shadow: none !important;
 }
-.bee-ui-card {
-  color: var(--bee-ui-text);
-  background: var(--bee-ui-surface);
-  border-radius: var(--bee-ui-card-radius) !important;
-  box-shadow: none !important;
-}
-.bee-ui-card--outlined { border: 1px solid var(--bee-ui-border); }
-.bee-ui-card--flat { border: 0; }
 .bee-ui-field { width: 100%; }
 .bee-ui-field .mdc-text-field--outlined {
   min-height: var(--bee-ui-control-height);
@@ -120,6 +112,16 @@ bee-root { display:block; min-height:100vh; }
 .bee-ui-field--invalid { --mdc-outlined-text-field-outline-color: #c94c60; }
 .bee-ui-field--full-width { display: block; }
 
+
+
+/* Las áreas proyectadas pertenecen al template consumidor, por eso sus reglas son globales. */
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media],
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content],
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] { box-sizing:border-box; min-width:0; min-height:0; overflow:auto; }
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media] { display:flex; align-items:center; justify-content:center; }
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content] { justify-content:center; }
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] { justify-content:center; margin-top:0; }
+.bee-ui-card__image--fill { width:100%!important; height:100%; }
 
 /* Bee UI Kit — contenido proyectado de tarjetas. */
 .bee-ui-card__media {
