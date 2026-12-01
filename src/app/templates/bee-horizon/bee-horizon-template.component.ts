@@ -8,11 +8,12 @@ import { SynchronizationPageComponent } from "../../connection/synchronization-p
 import { WaitingConfirmationPageComponent } from "../../connection/waiting-confirmation-page/waiting-confirmation-page.component";
 import { BeeHorizonMenuComponent } from "./menu/bee-horizon-menu.component";
 import { BeePageHeaderComponent } from "../../shared/layout/page-header/bee-page-header.component";
+import { BeeCardComponent } from "../../shared/ui/bee-card.component";
 
 
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonMenuComponent, BeePageHeaderComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonMenuComponent, BeePageHeaderComponent, BeeCardComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
  styleUrl: "./bee-horizon-template.css",
  templateUrl: "./bee-horizon-template.component.html",
 })

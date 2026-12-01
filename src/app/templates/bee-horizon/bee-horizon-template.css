@@ -608,3 +608,114 @@ bee-synchronization-page .connection-screen {
 @media (orientation: portrait) and (max-height: 600px) {
   .connection-intro { display: none; }
 }
+
+
+/* Home Horizon: cabecera compacta y card compartida con márgenes completos. */
+.bee-home-reference {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  padding: 14px 16px 16px;
+  gap: 14px;
+  margin-inline: auto;
+  background: #f3f4f7;
+}
+.bee-home-intro {
+  flex: 0 0 auto;
+  padding: 5px 5px 0;
+  background: transparent;
+}
+.bee-home-intro h1 {
+  margin: 0 0 9px;
+  font-size: clamp(24px, 6vw, 29px);
+}
+.bee-home-status {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+.bee-home-intro p {
+  margin: 8px 0 0;
+  text-transform: capitalize;
+}
+bee-card.bee-home-card-host {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+.bee-ui-card.bee-home-card {
+  display: flex !important;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: clamp(16px, 3vh, 28px);
+  overflow: hidden;
+  border-radius: 24px !important;
+}
+.bee-home-card-media {
+  display: flex;
+  flex: 0 1 58%;
+  min-height: 0;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.bee-home-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.bee-home-copy {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 540px;
+  padding: 0 8px;
+  text-align: center;
+}
+.bee-home-copy h2 {
+  margin: 0 0 10px;
+  color: #171d29;
+  font-size: clamp(21px, 5.5vw, 27px);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -.55px;
+}
+.bee-home-copy p {
+  margin: 0 auto;
+  color: #626875;
+  font-size: clamp(14px, 3.8vw, 17px);
+  line-height: 1.45;
+}
+@media (min-width: 700px) {
+  .bee-home-reference { padding: 18px 22px 20px; }
+  .bee-home-card-media { flex-basis: 62%; }
+}
+@media (orientation: landscape) {
+  .bee-home-reference {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 18px 10px;
+    gap: 8px;
+  }
+  .bee-home-intro { padding-top: 0; }
+  .bee-home-card-media { flex-basis: 55%; }
+  .bee-home-card { gap: 6px; }
+  .bee-home-copy h2 { margin-bottom: 5px; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .bee-home-reference { padding: 5px 14px 7px; gap: 5px; }
+  .bee-home-intro h1 { margin-bottom: 4px; font-size: 21px; }
+  .bee-home-intro p { margin-top: 4px; font-size: 11px; }
+  .bee-home-status { padding: 3px 8px; font-size: 10px; }
+  .bee-home-card-media { flex-basis: 52%; }
+  .bee-home-copy h2 { font-size: 18px; }
+  .bee-home-copy p { font-size: 12px; }
+}
