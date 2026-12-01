@@ -1,2 +1,26 @@
-.synchronization-page { min-height: 100%; display: flex; flex-direction: column; }
-.synchronization-page__content { flex: 1 1 auto; min-width: 0; }
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: block;
+  background: var(--connection-bg);
+  color: var(--connection-text);
+  --connection-screen-offset: 0px;
+}
+
+.connection-card-host {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--connection-card-max-width);
+  margin-inline: auto;
+}
+
+.connection-card-host.connection-card--main {
+  flex: 4 1 0;
+}
+
+.connection-card-host.connection-card--media {
+  flex: 1 1 0;
+}
