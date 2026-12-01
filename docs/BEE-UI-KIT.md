@@ -82,3 +82,12 @@ Los wrappers ya se utilizan en los flujos de ciclo de vida:
 La distribución y los estilos existentes siguen perteneciendo a cada template. Los componentes Bee reciben clases visuales del consumidor y proyectan iconos o contenido auxiliar para conservar las composiciones aprobadas.
 
 La migración del resto de Active y Control Horario queda progresiva: no se deben sustituir controles sin comparar su comportamiento y apariencia. Antes de integrar en `main`, ejecutar build Angular, validación Android y revisión visual en ambos templates.
+
+
+## Tarjetas Bee UI
+
+- La implementación y la apariencia base de todas las tarjetas viven en `BeeCardComponent` y `bee-card.component.css`.
+- Fondo, borde, radio y sombra se aplican una sola vez desde el componente, usando los tokens `--bee-ui-*` del template activo.
+- Connection y Synchronization consumen el mismo `bee-card`. Connection utiliza la composición vertical; Synchronization utiliza variantes de distribución para su tarjeta principal y su tarjeta multimedia.
+- Los CSS de las páginas y templates solo controlan composición, proporciones, contenido proyectado y adaptaciones propias de cada pantalla. No deben volver a declarar fondo, borde, radio o sombra de una tarjeta.
+- No crear clases paralelas como `.connection-card` para volver a implementar la apariencia de Bee Card. Si hace falta una variante, se añade al Bee UI Kit y se consume mediante `hostClass` o las propiedades públicas del componente.

@@ -6,6 +6,7 @@ import { MatCardModule } from "@angular/material/card";
   selector: "bee-card",
   standalone: true,
   imports: [CommonModule, MatCardModule],
+  styleUrl: "./bee-card.component.css",
   template: `
     <mat-card
       class="bee-ui-card"

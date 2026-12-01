@@ -17,14 +17,10 @@
   --bee-line: #e8eaf2;
   --bee-bg: #f5f6fb;
   --connection-bg: #f1f2f4;
-  --connection-surface: #ffffff;
   --connection-text: #202938;
   --connection-muted: #687180;
   --connection-border: #e6e8ed;
   --connection-accent: #625bf6;
-  --connection-card-radius: 20px;
-  --connection-card-border: 1px solid var(--connection-border);
-  --connection-card-shadow: 0 3px 10px #1c243012;
   --connection-card-padding: 16px;
   --connection-card-gap: 10px;
   --connection-screen-top: 14px;
@@ -94,14 +90,6 @@ bee-root { display:block; min-height:100vh; }
   color: var(--bee-ui-primary) !important;
   box-shadow: none !important;
 }
-.bee-ui-card {
-  color: var(--bee-ui-text);
-  background: var(--bee-ui-surface);
-  border-radius: var(--bee-ui-card-radius) !important;
-  box-shadow: none !important;
-}
-.bee-ui-card--outlined { border: 1px solid var(--bee-ui-border); }
-.bee-ui-card--flat { border: 0; }
 .bee-ui-field { width: 100%; }
 .bee-ui-field .mdc-text-field--outlined {
   min-height: var(--bee-ui-control-height);
@@ -121,22 +109,17 @@ bee-root { display:block; min-height:100vh; }
 .bee-ui-field--full-width { display: block; }
 
 
-/* Bee UI Kit — composición vertical reutilizable de tarjetas. */
-.bee-ui-card--vertical {
-  display: flex !important;
-  flex-direction: column;
-  align-items: stretch;
-  gap: clamp(12px, 2.2vh, 20px);
-  width: 100%;
-  padding: var(--bee-ui-card-padding, 18px);
-  overflow: hidden;
-  border: 1px solid var(--bee-ui-border);
-  border-radius: var(--bee-ui-card-radius) !important;
-  background: var(--bee-ui-surface);
-  color: var(--bee-ui-text);
-  box-shadow: var(--bee-ui-card-shadow, 0 3px 10px #1c243012) !important;
-}
-.bee-ui-card--fill { flex: 1 1 0; min-height: 0; }
+
+/* Las áreas proyectadas pertenecen al template consumidor, por eso sus reglas son globales. */
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media],
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content],
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] { box-sizing:border-box; min-width:0; min-height:0; overflow:auto; }
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media] { display:flex; align-items:center; justify-content:center; }
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content] { justify-content:center; }
+.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] { justify-content:center; margin-top:0; }
+.bee-ui-card__image--fill { width:100%!important; height:100%; }
+
+/* Bee UI Kit — contenido proyectado de tarjetas. */
 .bee-ui-card__media {
   flex: 0 1 clamp(140px, 26vh, 220px);
   min-height: 0;
@@ -200,7 +183,6 @@ bee-root { display:block; min-height:100vh; }
 }
 .bee-ui-card__status strong { color: var(--bee-ui-text); font-weight: 750; }
 @media (orientation: portrait) and (max-height: 700px) {
-  .bee-ui-card--vertical { gap: 9px; padding: 12px; }
   .bee-ui-card__media { flex-basis: clamp(110px, 21vh, 155px); }
   .bee-ui-card__description { font-size: 14px; }
 }
@@ -249,43 +231,6 @@ bee-connection-screen.linking-flow-screen {
   max-width: var(--connection-card-max-width);
   margin: 0 auto;
 }
-.bee-ui-card--vertical.bee-ui-card--white {
-  display: grid !important;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  flex: 1 1 0;
-  height: 100%;
-  min-height: 0;
-  gap: 0;
-  background: #ffffff !important;
-  --mdc-elevated-card-container-color: #ffffff;
-  --mat-card-elevated-container-color: #ffffff;
-}
-.bee-ui-card--white {
-  background: #ffffff !important;
-  --mdc-elevated-card-container-color: #ffffff;
-  --mat-card-elevated-container-color: #ffffff;
-}
-.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media],
-.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content],
-.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-}
-.bee-ui-card--vertical.bee-ui-card--white > [bee-card-media] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.bee-ui-card--vertical.bee-ui-card--white > [bee-card-content] {
-  justify-content: center;
-}
-.bee-ui-card--vertical.bee-ui-card--white > [bee-card-actions] {
-  justify-content: center;
-  margin-top: 0;
-}
-
 /* Connection layout: preserve the full-height chain across Angular component hosts. */
 .app-shell:has(.linking-flow-screen) {
   display: flex;
