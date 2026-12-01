@@ -1,5 +1,5 @@
 :host { display: block; min-width: 0; min-height: 0; }
-.bee-ui-card { box-sizing:border-box; color:var(--bee-ui-text); background:var(--bee-ui-surface); border:1px solid var(--bee-ui-border); border-radius:var(--bee-ui-card-radius)!important; box-shadow:var(--bee-ui-card-shadow,0 3px 10px #1c243012)!important; }
+.bee-ui-card { box-sizing:border-box; color:var(--bee-ui-text); background:var(--bee-ui-surface); --mdc-elevated-card-container-color:var(--bee-ui-surface); --mat-card-elevated-container-color:var(--bee-ui-surface); border:1px solid var(--bee-ui-border); border-radius:var(--bee-ui-card-radius)!important; box-shadow:var(--bee-ui-card-shadow,0 3px 10px #1c243012)!important; }
 .bee-ui-card--outlined { border:1px solid var(--bee-ui-border); }
 .bee-ui-card--flat { border:0; box-shadow:none!important; }
 .bee-ui-card--white { background:#fff!important; --mdc-elevated-card-container-color:#fff; --mat-card-elevated-container-color:#fff; }
