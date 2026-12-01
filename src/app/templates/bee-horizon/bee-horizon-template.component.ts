@@ -1,17 +1,17 @@
 import { CommonModule } from "@angular/common";
 import { Component, ViewEncapsulation } from "@angular/core";
 import { TimeTrackingComponent } from "../../time-tracking.component";
-import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
 import { APP_VERSION } from "../../build-info";
 import { ConnectionPageComponent } from "../../connection/connection-page/connection-page.component";
 import { SynchronizationPageComponent } from "../../connection/synchronization-page/synchronization-page.component";
 import { WaitingConfirmationPageComponent } from "../../connection/waiting-confirmation-page/waiting-confirmation-page.component";
+import { BeeHorizonMenuComponent } from "./bee-horizon-menu.component";
 
 
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonMenuComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
  styleUrl: "./bee-horizon-template.css",
  template: `
  <ng-container [ngSwitch]="context.status">
@@ -45,62 +45,25 @@ import { WaitingConfirmationPageComponent } from "../../connection/waiting-confi
   >
  </bee-waiting-confirmation-page>
  <ng-container *ngSwitchCase="'active'">
-  <div class="horizon-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
-   <nav class="horizon-menu" aria-label="Menú principal" (click)="$event.stopPropagation()">
-    <section class="horizon-menu-profile">
-     <div class="horizon-profile-row">
-      <div class="horizon-avatar" aria-hidden="true">{{ownerInitials}}</div>
-      <div class="horizon-profile-copy">
-       <strong>{{context.ownerSummary?.name?.trim() || 'Desconocido'}}</strong>
-       <span class="horizon-sync-pill"><i></i>Sincronizado con Bee Core</span>
-      </div>
-     </div>
-     <div class="horizon-device-line">
-      <bee-horizon-icon name="device" [size]="20"/>
-      <span>{{context.device?.name || deviceName}} · Conectado</span>
-     </div>
-    </section>
-    <div class="horizon-menu-content">
-     <button class="horizon-section-toggle" type="button" (click)="toggleControlMenu()" [attr.aria-expanded]="controlMenuExpanded">
-      <span>Control Horario</span><bee-horizon-icon name="chevron-down" [size]="20" [class]="controlMenuExpanded ? 'expanded' : ''"/>
-     </button>
-     <div class="horizon-menu-subitems" *ngIf="controlMenuExpanded">
-      <button class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" type="button" (click)="openTimeTracking('clock')" [disabled]="!canClockIn && !canClockOut">
-       <bee-horizon-icon name="home" [size]="24"/> <span>Inicio / Fichar</span>
-      </button>
-      <button class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" type="button" (click)="openTimeTracking('history')" [disabled]="!canRead">
-       <bee-horizon-icon name="calendar" [size]="24"/> <span>Jornadas e Historial</span>
-      </button>
-      <button class="horizon-menu-item" type="button" aria-label="Incidencias y Solicitudes">
-       <bee-horizon-icon name="alert-circle" [size]="24"/> <span>Incidencias y Solicitudes</span>
-      </button>
-     </div>
-     <div class="horizon-menu-divider"></div>
-     <div class="horizon-account-section">
-      <h2>Cuenta y Soporte</h2>
-      <button class="horizon-menu-item" type="button">
-       <bee-horizon-icon name="user-circle" [size]="24"/> <span>Mi Perfil</span>
-      </button>
-      <button class="horizon-menu-item" type="button">
-       <bee-horizon-icon name="settings" [size]="24"/> <span>Ajustes de la aplicación</span>
-      </button>
-      <button class="horizon-menu-item" type="button" (click)="showSupportInformation()">
-       <bee-horizon-icon name="help-circle" [size]="24"/> <span>Ayuda y Centro de Soporte</span>
-      </button>
-     </div>
-     <div class="horizon-menu-spacer"></div>
-     <div class="horizon-menu-divider horizon-logout-divider"></div>
-     <button class="horizon-logout" type="button">
-      <bee-horizon-icon name="logout" [size]="24"/> <span>Cerrar sesión</span>
-     </button>
-     <p class="horizon-menu-version">Bee Devices v{{appVersion}} · Bee Core Connected</p>
-    </div>
-   </nav>
-  </div>
+
 
   <div class="bee-horizon-layout">
    <header class="bee-home-header">
-    <button class="horizon-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <bee-horizon-menu
+      [menuOpen]="menuOpen"
+      [ownerName]="context.ownerSummary?.name || 'Desconocido'"
+      [deviceName]="context.device?.name || deviceName"
+      [appVersion]="appVersion"
+      [activeSection]="activeSection"
+      [timeTrackingView]="timeTrackingView"
+      [canClockIn]="canClockIn"
+      [canClockOut]="canClockOut"
+      [canRead]="canRead"
+      (menuOpenChange)="menuOpenChange.emit($event)"
+      (homeSelected)="selectHome()"
+      (timeTrackingSelected)="openTimeTracking($event)"
+      (supportRequested)="showSupportInformation()">
+    </bee-horizon-menu>
     <div class="bee-home-wordmark" aria-label="Bee Devices">
      <svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 7.5c-3.5-4.8-8.8-3.4-9.2.1-.3 2.4 1.8 4.1 4.2 4.4-2.7 2-4.1 5.4-3.8 9.2.4 6.1 4.4 11.3 8.8 14.2 4.4-2.9 8.4-8.1 8.8-14.2.3-3.8-1.1-7.2-3.8-9.2 2.4-.3 4.5-2 4.2-4.4-.4-3.5-5.7-4.9-9.2-.1Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18.5h12M10.8 23.2h12.4M13 28h8M17 7V3m-5.5 9.2-3-2.5m14 2.5 3-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
      <span>Bee Devices</span>
@@ -139,13 +102,6 @@ import { WaitingConfirmationPageComponent } from "../../connection/waiting-confi
 })
 export class BeeHorizonTemplateComponent extends DeviceTemplateBase {
  readonly appVersion = APP_VERSION;
- controlMenuExpanded = true;
- get ownerInitials(): string {
-  const name = this.context.ownerSummary?.name?.trim() || "";
-  if (!name) return "??";
-  return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
- }
- toggleControlMenu(): void { this.controlMenuExpanded = !this.controlMenuExpanded; }
  showSupportInformation(): void { this.menuOpenChange.emit(false); this.supportRequested.emit(); }
  get todayLabel(): string { return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
  get initials(): string { const name=this.context.device?.name || this.deviceName || "Bee"; return name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "B"; }
