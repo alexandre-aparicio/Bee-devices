@@ -22,7 +22,7 @@
         </button>
         <div class="horizon-menu-subitems" *ngIf="controlMenuExpanded">
           <button *ngIf="canClockIn || canClockOut" class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'clock'" type="button" (click)="timeTrackingSelected.emit('clock')">
-            <bee-horizon-icon name="home" [size]="24"/>
+            <bee-horizon-icon name="clock" [size]="24"/>
             <span>{{clockActionLabel}}</span>
           </button>
           <button *ngIf="canRead" class="horizon-menu-item" [class.selected]="activeSection === 'time-tracking' && timeTrackingView === 'history'" type="button" (click)="timeTrackingSelected.emit('history')">
