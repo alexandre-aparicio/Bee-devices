@@ -11,15 +11,19 @@ import { Component, EventEmitter, Input, Output, ViewEncapsulation } from "@angu
 })
 export class BeeCompactMenuComponent {
   @Input() menuOpen = false;
-  @Input() busy = false;
   @Input() activeSection: "home" | "time-tracking" = "home";
   @Input() canShowTimeTracking = false;
   @Input() canClockIn = false;
   @Input() canClockOut = false;
   @Input() canRead = false;
 
+  timeTrackingExpanded = false;
+
   @Output() menuOpenChange = new EventEmitter<boolean>();
   @Output() homeSelected = new EventEmitter<void>();
   @Output() timeTrackingSelected = new EventEmitter<"clock" | "history">();
-  @Output() refreshRequested = new EventEmitter<void>();
+
+  toggleTimeTracking(): void {
+    this.timeTrackingExpanded = !this.timeTrackingExpanded;
+  }
 }
