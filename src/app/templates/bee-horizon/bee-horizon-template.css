@@ -154,10 +154,6 @@ bee-connection-header { display:block; width:100%; flex:none; }
 .connection-header__action--close { background:#fff; box-shadow:0 2px 8px #20283a20; }
 .connection-header__action svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
 .connection-header__action:disabled { opacity:.5; cursor:not-allowed; }
-.connection-card {
-  box-sizing:border-box; border:var(--connection-card-border); border-radius:var(--connection-card-radius);
-  background:var(--connection-surface); box-shadow:var(--connection-card-shadow);
-}
 .linking-card {
   width:100%; max-width:520px; min-height:0; flex:1; margin:0 auto;
   padding:clamp(12px,2.4vh,24px) var(--connection-card-padding) var(--connection-card-padding);
@@ -575,30 +571,7 @@ bee-synchronization-page .connection-screen {
 }
 
 /* ===== Card (común) ===== */
-.connection-card {
-  --connection-card-grow: 1;                  /* una sola card = 100% del alto */
-  flex: var(--connection-card-grow) 1 0;      /* base 0: el reparto es exacto tras el gap */
-  width: 100%;
-  max-width: var(--connection-card-max-width);
-  min-height: 0;
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding: var(--connection-card-padding);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  overflow: hidden;
-  border: var(--connection-card-border);
-  border-radius: var(--connection-card-radius);
-  background: var(--connection-surface);
-  box-shadow: var(--connection-card-shadow);
-}
-
 /* Modificadores de reparto: 4/5 + 1/5 */
-.connection-card--main  { --connection-card-grow: 4; overflow-y: auto; overscroll-behavior: contain; }
-.connection-card--media { --connection-card-grow: 1; align-items: center; justify-content: center; padding: clamp(6px, 1.2vh, 12px); }
-.connection-card--centered { justify-content: center; }
-
 /* ===== Imagen ===== */
 .connection-image {
   display: block;
@@ -606,8 +579,6 @@ bee-synchronization-page .connection-screen {
   max-height: 100%;
   object-fit: contain;
 }
-.connection-card--media .connection-image { width: 100%; height: 100%; }
-
 .connection-illustration {
   flex: 0 1 clamp(140px, 26vh, 220px);
   min-height: 0;
