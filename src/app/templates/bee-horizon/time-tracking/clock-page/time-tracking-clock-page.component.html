@@ -1,1 +1,61 @@
-<!-- Vista independiente de Turno de trabajo. -->
+<section class="clock-page" *ngIf="canClockIn || canClockOut">
+  <bee-card hostClass="clock-page-card" [outlined]="true">
+    <header class="clock-page-heading">
+      <div>
+        <h1>Control Horario</h1>
+        <p>Gestiona tu jornada</p>
+      </div>
+    </header>
+
+    <div class="clock-page-divider" aria-hidden="true"></div>
+
+    <div class="clock-page-feedback clock-page-feedback--error" *ngIf="error" role="alert">{{ error }}</div>
+    <div class="clock-page-feedback clock-page-feedback--success" *ngIf="message" role="status">{{ message }}</div>
+
+    <div class="clock-page-loading" *ngIf="loading">Consultando el estado de tu jornada…</div>
+
+    <ng-container *ngIf="!loading">
+      <div class="clock-page-status"
+           [class.is-active]="!!session"
+           [class.is-paused]="session?.status === 'on_break'">
+        <span class="clock-page-status-dot" aria-hidden="true"></span>
+        {{ statusLabel }}
+      </div>
+
+      <p class="clock-page-entry" *ngIf="session">
+        Entrada registrada · {{ session.startedAt | date:'shortTime' }}
+      </p>
+
+      <div class="clock-page-action-area">
+        <div class="clock-page-icon-circle" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <circle cx="24" cy="24" r="17.5"></circle>
+            <path d="M24 13.5v11l7.5 4.5"></path>
+          </svg>
+        </div>
+
+        <button
+          type="button"
+          class="clock-page-action"
+          [class.is-finish]="actionDirection === 'out'"
+          [disabled]="busy || !actionAllowed || session?.status === 'on_break'"
+          (click)="clockAction.emit(actionDirection)">
+          {{ actionLabel }}
+        </button>
+
+        <p class="clock-page-note" *ngIf="session?.status === 'on_break'">
+          Tu jornada está en pausa. Reanuda la actividad desde el sistema que gestiona tus pausas antes de finalizar.
+        </p>
+        <p class="clock-page-note" *ngIf="!actionAllowed && session?.status !== 'on_break'">
+          Este dispositivo no tiene concedido el permiso necesario para esta acción.
+        </p>
+      </div>
+
+      <section class="clock-page-worked" aria-label="Tiempo trabajado">
+        <span>TIEMPO TRABAJADO</span>
+        <strong>{{ workedTime }}</strong>
+        <small>El tiempo se calcula a partir de los eventos confirmados por Bee Core.</small>
+      </section>
+    </ng-container>
+  </bee-card>
+</section>
