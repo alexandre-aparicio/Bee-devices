@@ -530,3 +530,5 @@ bee-synchronization-page .connection-screen {
 @media (orientation: portrait) and (max-height: 600px) {
   .connection-intro { display: none; }
 }
+
+@media(max-width:600px){.compact-home,.compact-page{width:calc(100% - 28px);padding-top:18px}.compact-welcome{padding:22px}}

@@ -76,7 +76,6 @@ export class BeeHorizonMenuComponent {
   @Input() canRead = false;
 
   @Output() menuOpenChange = new EventEmitter<boolean>();
-  @Output() homeSelected = new EventEmitter<void>();
   @Output() timeTrackingSelected = new EventEmitter<"clock" | "history">();
   @Output() supportRequested = new EventEmitter<void>();
 

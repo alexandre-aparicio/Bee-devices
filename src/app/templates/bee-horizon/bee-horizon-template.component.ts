@@ -60,7 +60,6 @@ import { BeeHorizonMenuComponent } from "./bee-horizon-menu.component";
       [canClockOut]="canClockOut"
       [canRead]="canRead"
       (menuOpenChange)="menuOpenChange.emit($event)"
-      (homeSelected)="selectHome()"
       (timeTrackingSelected)="openTimeTracking($event)"
       (supportRequested)="showSupportInformation()">
     </bee-horizon-menu>
