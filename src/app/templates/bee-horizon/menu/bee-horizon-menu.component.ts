@@ -33,6 +33,11 @@ export class BeeHorizonMenuComponent {
     return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
   }
 
+  get clockActionLabel(): string {
+    if (this.canClockIn && this.canClockOut) return "Empezar turno / Finalizar turno";
+    return this.canClockIn ? "Empezar turno" : "Finalizar turno";
+  }
+
   toggleControlMenu(): void {
     this.controlMenuExpanded = !this.controlMenuExpanded;
   }
