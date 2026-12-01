@@ -540,3 +540,7 @@ bee-compact-home{display:flex;flex:1 1 0;min-height:0;overflow:hidden}
 .compact-home-card-host .compact-home-card{display:flex!important;flex:1 1 0;min-height:0;width:100%;padding:20px!important;overflow:hidden}
 .compact-home-card-content{flex:1 1 0;min-height:0}
 .compact-page{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+/* The selected template host must participate in the viewport flex layout. */
+bee-device-template:has(.compact-active-layout),
+bee-compact-template:has(.compact-active-layout){display:flex;flex:1 1 0;min-height:0;width:100%}
