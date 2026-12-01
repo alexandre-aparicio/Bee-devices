@@ -13,15 +13,7 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
   standalone: true,
   imports: [CommonModule, FormsModule, TimeTrackingClockPageComponent],
   template: `
-    <section class="tt-shell" *ngIf="canAccess">
-      <header class="tt-heading">
-        <div><span class="tt-eyebrow">BEE PROJECTS · DISPOSITIVO</span><h2>Control Horario</h2><p>Gestiona tu jornada y consulta tus registros.</p></div>
-        <button type="button" class="tt-refresh" (click)="refresh()" [disabled]="loading || busy" aria-label="Actualizar">↻</button>
-      </header>
-
-      <div class="tt-feedback error" *ngIf="error" role="alert">{{ error }}</div>
-      <div class="tt-feedback success" *ngIf="message" role="status">{{ message }}</div>
-
+    <section class="tt-root" *ngIf="canAccess">
       <bee-horizon-time-tracking-clock-page
         *ngIf="view==='clock' && (canClockIn || canClockOut)"
         [session]="session"
