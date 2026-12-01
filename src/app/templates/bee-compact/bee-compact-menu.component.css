@@ -1,5 +1,19 @@
- .compact-menu-trigger{position:fixed;z-index:800;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border:0;border-radius:19px;background:linear-gradient(145deg,#7069ff,#514bd4);box-shadow:0 12px 30px #312c9c55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.compact-menu-trigger span{width:19px;height:2px;border-radius:3px;background:#fff}
- .compact-menu-backdrop{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;background:#11142b80;backdrop-filter:blur(5px)}.compact-menu-panel{position:relative;width:min(88%,440px);height:min(54vh,520px);min-height:340px;max-height:70vh;overflow:auto;margin:0 0 max(18px,env(safe-area-inset-bottom)) 16px;padding:58px 22px 24px;border-radius:24px;background:#fff;color:#303550;box-shadow:0 20px 70px #080a1f55;animation:compact-rise .34s ease both}
- .compact-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:12px;background:#f0efff;color:#5b55e8;font-size:25px}.compact-eyebrow,.compact-group>p{color:#9297aa;font-size:9px;letter-spacing:1.5px;font-weight:900}.compact-menu-item{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;margin:4px 0;padding:0 13px;border:0;border-radius:13px;background:transparent;color:#303550;text-align:left}.compact-menu-item.selected{background:#f0efff;color:#514bd4}.compact-menu-item b{margin-left:auto;color:#625bf6}.compact-group{margin-top:12px;padding-top:18px;border-top:1px solid #eceef5}.compact-caption{margin-top:35px;color:#9297aa;font-size:10px}
- @keyframes compact-rise{from{transform:translateY(100%);opacity:.3}to{transform:translateY(0);opacity:1}}
+.compact-menu-trigger{position:fixed;z-index:800;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border:0;border-radius:19px;background:linear-gradient(145deg,#7069ff,#514bd4);box-shadow:0 12px 30px #312c9c55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.compact-menu-trigger span{width:19px;height:2px;border-radius:3px;background:#fff}
+.compact-menu-backdrop{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;background:#11142b80;backdrop-filter:blur(5px)}
+.compact-menu-panel{position:relative;width:min(88%,440px);height:min(54vh,520px);min-height:340px;max-height:70vh;overflow:auto;margin:0 0 max(18px,env(safe-area-inset-bottom)) 16px;padding:18px 22px 24px;border-radius:24px;background:#fff;color:#303550;box-shadow:0 20px 70px #080a1f55;animation:compact-rise .34s ease both}
+.compact-menu-header{position:relative;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;min-height:42px;margin-bottom:26px}
+.compact-eyebrow{margin:0;text-align:center;color:#9297aa;font-size:9px;letter-spacing:1.5px;font-weight:900}
+.compact-home-button,.compact-close{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:12px;background:#f0efff;color:#5b55e8;font-size:23px}
+.compact-close{justify-self:end;font-size:25px}
+.compact-menu-navigation{display:flex;flex-direction:column;gap:8px}
+.compact-group{width:100%}
+.compact-menu-item{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;margin:0;padding:0 13px;border:0;border-radius:13px;background:transparent;color:#303550;text-align:left;font:inherit;font-size:14px}
+.compact-menu-item.selected{background:#f0efff;color:#514bd4}
+.compact-menu-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;color:#625bf6;font-size:19px}
+.compact-menu-chevron,.compact-submenu-item b{margin-left:auto;color:#625bf6;font-size:20px;font-weight:500;transition:transform .2s ease}
+.compact-menu-chevron.expanded{transform:rotate(90deg)}
+.compact-submenu{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px 35px;padding-left:13px;border-left:2px solid #ecebff}
+.compact-submenu-item{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#555b73;text-align:left;font:inherit;font-size:13px}
+.compact-submenu-item:active,.compact-submenu-item:hover{background:#f7f6ff;color:#514bd4}
+@keyframes compact-rise{from{transform:translateY(100%);opacity:.3}to{transform:translateY(0);opacity:1}}
 @media(max-width:600px){.compact-menu-panel{width:calc(100% - 24px);margin-left:12px;height:54vh}}
