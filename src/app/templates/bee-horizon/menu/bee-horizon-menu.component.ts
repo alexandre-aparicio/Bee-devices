@@ -20,6 +20,9 @@ export class BeeHorizonMenuComponent {
   @Input() canClockIn = false;
   @Input() canClockOut = false;
   @Input() canRead = false;
+  @Input() canManageIncidents = false;
+  @Input() canOpenSupport = false;
+  @Input() canLogout = false;
 
   @Output() menuOpenChange = new EventEmitter<boolean>();
   @Output() timeTrackingSelected = new EventEmitter<"clock" | "history">();
