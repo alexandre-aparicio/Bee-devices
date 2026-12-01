@@ -9,7 +9,6 @@ import { BeeHorizonIconComponent } from "../bee-horizon-icon.component";
   encapsulation: ViewEncapsulation.None,
   templateUrl: "./bee-horizon-menu.component.html",
   styleUrl: "./bee-horizon-menu.component.css",
-  templateUrl: "./bee-horizon-menu.component.html",
 })
 export class BeeHorizonMenuComponent {
   @Input() menuOpen = false;
