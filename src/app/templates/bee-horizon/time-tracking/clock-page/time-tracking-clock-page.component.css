@@ -17,7 +17,7 @@
   min-height: 0;
 }
 
-bee-card {
+.clock-page > bee-card {
   display: flex;
   flex: 1 1 0;
   width: 100%;
