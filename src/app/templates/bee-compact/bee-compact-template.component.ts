@@ -41,8 +41,7 @@ import { APP_VERSION } from "../../build-info";
    [requestedAt]="pendingRequestedAt"
    [checking]="checkingApproval"
    [error]="error"
-   (check)="approvalCheckRequested.emit()"
-   (help)="supportRequested.emit()">
+  >
  </bee-waiting-confirmation-page>
  <ng-container *ngSwitchCase="'active'">
    <header class="topbar">

@@ -42,8 +42,7 @@ import { WaitingConfirmationPageComponent } from "../../connection/waiting-confi
    [requestedAt]="pendingRequestedAt"
    [checking]="checkingApproval"
    [error]="error"
-   (check)="approvalCheckRequested.emit()"
-   (help)="supportRequested.emit()">
+  >
  </bee-waiting-confirmation-page>
  <ng-container *ngSwitchCase="'active'">
   <div class="horizon-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
