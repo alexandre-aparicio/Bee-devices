@@ -1,2 +1,176 @@
-.waiting-confirmation-page { min-height: 100%; display: flex; flex-direction: column; }
-.waiting-confirmation-page__content { flex: 1 1 auto; min-width: 0; }
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--connection-bg);
+  color: var(--connection-text);
+}
+
+.waiting-confirmation-page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.waiting-confirmation-page__content {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 10px calc(env(safe-area-inset-bottom) + var(--connection-screen-bottom));
+}
+
+.waiting-confirmation-page__content > bee-card {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  max-width: var(--connection-card-max-width);
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+}
+
+.waiting-confirmation-page__image,
+.waiting-confirmation-page__copy,
+.waiting-confirmation-page__status {
+  min-width: 0;
+  min-height: 0;
+}
+
+.waiting-confirmation-page__image {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.waiting-confirmation-page__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 520px;
+  object-fit: contain;
+}
+
+.waiting-confirmation-page__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8vh, 18px);
+  padding: 4px 2px;
+  text-align: center;
+}
+
+.waiting-confirmation-page__copy .connection-title {
+  margin: 0;
+}
+
+.waiting-confirmation-page__copy .connection-copy {
+  max-width: 470px;
+}
+
+.waiting-confirmation-page__status {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(8px, 1.6vh, 15px);
+  padding-top: 6px;
+}
+
+.waiting-confirmation-page__details {
+  display: grid;
+  gap: clamp(4px, .8vh, 8px);
+  padding: clamp(9px, 1.6vh, 15px) clamp(11px, 2.4vw, 18px);
+  border: 1px solid #d9dce2;
+  border-radius: 13px;
+  background: #fafbfc;
+  color: #596171;
+  font-size: var(--connection-copy-size);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.waiting-confirmation-page__details strong {
+  color: #171f30;
+  font-weight: 650;
+}
+
+.waiting-confirmation-page__status-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #596171;
+}
+
+.waiting-confirmation-page__status-line strong {
+  color: #c57b2f;
+}
+
+.waiting-confirmation-page__status-line svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-left: auto;
+  fill: none;
+  stroke: #cb853d;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.waiting-confirmation-page__status-dot {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: 50%;
+  background: #e58a37;
+  box-shadow: 0 0 0 4px #fbe9d8;
+}
+
+.waiting-confirmation-page__error {
+  margin: 0;
+  color: #c94c60;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.waiting-confirmation-page__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 24px;
+  color: #626a78;
+  font-size: var(--connection-copy-size);
+  text-align: center;
+}
+
+.waiting-confirmation-page__spinner {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 3px dotted #aab0bc;
+  border-radius: 50%;
+  animation: waiting-confirmation-spin 1.2s linear infinite;
+}
+
+@keyframes waiting-confirmation-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .waiting-confirmation-page__copy { gap: 7px; }
+  .waiting-confirmation-page__details { font-size: 13px; }
+  .waiting-confirmation-page__loading { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting-confirmation-page__spinner { animation: none; }
+}

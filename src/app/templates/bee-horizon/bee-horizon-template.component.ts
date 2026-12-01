@@ -6,12 +6,12 @@ import { DeviceTemplateBase } from "../device-template-base";
 import { APP_VERSION } from "../../build-info";
 import { ConnectionPageComponent } from "../../connection/connection-page/connection-page.component";
 import { SynchronizationPageComponent } from "../../connection/synchronization-page/synchronization-page.component";
-import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
+import { WaitingConfirmationPageComponent } from "../../connection/waiting-confirmation-page/waiting-confirmation-page.component";
 
 
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, SynchronizationPageComponent, BeePendingApprovalComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
  styleUrl: "./bee-horizon-template.css",
  template: `
  <ng-container [ngSwitch]="context.status">
@@ -36,19 +36,14 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
     (close)="pairingCloseRequested.emit()">
   </bee-synchronization-page>
  </ng-container>
- <bee-pending-approval
+ <bee-waiting-confirmation-page
    *ngSwitchCase="'pending'"
    [deviceName]="deviceName"
-   [userLabel]="pendingUserLabel"
-   [userEmail]="pendingUserEmail"
    [requestedAt]="pendingRequestedAt"
-   [deviceId]="context.pendingDeviceId"
    [checking]="checkingApproval"
    [error]="error"
-   (check)="approvalCheckRequested.emit()"
-   (back)="approvalCheckRequested.emit()"
-   (help)="supportRequested.emit()">
- </bee-pending-approval>
+  >
+ </bee-waiting-confirmation-page>
  <ng-container *ngSwitchCase="'active'">
   <div class="horizon-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)">
    <nav class="horizon-menu" aria-label="Menú principal" (click)="$event.stopPropagation()">

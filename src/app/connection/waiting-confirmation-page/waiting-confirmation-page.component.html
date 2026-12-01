@@ -1,6 +1,37 @@
-<main class="waiting-confirmation-page">
-  <bee-connection-header title="Bee Device" subtitle="Esperando confirmación"></bee-connection-header>
+<main class="waiting-confirmation-page" aria-label="Autorización del dispositivo">
+  <bee-connection-header title="Bee Device" subtitle="Vinculación"></bee-connection-header>
+
   <section class="waiting-confirmation-page__content">
-    <ng-content></ng-content>
+    <bee-card
+      layout="vertical"
+      [fill]="true"
+      hostClass="bee-ui-card--white bee-ui-card--three-sections">
+      <div bee-card-media class="waiting-confirmation-page__image">
+        <img src="assets/bee-cloud-sync.webp" alt="Bee Device comunicándose con Bee Core mientras espera autorización">
+      </div>
+
+      <div bee-card-content class="waiting-confirmation-page__copy">
+        <h2 class="connection-title">Esperando autorización</h2>
+        <p class="connection-copy">Tu solicitud de vinculación ha sido enviada con éxito a Bee Core. El administrador del sistema debe autorizar este dispositivo antes de que puedas comenzar a fichar y registrar tu jornada. Te notificaremos en cuanto esté aprobado.</p>
+      </div>
+
+      <div bee-card-actions class="waiting-confirmation-page__status">
+        <div class="waiting-confirmation-page__details">
+          <div class="waiting-confirmation-page__status-line">
+            <span class="waiting-confirmation-page__status-dot" aria-hidden="true"></span>
+            <span>Estado: <strong>Pendiente de aprobación</strong></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3l-2 3 2 3v3H7v-3l2-3-2-3zM7 21h10"/></svg>
+          </div>
+          <div>Dispositivo: <strong>{{ deviceName || "Bee Device" }}</strong></div>
+          <div>Solicitado: <strong>{{ requestedAt || "Hora no disponible" }}</strong></div>
+          <p *ngIf="error" class="waiting-confirmation-page__error" role="alert">{{ error }}</p>
+        </div>
+
+        <div class="waiting-confirmation-page__loading" role="status" aria-live="polite">
+          <span class="waiting-confirmation-page__spinner" aria-hidden="true"></span>
+          <span>{{ checking ? "Verificando credenciales..." : "Esperando autorización..." }}</span>
+        </div>
+      </div>
+    </bee-card>
   </section>
 </main>

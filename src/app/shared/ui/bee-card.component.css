@@ -11,3 +11,15 @@
 .bee-ui-card--connection.bee-ui-card--media { align-items:center; justify-content:center; padding:clamp(6px,1.2vh,12px); }
 .bee-ui-card--connection.bee-ui-card--centered { justify-content:center; }
 @media (orientation:portrait) and (max-height:700px) { .bee-ui-card--vertical { gap:9px; padding:12px; } .bee-ui-card--vertical.bee-ui-card--white { padding:12px; } }
+
+/* Three equal content areas for the shared full-height authorization card. */
+.bee-ui-card--three-sections {
+  display: grid !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 0 !important;
+  padding: var(--bee-ui-card-padding, 16px);
+}

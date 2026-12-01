@@ -4,13 +4,13 @@ import { TimeTrackingComponent } from "../../time-tracking.component";
 import { DeviceTemplateBase } from "../device-template-base";
 import { ConnectionPageComponent } from "../../connection/connection-page/connection-page.component";
 import { SynchronizationPageComponent } from "../../connection/synchronization-page/synchronization-page.component";
-import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
+import { WaitingConfirmationPageComponent } from "../../connection/waiting-confirmation-page/waiting-confirmation-page.component";
 
 import { APP_VERSION } from "../../build-info";
 
 
 @Component({
- selector:"bee-compact-template",standalone:true,imports: [CommonModule, TimeTrackingComponent, SynchronizationPageComponent, BeePendingApprovalComponent, ConnectionPageComponent],encapsulation:ViewEncapsulation.None,
+ selector:"bee-compact-template",standalone:true,imports: [CommonModule, TimeTrackingComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent],encapsulation:ViewEncapsulation.None,
  styleUrl: "./bee-compact-template.css",
  template:`
  <ng-container [ngSwitch]="context.status">
@@ -35,19 +35,14 @@ import { APP_VERSION } from "../../build-info";
     (close)="pairingCloseRequested.emit()">
   </bee-synchronization-page>
  </ng-container>
- <bee-pending-approval
+ <bee-waiting-confirmation-page
    *ngSwitchCase="'pending'"
    [deviceName]="deviceName"
-   [userLabel]="pendingUserLabel"
-   [userEmail]="pendingUserEmail"
    [requestedAt]="pendingRequestedAt"
-   [deviceId]="context.pendingDeviceId"
    [checking]="checkingApproval"
    [error]="error"
-   (check)="approvalCheckRequested.emit()"
-   (back)="approvalCheckRequested.emit()"
-   (help)="supportRequested.emit()">
- </bee-pending-approval>
+  >
+ </bee-waiting-confirmation-page>
  <ng-container *ngSwitchCase="'active'">
    <header class="topbar">
    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div class="brand-copy"><span>BEE PROJECTS</span><strong>Devices</strong></div></div>
