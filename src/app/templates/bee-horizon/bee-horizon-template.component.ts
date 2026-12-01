@@ -5,13 +5,13 @@ import { BeeHorizonIconComponent } from "./bee-horizon-icon.component";
 import { DeviceTemplateBase } from "../device-template-base";
 import { APP_VERSION } from "../../build-info";
 import { ConnectionPageComponent } from "../../connection/connection-page/connection-page.component";
-import { BeePairingDialogComponent } from "../../pairing/bee-pairing-dialog.component";
+import { SynchronizationPageComponent } from "../../connection/synchronization-page/synchronization-page.component";
 import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.component";
 
 
 
 @Component({
- selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, BeePairingDialogComponent, BeePendingApprovalComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
+ selector: "bee-horizon-template", standalone: true, imports: [CommonModule, TimeTrackingComponent, BeeHorizonIconComponent, SynchronizationPageComponent, BeePendingApprovalComponent, ConnectionPageComponent], encapsulation: ViewEncapsulation.None,
  styleUrl: "./bee-horizon-template.css",
  template: `
  <ng-container [ngSwitch]="context.status">
@@ -22,16 +22,19 @@ import { BeePendingApprovalComponent } from "../../pairing/bee-pending-approval.
     (supportRequested)="supportRequested.emit()">
   </bee-connection-page>
 
-  <bee-pairing-dialog
+  <bee-synchronization-page
     *ngIf="pairingOpen"
-    [deviceName]="deviceName" [apiUrl]="apiUrl" [busy]="busy" [error]="error"
+    [deviceName]="deviceName"
+    [apiUrl]="apiUrl"
+    [busy]="busy"
+    [error]="error"
     (deviceNameChange)="deviceNameChange.emit($event)"
     (apiUrlChange)="apiUrlChange.emit($event)"
     (apiUrlCommit)="apiUrlCommit.emit()"
     (scan)="scanRequested.emit()"
     (help)="supportRequested.emit()"
     (close)="pairingCloseRequested.emit()">
-  </bee-pairing-dialog>
+  </bee-synchronization-page>
  </ng-container>
  <bee-pending-approval
    *ngSwitchCase="'pending'"
