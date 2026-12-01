@@ -84,7 +84,7 @@ export class BeeHorizonMenuComponent {
   get ownerInitials(): string {
     const name = this.ownerName?.trim() || "";
     if (!name) return "??";
-    return name.split(/\\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
+    return name.split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
   }
 
   toggleControlMenu(): void {
