@@ -285,3 +285,71 @@ bee-connection-screen.linking-flow-screen {
   justify-content: center;
   margin-top: 0;
 }
+
+/* Connection layout: preserve the full-height chain across Angular component hosts. */
+.app-shell:has(.linking-flow-screen) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-shell:has(.linking-flow-screen) > bee-device-template,
+.app-shell:has(.linking-flow-screen) bee-device-template > bee-horizon-template,
+.app-shell:has(.linking-flow-screen) bee-device-template > bee-compact-template {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.app-shell:has(.linking-flow-screen) bee-connection-screen.linking-flow-screen {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.app-shell:has(.linking-flow-screen) .connection-screen {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+.app-shell:has(.linking-flow-screen) .connection-screen__content {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.app-shell:has(.linking-flow-screen) bee-connection-header {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.app-shell:has(.linking-flow-screen) .connection-screen__content > bee-card {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--connection-card-max-width);
+  margin-inline: auto;
+}
+
+.app-shell:has(.linking-flow-screen) .connection-screen {
+  --connection-screen-offset: 0px;
+}
+
