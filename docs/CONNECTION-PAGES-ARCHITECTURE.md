@@ -31,9 +31,18 @@ Bee Horizon and Bee Compact select the page and supply template-specific present
 - The existing `BeeConnectionScreenComponent`, its header/action behavior, card components, CSS classes and template-specific styling remain in use. The pairing dialog and its API/QR event wiring remain in the template/application flow.
 - `AppComponent` remains responsible for pairing state and API/session orchestration.
 
-### Synchronization and Waiting Confirmation — pending
+### Synchronization — migrated
 
-Their page files currently establish the target structure only. Their existing runtime components and behavior have not yet been migrated.
+- The former inline pairing dialog markup has been moved into `synchronization-page.component.html`.
+- Its own TypeScript file owns only the local API-field editing state; API configuration, QR scanning, pairing and session orchestration remain in `AppComponent`.
+- The page emits the existing device-name, API URL, commit, scan, help and close events.
+- Both Bee Horizon and Bee Compact mount the same `bee-synchronization-page` component.
+- The two white cards reuse the existing `connection-card`, `connection-card--main` and `connection-card--media` styles. Their flex distribution is 4:1 (four fifths for the form/text card and one fifth for the image card).
+- The existing image asset `assets/phone-bee-signal.webp`, header close action, form fields, HTTPS indicator, QR CTA and error message are retained.
+
+### Waiting Confirmation — pending
+
+Its page files currently establish the target structure only. The existing runtime component and behavior have not yet been migrated.
 
 ## Stylesheets
 
