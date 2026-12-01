@@ -52,6 +52,17 @@ bee-root { display:block; min-height:100vh; }
   :root { --connection-control-height: 44px; --connection-field-gap: 8px; --connection-block-gap: 8px; --connection-card-padding: 12px; --connection-copy-size: 14px; }
 }
 
+/* Shared page layout: use on page roots, never on the shared card itself. */
+.bee-page-container {
+  box-sizing: border-box;
+  width: min(690px, calc(100% - 32px));
+  max-width: 100%;
+  margin-inline: auto;
+}
+@media (max-width: 600px) {
+  .bee-page-container { width: calc(100% - 28px); }
+}
+
 /* Bee UI Kit: estructura compartida; cada template personaliza estos tokens. */
 :root {
   --bee-ui-primary: #625bf6;
