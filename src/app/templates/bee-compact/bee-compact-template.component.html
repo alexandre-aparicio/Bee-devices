@@ -1,0 +1,44 @@
+<ng-container [ngSwitch]="context.status">
+  <ng-container *ngSwitchCase="'unpaired'">
+    <bee-connection-page [busy]="busy" (pairingRequested)="pairingRequested.emit()" (supportRequested)="supportRequested.emit()"></bee-connection-page>
+    <bee-synchronization-page
+      *ngIf="pairingOpen"
+      [deviceName]="deviceName" [apiUrl]="apiUrl" [busy]="busy" [error]="error"
+      (deviceNameChange)="deviceNameChange.emit($event)" (apiUrlChange)="apiUrlChange.emit($event)"
+      (apiUrlCommit)="apiUrlCommit.emit()" (scan)="scanRequested.emit()"
+      (help)="supportRequested.emit()" (close)="pairingCloseRequested.emit()">
+    </bee-synchronization-page>
+  </ng-container>
+
+  <bee-waiting-confirmation-page
+    *ngSwitchCase="'pending'" [deviceName]="deviceName" [requestedAt]="pendingRequestedAt"
+    [checking]="checkingApproval" [error]="error">
+  </bee-waiting-confirmation-page>
+
+  <ng-container *ngSwitchCase="'active'">
+    <div class="compact-active-layout">
+      <bee-compact-header></bee-compact-header>
+      <bee-compact-menu
+        [menuOpen]="menuOpen" [busy]="busy" [activeSection]="activeSection"
+        [canShowTimeTracking]="canShowTimeTracking" [canClockIn]="canClockIn"
+        [canClockOut]="canClockOut" [canRead]="canRead"
+        (menuOpenChange)="menuOpenChange.emit($event)" (homeSelected)="selectHome()"
+        (timeTrackingSelected)="openTimeTracking($event)" (refreshRequested)="requestRefresh()">
+      </bee-compact-menu>
+
+      <bee-compact-home
+        *ngIf="activeSection === 'home'"
+        [ownerName]="context.ownerSummary?.name || 'Desconocido'"
+        [deviceName]="context.device?.name || deviceName">
+      </bee-compact-home>
+
+      <main class="compact-page" *ngIf="activeSection === 'time-tracking' && canShowTimeTracking">
+        <button type="button" (click)="selectHome()">← Volver al inicio</button>
+        <bee-time-tracking [initialView]="timeTrackingView" [capabilities]="context.capabilities"></bee-time-tracking>
+      </main>
+      <footer class="app-version-footer" *ngIf="activeSection === 'time-tracking'">
+        <span>Bee Devices</span><span>v{{appVersion}}</span>
+      </footer>
+    </div>
+  </ng-container>
+</ng-container>
