@@ -10,12 +10,12 @@
   min-width: 0;
 }
 
-bee-card.clock-page-card {
+bee-card .clock-page-card {
   display: block;
   width: 100%;
 }
 
-.clock-page-card .bee-ui-card {
+.clock-page-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
