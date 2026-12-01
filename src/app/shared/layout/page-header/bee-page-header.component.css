@@ -43,38 +43,16 @@ bee-page-header .bee-header-base {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 7px;
-  color: #161b26;
-  font-size: 20px;
-  font-weight: 750;
-  letter-spacing: -.65px;
-  white-space: nowrap;
+  width: 100%;
+  height: 100%;
 }
 
-.bee-page-header__brand svg {
-  width: 29px;
-  height: 34px;
-  color: #151b27;
-}
-
-.bee-page-header__settings {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #f0effb;
-  color: #625bb1;
-}
-
-.bee-page-header__settings svg {
-  width: 25px;
-  height: 25px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.bee-page-header__brand img {
+  display: block;
+  width: auto;
+  max-width: min(190px, 60vw);
+  height: 42px;
+  object-fit: contain;
 }
 
 @media (max-width: 430px) {
