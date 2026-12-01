@@ -719,3 +719,48 @@ bee-card.bee-home-card-host {
   .bee-home-copy h2 { font-size: 18px; }
   .bee-home-copy p { font-size: 12px; }
 }
+
+
+/* Horizon time tracking page: same horizontal margins as Home, full-height card. */
+.horizon-tracking {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: min(760px, 100%);
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 18px 18px max(12px, env(safe-area-inset-bottom));
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #f1f2f4;
+}
+
+.horizon-tracking bee-time-tracking,
+.horizon-tracking .tt-root,
+.horizon-tracking bee-horizon-time-tracking-clock-page {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.horizon-tracking .tt-root {
+  flex: 1 1 0;
+}
+
+.horizon-tracking bee-horizon-time-tracking-clock-page {
+  flex: 1 1 0;
+}
+
+@media (max-width: 600px) {
+  .horizon-tracking {
+    padding-right: 18px;
+    padding-left: 18px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}

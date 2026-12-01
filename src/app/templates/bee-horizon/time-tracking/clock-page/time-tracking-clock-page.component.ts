@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, Output, ViewEncapsulation } from "@angular/core";
 import { BeeCardComponent } from "../../../../shared/ui/bee-card.component";
 
 export type TimeTrackingClockSession = {
@@ -13,6 +13,7 @@ export type TimeTrackingClockSession = {
   imports: [CommonModule, BeeCardComponent],
   templateUrl: "./time-tracking-clock-page.component.html",
   styleUrl: "./time-tracking-clock-page.component.css",
+  encapsulation: ViewEncapsulation.None,
 })
 export class TimeTrackingClockPageComponent {
   @Input() session: TimeTrackingClockSession | null = null;
@@ -22,17 +23,19 @@ export class TimeTrackingClockPageComponent {
   @Input() canClockOut = false;
   @Input() workedTime = "00 h 00 min";
   @Input() error = "";
-  @Input() message = "";
 
   @Output() clockAction = new EventEmitter<"in" | "out">();
 
-  get actionLabel(): string {
-    if (this.busy) return "Registrando…";
-    return this.session ? "Finalizar Jornada" : "Empezar Jornada";
+  get isActive(): boolean {
+    return !!this.session && this.session.status !== "closed";
+  }
+
+  get actionText(): string {
+    return this.isActive ? "Finalizar Jornada" : "Empezar Jornada";
   }
 
   get actionDirection(): "in" | "out" {
-    return this.session ? "out" : "in";
+    return this.isActive ? "out" : "in";
   }
 
   get actionAllowed(): boolean {
@@ -40,7 +43,6 @@ export class TimeTrackingClockPageComponent {
   }
 
   get statusLabel(): string {
-    if (this.session?.status === "on_break") return "Jornada en pausa";
-    return this.session ? "Jornada Iniciada" : "Jornada Finalizada";
+    return this.isActive ? "Jornada Iniciada" : "Jornada Finalizada";
   }
 }

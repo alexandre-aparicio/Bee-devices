@@ -23,7 +23,6 @@ type Correction = { id: string; sessionId: string; eventType: "clock_in" | "cloc
         [canClockOut]="canClockOut"
         [workedTime]="workedTime"
         [error]="error"
-        [message]="message"
         (clockAction)="clock($event)">
       </bee-horizon-time-tracking-clock-page>
 
@@ -166,7 +165,6 @@ export class TimeTrackingComponent implements OnInit, OnChanges, OnDestroy {
       const route = direction === "in" ? "clock-in" : "clock-out";
       await this.request("/time-tracking-connected/device/" + route, "POST", { operationId: this.pendingOperationId });
       this.pendingOperationId = "";
-      this.message = direction === "in" ? "Jornada iniciada correctamente." : "Jornada finalizada correctamente.";
       await this.loadStatus();
       if (direction === "out") await this.loadHistory();
     } catch (error) {

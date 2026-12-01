@@ -1,32 +1,48 @@
 :host {
-  display: block;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
+  min-height: 0;
   color: #202642;
 }
 
 .clock-page {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
+  min-height: 0;
 }
 
-bee-card .clock-page-card {
-  display: block;
+.clock-page > bee-card {
+  display: flex;
+  flex: 1 1 0;
   width: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .clock-page-card {
-  display: flex;
+  box-sizing: border-box;
+  display: flex !important;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: clamp(18px, 3vw, 28px);
-  border-radius: 22px !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(16px, 3vh, 28px);
+  border-radius: 24px !important;
   background: #fff;
   overflow: hidden;
 }
 
 .clock-page-heading {
+  flex: 0 0 auto;
   padding: 2px 2px 17px;
 }
 
@@ -53,6 +69,7 @@ bee-card .clock-page-card {
 }
 
 .clock-page-feedback {
+  flex: 0 0 auto;
   margin-top: 13px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -60,9 +77,9 @@ bee-card .clock-page-card {
   line-height: 1.45;
 }
 .clock-page-feedback--error { color: #a52e42; background: #fff1f2; }
-.clock-page-feedback--success { color: #197653; background: #edf9f3; }
 
 .clock-page-loading {
+  margin: auto;
   padding: 34px 12px;
   color: #858ba1;
   text-align: center;
@@ -71,6 +88,7 @@ bee-card .clock-page-card {
 
 .clock-page-status {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   align-self: center;
   gap: 8px;
@@ -101,6 +119,7 @@ bee-card .clock-page-card {
 }
 
 .clock-page-entry {
+  flex: 0 0 auto;
   margin: 10px 0 0;
   color: #858ba1;
   text-align: center;
@@ -109,54 +128,57 @@ bee-card .clock-page-card {
 
 .clock-page-action-area {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
-  padding: 25px 0 24px;
+  padding: clamp(16px, 3vh, 25px) 0;
 }
 
 .clock-page-icon-circle {
   display: grid;
   place-items: center;
-  width: clamp(108px, 27vw, 138px);
+  width: clamp(164px, 38vw, 190px);
   aspect-ratio: 1;
-  border: 7px solid #fff;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 8px solid #fff;
   border-radius: 50%;
   background: linear-gradient(145deg, #7774fa, #514bd4);
   box-shadow: 0 13px 30px #5b56df25, 0 0 0 1px #e9e8f4;
-}
-.clock-page-icon-circle svg {
-  width: 42%;
-  height: 42%;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.clock-page-action {
-  min-width: 190px;
-  min-height: 46px;
-  margin-top: 17px;
-  padding: 11px 22px;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(110deg, #7774fa, #514bd4);
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 750;
   cursor: pointer;
-  box-shadow: 0 7px 17px #5b56df28;
+  transition: transform .16s ease, box-shadow .16s ease;
 }
-.clock-page-action.is-finish {
-  background: linear-gradient(110deg, #f27b88, #d94358);
-  box-shadow: 0 7px 17px #d9435828;
+.clock-page-icon-circle.is-finish {
+  background: linear-gradient(145deg, #f27b88, #d94358);
+  box-shadow: 0 13px 30px #d9435825, 0 0 0 1px #f4dfe3;
 }
-.clock-page-action:disabled {
+.clock-page-icon-circle:not(:disabled):active {
+  transform: scale(.96);
+}
+.clock-page-icon-circle:focus-visible {
+  outline: 3px solid #625bf6;
+  outline-offset: 4px;
+}
+.clock-page-icon-circle:disabled {
   opacity: .48;
   cursor: not-allowed;
   box-shadow: none;
+}
+.clock-page-icon-circle svg {
+  display: block;
+  width: 38%;
+  height: 38%;
+  fill: #fff;
+  stroke: none;
+}
+
+.clock-page-action-label {
+  margin: 13px 0 0;
+  color: #858ba1;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 
 .clock-page-note {
@@ -170,9 +192,11 @@ bee-card .clock-page-card {
 
 .clock-page-worked {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   gap: 7px;
+  width: 100%;
   margin-top: auto;
   padding: 18px 14px 15px;
   border: 1px solid #eeedf7;
@@ -200,9 +224,16 @@ bee-card .clock-page-card {
 }
 
 @media (max-width: 600px) {
-  .clock-page-card .bee-ui-card {
-    padding: 16px 13px;
-    border-radius: 19px !important;
-  }
-  .clock-page-action-area { padding: 21px 0; }
+  .clock-page-card { padding: 16px 13px; }
+  .clock-page-action-area { padding: 16px 0; }
+  .clock-page-icon-circle { width: clamp(150px, 42vw, 176px); }
+  .clock-page-worked { padding: 15px 12px 13px; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .clock-page-status { margin-top: 12px; }
+  .clock-page-action-area { padding: 10px 0; }
+  .clock-page-icon-circle { width: 132px; }
+  .clock-page-worked { gap: 4px; padding: 9px 12px; }
+  .clock-page-worked strong { font-size: 25px; }
 }
