@@ -7,10 +7,11 @@ import { SynchronizationPageComponent } from "../../connection/synchronization-p
 import { WaitingConfirmationPageComponent } from "../../connection/waiting-confirmation-page/waiting-confirmation-page.component";
 
 import { APP_VERSION } from "../../build-info";
+import { BeeCompactMenuComponent } from "./bee-compact-menu.component";
 
 
 @Component({
- selector:"bee-compact-template",standalone:true,imports: [CommonModule, TimeTrackingComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent],encapsulation:ViewEncapsulation.None,
+ selector:"bee-compact-template",standalone:true,imports: [CommonModule, TimeTrackingComponent, BeeCompactMenuComponent, SynchronizationPageComponent, WaitingConfirmationPageComponent, ConnectionPageComponent],encapsulation:ViewEncapsulation.None,
  styleUrl: "./bee-compact-template.css",
  template:`
  <ng-container [ngSwitch]="context.status">
@@ -48,15 +49,19 @@ import { APP_VERSION } from "../../build-info";
    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div class="brand-copy"><span>BEE PROJECTS</span><strong>Devices</strong></div></div>
    <div class="connection-state connected"><i></i> SINCRONIZADO</div>
   </header>
- <button class="compact-menu-trigger" type="button" (click)="menuOpenChange.emit(true)" aria-label="Abrir menú"><span></span><span></span><span></span></button>
-  <div class="compact-menu-backdrop" *ngIf="menuOpen" (click)="menuOpenChange.emit(false)"><nav class="compact-menu-panel" aria-label="Menú principal" (click)="$event.stopPropagation()">
-   <button class="compact-close" type="button" (click)="menuOpenChange.emit(false)" aria-label="Cerrar menú">×</button><p class="compact-eyebrow">BEE DEVICES · MENÚ</p>
-   <button class="compact-menu-item" type="button" [class.selected]="activeSection === 'home'" (click)="selectHome()">⌂ <span>Inicio</span><b>›</b></button>
-   <div class="compact-group" *ngIf="canShowTimeTracking"><p>CONTROL HORARIO</p>
-    <button class="compact-menu-item" *ngIf="canClockIn || canClockOut" type="button" (click)="openTimeTracking('clock')">◷ <span>Entrada / Salida</span><b>›</b></button>
-    <button class="compact-menu-item" *ngIf="canRead" type="button" (click)="openTimeTracking('history')">▤ <span>Jornadas</span><b>›</b></button>
-   </div><button class="compact-menu-item" type="button" (click)="requestRefresh()" [disabled]="busy">↻ <span>Actualizar dispositivo</span><b>›</b></button><div class="compact-caption">Sesión sincronizada · Bee Core</div>
-  </nav></div>
+ <bee-compact-menu
+    [menuOpen]="menuOpen"
+    [busy]="busy"
+    [activeSection]="activeSection"
+    [canShowTimeTracking]="canShowTimeTracking"
+    [canClockIn]="canClockIn"
+    [canClockOut]="canClockOut"
+    [canRead]="canRead"
+    (menuOpenChange)="menuOpenChange.emit($event)"
+    (homeSelected)="selectHome()"
+    (timeTrackingSelected)="openTimeTracking($event)"
+    (refreshRequested)="requestRefresh()">
+  </bee-compact-menu>
   <main class="compact-home" *ngIf="activeSection === 'home'">
    <section class="compact-welcome"><p>ESPACIO DE TRABAJO</p><h1>Hola, <em>{{context.device?.name || deviceName}}</em></h1><div>Tu dispositivo está sincronizado y listo para trabajar.</div><span>● CONECTADO A BEE CORE</span></section>
    <section class="compact-actions">
