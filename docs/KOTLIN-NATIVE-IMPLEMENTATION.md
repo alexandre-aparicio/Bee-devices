@@ -17,7 +17,9 @@ La primera entrega incorpora infraestructura Android, transporte seguro, almacen
 - Almacén cifrado AES-256-GCM con clave no exportable de Android Keystore.
 - Registro de templates con fallback Bee Horizon y cobertura de Connection, Pending y Active para Bee Horizon y Bee Compact.
 - Pairing QR `bee-device://pair` con validación estricta (un solo parámetro token, sin fragmentos ni parámetros adicionales), intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.
-- Coordinador nativo que conserva Pending hasta que Bee Core autoriza, obtiene el perfil activo y sus capacidades/permisos, aplica el template informado por servidor y envía heartbeat cada 60 segundos mientras la app permanece activa.\n- Compose: pantallas Connection, Sincronización/QR y Pending con los WebP originales reutilizados desde `src/assets`; escáner QR de Google Play Services sin permisos de cámara directos; API editable solo cuando no hay sesión.\n- `BeeTemplateEngine` resuelve Bee Horizon y Bee Compact y delega el estado visual mediante slots; recibe solo datos de runtime y callbacks.
+- Coordinador nativo que conserva Pending hasta que Bee Core autoriza, obtiene el perfil activo y sus capacidades/permisos, aplica el template informado por servidor y envía heartbeat cada 60 segundos mientras la app permanece activa.
+- Compose: pantallas Connection, Sincronización/QR y Pending con los WebP originales reutilizados desde `src/assets`; escáner QR de Google Play Services sin permisos de cámara directos; API editable solo cuando no hay sesión.
+- `BeeTemplateEngine` resuelve Bee Horizon y Bee Compact y delega el estado visual mediante slots; recibe solo datos de runtime y callbacks.
 
 ## Contratos identificados e implementados
 
@@ -38,7 +40,8 @@ Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el tem
 - Fallback de template, aliases históricos (`menu-top`/`menu-bottom`), composición y cobertura de estados.
 - Serialización de sesión rotativa.
 - Pairing QR válido/inválido, parámetros duplicados/adicionales, fragmentos, codificación inválida y signo `+` literal.
-- Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.\n- Resolución del motor Compose para Bee Horizon, Bee Compact, alias histórico y fallback.
+- Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.
+- Resolución del motor Compose para Bee Horizon, Bee Compact, alias histórico y fallback.
 - Intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
 
 ## Pendiente
