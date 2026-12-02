@@ -23,7 +23,7 @@ data class BeeTimeTrackingSession(
     val events: List<BeeTimeTrackingEvent>
 ) {
     val isActive: Boolean
-        get() = endedAt == null && status.lowercase() !in setOf("closed", "completed", "cancelled", "canceled")
+        get() = endedAt == null && status.lowercase() in setOf("working", "on_break")
 }
 
 data class BeeTimeTrackingCorrection(
@@ -52,7 +52,8 @@ data class BeeTimeTrackingState(
     val busy: Boolean = false,
     val error: String = "",
     val message: String = "",
-    val pendingOperationId: String = ""
+    val pendingOperationId: String = "",
+    val pendingOperationDirection: String = ""
 )
 
 /** Time Tracking state/actions; all requests pass through the capability-gated device coordinator. */
@@ -84,8 +85,19 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
             publish(mutableState.value.copy(error = "Bee Core no ha concedido el permiso necesario para esta acción."))
             return
         }
-        val operationId = mutableState.value.pendingOperationId.ifBlank { UUID.randomUUID().toString() }
-        publish(mutableState.value.copy(busy = true, error = "", message = "", pendingOperationId = operationId))
+        val current = mutableState.value
+        // Reuse an id only when retrying the same action after an uncertain network result.
+        // Clock-in and clock-out are different operations and must never share an id.
+        val operationId = if (current.pendingOperationDirection == direction &&
+            current.pendingOperationId.isNotBlank()) current.pendingOperationId
+            else UUID.randomUUID().toString()
+        publish(current.copy(
+            busy = true,
+            error = "",
+            message = "",
+            pendingOperationId = operationId,
+            pendingOperationDirection = direction
+        ))
         try {
             val route = if (direction == "in") "clock-in" else "clock-out"
             device.requestTimeTracking(
@@ -93,13 +105,17 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
                 method = "POST",
                 body = JSONObject().put("operationId", operationId)
             )
-            publish(mutableState.value.copy(pendingOperationId = ""))
+            publish(mutableState.value.copy(pendingOperationId = "", pendingOperationDirection = ""))
             loadStatus()
             if (direction == "out" && canRead()) loadHistory()
         } catch (error: Exception) {
             val message = messageOf(error)
             loadStatus()
-            publish(mutableState.value.copy(error = message, pendingOperationId = operationId))
+            publish(mutableState.value.copy(
+                error = message,
+                pendingOperationId = operationId,
+                pendingOperationDirection = direction
+            ))
         } finally {
             publish(mutableState.value.copy(busy = false))
         }
