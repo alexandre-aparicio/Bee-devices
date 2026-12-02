@@ -89,7 +89,9 @@ internal fun extractBeePairingToken(payload: String): String {
         rawToken.replace("+", "%2B"),
         StandardCharsets.UTF_8.name()
     )
-    require(token.isNotBlank()) { "El QR no contiene el token de vinculación." }
+    require(token.isNotBlank() && token.length <= 4096 && token.none { it.isISOControl() }) {
+        "El QR no contiene un token de vinculación válido."
+    }
     return token
 }
 
