@@ -138,7 +138,7 @@ class BeeDeviceSessionManager(
             .ifBlank { result.optString("deviceCredential") }
         val deviceId = result.optString("deviceId")
         require(
-            deviceId.isNotBlank() && deviceId.length <= 128 && deviceId.none { it.isISOControl() } &&
+            deviceId.isNotBlank() && deviceId != "null" && deviceId.length <= 128 && deviceId.none { it.isISOControl() } &&
                 pairingSecret.length in 40..4096 && pairingSecret.none { it.isISOControl() }
         ) {
             "Bee Core devolvió una respuesta de emparejamiento incompleta o no válida."
@@ -169,7 +169,7 @@ class BeeDeviceSessionManager(
             val raw = store.read() ?: return null
             BeeDeviceSession.fromJson(raw).also { candidate ->
                 require(
-                    candidate.deviceId.isNotBlank() && candidate.deviceId.length <= 128 &&
+                    candidate.deviceId.isNotBlank() && candidate.deviceId != "null" && candidate.deviceId.length <= 128 &&
                         candidate.deviceId.none { it.isISOControl() } &&
                         candidate.pairingSecret.length in 40..4096 &&
                         candidate.pairingSecret.none { it.isISOControl() }
@@ -376,9 +376,9 @@ class BeeDeviceSessionManager(
         val refreshToken = response.optString("refreshToken")
         val refreshExpiry = response.optString("refreshTokenExpiresAt")
         require(
-            accessToken.isNotBlank() && accessToken.length <= 8192 &&
+            accessToken.isNotBlank() && accessToken != "null" && accessToken.length <= 8192 &&
                 accessToken.none { it.isISOControl() } &&
-                refreshToken.isNotBlank() && refreshToken.length <= 8192 &&
+                refreshToken.isNotBlank() && refreshToken != "null" && refreshToken.length <= 8192 &&
                 refreshToken.none { it.isISOControl() } &&
                 expiresAfter(accessExpiry, 0L) && expiresAfter(refreshExpiry, 0L)
         ) {
