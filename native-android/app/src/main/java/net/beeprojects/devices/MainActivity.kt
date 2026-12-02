@@ -45,7 +45,6 @@ class MainActivity : ComponentActivity() {
                 onScan = ::scanAndPair,
                 onApiUrlCommit = ::updateApiUrl,
                 onSupport = { scanError = "Para recibir asistencia, contacta con el administrador de tu organización." },
-                onRefresh = { lifecycleScope.launch { coordinator.refresh() } },
                 timeTracking = timeTracking
             )
         }
