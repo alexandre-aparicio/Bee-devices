@@ -153,16 +153,32 @@ class BeeDeviceCoordinator(
         }
         val requiredCapability = when {
             path == "/time-tracking-connected/device/status" -> {
+                require(method == "GET") { "Método no permitido para consultar el estado de fichaje." }
                 if (mutableState.value.grantedCapabilities.none {
                     it == "time-tracking-connected.clock-in" || it == "time-tracking-connected.clock-out"
                 }) throw SecurityException("No tienes permiso para consultar el estado de fichaje.")
                 null
             }
-            path == "/time-tracking-connected/device/clock-in" -> "time-tracking-connected.clock-in"
-            path == "/time-tracking-connected/device/clock-out" -> "time-tracking-connected.clock-out"
-            path == "/time-tracking-connected/device/sessions" ||
-                path.matches(Regex("/time-tracking-connected/device/sessions/[A-Za-z0-9_-]{1,128}")) ||
-                path == "/time-tracking-connected/device/corrections" -> "time-tracking-connected.records.read"
+            path == "/time-tracking-connected/device/clock-in" -> {
+                require(method == "POST") { "Método no permitido para registrar la entrada." }
+                "time-tracking-connected.clock-in"
+            }
+            path == "/time-tracking-connected/device/clock-out" -> {
+                require(method == "POST") { "Método no permitido para registrar la salida." }
+                "time-tracking-connected.clock-out"
+            }
+            path == "/time-tracking-connected/device/sessions" -> {
+                require(method == "GET") { "Método no permitido para consultar jornadas." }
+                "time-tracking-connected.records.read"
+            }
+            path.matches(Regex("/time-tracking-connected/device/sessions/[A-Za-z0-9_-]{1,128}")) -> {
+                require(method == "GET") { "Método no permitido para consultar el detalle." }
+                "time-tracking-connected.records.read"
+            }
+            path == "/time-tracking-connected/device/corrections" -> {
+                require(method == "GET" || method == "POST") { "Método no permitido para solicitudes de modificación." }
+                "time-tracking-connected.records.read"
+            }
             else -> throw IllegalArgumentException("La ruta no pertenece al conector de Control Horario.")
         }
         if (requiredCapability != null && !mutableState.value.grantedCapabilities.contains(requiredCapability)) {
