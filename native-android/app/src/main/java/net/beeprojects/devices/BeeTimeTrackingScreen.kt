@@ -168,8 +168,7 @@ private fun BeeTimeTrackingClock(
     onClock: (String) -> Unit
 ) {
     val session = state.session
-    val active = session != null && session.endedAt == null &&
-        session.status.lowercase() !in setOf("closed", "completed", "cancelled", "canceled")
+    val active = session?.isActive == true
     val direction = if (active) "out" else "in"
     val canClockIn = capabilities.contains("time-tracking-connected.clock-in")
     val canClockOut = capabilities.contains("time-tracking-connected.clock-out")
