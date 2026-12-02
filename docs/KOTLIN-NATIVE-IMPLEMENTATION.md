@@ -4,7 +4,7 @@
 
 Se incorpora un proyecto Android independiente en `native-android/`, con el identificador de aplicación existente `net.beeprojects.devices`. Angular/Capacitor continúa intacto mientras se desarrolla y valida el reemplazo nativo.
 
-La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y registro de templates con metadatos compatibles con Bee Horizon/Bee Compact. La segunda añade el gestor Kotlin de pairing, intercambio y renovación de sesiones rotativas, con IDs idempotentes persistidos antes de las peticiones y exclusión mutua para evitar intercambios concurrentes. La shell Compose sigue siendo provisional: no se afirma paridad funcional ni visual.
+La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y registro de templates con metadatos compatibles con Bee Horizon/Bee Compact. La segunda añade el gestor Kotlin de pairing, intercambio y renovación de sesiones rotativas, con IDs idempotentes persistidos antes de las peticiones y exclusión mutua para evitar intercambios concurrentes. La tercera incorpora un coordinador nativo para restauración, aprobación, carga del perfil, capacidades, permisos, selección de template y heartbeat. La shell Compose sigue siendo provisional: no se afirma paridad funcional ni visual.
 
 ## Seguridad de la base nativa
 
@@ -16,7 +16,7 @@ La primera entrega incorpora infraestructura Android, transporte seguro, almacen
 - Rutas API relativas; se rechazan URL absolutas, query, fragmentos y traversal.
 - Almacén cifrado AES-256-GCM con clave no exportable de Android Keystore.
 - Registro de templates con fallback Bee Horizon y cobertura de Connection, Pending y Active para Bee Horizon y Bee Compact.
-- Pairing QR `bee-device://pair`, intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.
+- Pairing QR `bee-device://pair` con validación estricta (un solo parámetro token, sin fragmentos ni parámetros adicionales), intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.\n- Coordinador nativo que conserva Pending hasta que Bee Core autoriza, obtiene el perfil activo y sus capacidades/permisos, aplica el template informado por servidor y envía heartbeat.
 
 ## Contratos identificados e implementados
 
@@ -36,12 +36,12 @@ Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el tem
 - Rechazo de rutas absolutas y traversal.
 - Fallback de template, aliases históricos (`menu-top`/`menu-bottom`), composición y cobertura de estados.
 - Serialización de sesión rotativa.
-- Pairing QR, transición pending→active, intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
+- Pairing QR válido/inválido, parámetros duplicados/adicionales, fragmentos, codificación inválida y signo `+` literal.\n- Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.\n- Intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
 
 ## Pendiente
 
 1. Ejecutar CI y corregir compilación/tests.
-2. Conectar el gestor de sesión a restauración, polling, heartbeat, permisos/capacidades y revocación en el coordinador.
+2. Integrar el coordinador con la UI Compose y completar las pruebas de restauración, polling, heartbeat, permisos/capacidades y revocación.
 3. Implementar host Compose y vistas completas de ambos templates.
 4. Migrar QR, Control Horario, historial y demás funciones.
 5. Comparar capturas Android con las referencias aprobadas.
