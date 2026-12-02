@@ -222,17 +222,30 @@ class BeeDeviceSessionManager(
     }
 
     suspend fun checkApproval(): BeeDeviceSession {
+        val generationAtStart = sessionGeneration.get()
         val current = session ?: throw IllegalStateException("No existe una solicitud de vinculación.")
         if (current.status != "pending") return ensureValidAccessToken()
-        val response = api.request(
-            "/connected-devices/pairing-status",
-            pairingSecret = current.pairingSecret
-        )
+        val response = try {
+            api.request(
+                "/connected-devices/pairing-status",
+                pairingSecret = current.pairingSecret
+            )
+        } catch (error: BeeCoreHttpException) {
+            if (error.statusCode == 401 || error.statusCode == 404) {
+                clearIfCurrent(current, generationAtStart)
+            }
+            throw error
+        }
+        synchronized(sessionLock) {
+            check(sessionGeneration.get() == generationAtStart && session == current) {
+                "La solicitud de vinculación cambió durante la comprobación."
+            }
+        }
         return when (response.optString("status")) {
             "pending" -> current
             "active" -> establishRotatingSession()
             else -> {
-                clear()
+                clearIfCurrent(current, generationAtStart)
                 throw IllegalStateException("Bee Core ha cerrado o revocado la solicitud de vinculación.")
             }
         }
