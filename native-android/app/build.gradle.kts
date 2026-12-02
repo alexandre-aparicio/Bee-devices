@@ -10,8 +10,7 @@ android {
         applicationId = "net.beeprojects.devices"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Monotonic minute-based code keeps upgrades compatible with the legacy Android installer.\n        versionCode = (System.currentTimeMillis() / 60_000L).toInt()\n        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "DEFAULT_API_URL", "\"https://beecore.beeprojects.net/api\"")
     }
