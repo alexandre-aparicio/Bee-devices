@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        endpoint = BeeCoreEndpoint(BuildConfig.DEFAULT_API_URL)
+        endpoint = BeeCoreEndpoint(BuildConfig.DEFAULT_API_URL, allowLoopbackHttp = BuildConfig.DEBUG)
         val transport = BeeCoreHttpClient(endpoint)
         sessions = BeeDeviceSessionManager(endpoint, transport, AndroidKeystoreSessionStore(applicationContext))
         coordinator = BeeDeviceCoordinator(sessions, transport, lifecycleScope)
