@@ -3,6 +3,7 @@ package net.beeprojects.devices.core
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Cache
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -117,7 +118,7 @@ class BeeCoreHttpClient(
         ) {
             "Los parámetros de consulta no están permitidos para esta ruta."
         }
-        val root = okhttp3.HttpUrl.get(endpoint.value().trimEnd('/') + "/")
+        val root = (endpoint.value().trimEnd('/') + "/").toHttpUrl()
         val builder = root.newBuilder().addPathSegments(path.removePrefix("/"))
         queryParameters.forEach { (key, value) ->
             require(key == "limit" && value.toIntOrNull()?.let { it in 1..100 } == true) {
