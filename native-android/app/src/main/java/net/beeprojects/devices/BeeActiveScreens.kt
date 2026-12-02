@@ -221,9 +221,6 @@ private fun BeeHorizonDrawer(
                     Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(state.ownerName.trim().ifBlank { "Desconocido" }, color = Color.White,
                             fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        if (state.ownerEmail.isNotBlank()) {
-                            Text(state.ownerEmail, color = Color(0xD9FFFFFF), fontSize = 12.sp, maxLines = 1)
-                        }
                         Row(Modifier.background(Color(0x30FFFFFF), RoundedCornerShape(20.dp))
                             .padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(8.dp).background(Color(0xFF47D49C), CircleShape))
