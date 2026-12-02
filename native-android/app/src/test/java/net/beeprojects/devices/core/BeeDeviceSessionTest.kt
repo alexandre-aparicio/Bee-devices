@@ -15,7 +15,8 @@ class BeeDeviceSessionTest {
             refreshToken = "refresh",
             refreshTokenExpiresAt = "2027-01-02T18:00:00Z",
             pendingRefreshRequestId = "stable-refresh-request",
-            status = "active"
+            status = "active",
+            deviceName = "Bee Tablet"
         )
         assertEquals(original, BeeDeviceSession.fromJson(original.toJson()))
     }
