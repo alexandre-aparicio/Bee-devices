@@ -8,6 +8,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -46,6 +48,8 @@ class BeeDeviceCoordinator(
     private val mutableState = MutableStateFlow(BeeDeviceRuntimeState())
     val state: StateFlow<BeeDeviceRuntimeState> = mutableState.asStateFlow()
     private var approvalJob: Job? = null
+    private var heartbeatJob: Job? = null
+    private val heartbeatMutex = Mutex()
 
     suspend fun restore(): BeeDeviceRuntimeState {
         return try {
@@ -139,10 +143,10 @@ class BeeDeviceCoordinator(
         }
     }
 
-    suspend fun heartbeat(): Boolean {
-        val current = sessions.session ?: return false
-        if (current.status != "active") return false
-        return try {
+    suspend fun heartbeat(): Boolean = heartbeatMutex.withLock {
+        val current = sessions.session ?: return@withLock false
+        if (current.status != "active") return@withLock false
+        try {
             val valid = sessions.ensureValidAccessToken()
             api.request(
                 "/connected-devices/device/heartbeat",
@@ -152,7 +156,7 @@ class BeeDeviceCoordinator(
             )
             true
         } catch (error: Exception) {
-            if (error is BeeCoreHttpException && (error.statusCode == 401 || error.statusCode == 404)) {
+            if (sessions.session == null || error is BeeCoreHttpException && (error.statusCode == 401 || error.statusCode == 404)) {
                 sessions.clear()
                 publish(BeeDeviceRuntimeState(error = "Bee Core ha revocado o desvinculado este dispositivo."))
             } else {
@@ -162,8 +166,24 @@ class BeeDeviceCoordinator(
         }
     }
 
+    private fun startHeartbeatLoop() {
+        if (heartbeatJob?.isActive == true) return
+        heartbeatJob = scope.launch {
+            while (isActive && mutableState.value.status == "active") {
+                delay(60_000L)
+                if (mutableState.value.status == "active") heartbeat() else return@launch
+            }
+        }
+    }
+
+    fun stopHeartbeatLoop() {
+        heartbeatJob?.cancel()
+        heartbeatJob = null
+    }
+
     suspend fun clear() {
         stopApprovalPolling()
+        stopHeartbeatLoop()
         sessions.clear()
         publish(BeeDeviceRuntimeState())
     }
@@ -200,6 +220,7 @@ class BeeDeviceCoordinator(
         )
         publish(next)
         heartbeat()
+        if (sessions.session != null && mutableState.value.status == "active") startHeartbeatLoop()
         return mutableState.value
     }
 
