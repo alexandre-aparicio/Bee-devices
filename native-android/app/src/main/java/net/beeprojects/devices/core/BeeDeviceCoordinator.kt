@@ -64,16 +64,26 @@ class BeeDeviceCoordinator(
                 }
             }
         } catch (error: Exception) {
-            if (sessions.session == null) {
+            val saved = sessions.session
+            if (saved == null) {
                 publish(BeeDeviceRuntimeState(error = error.message ?: "No se pudo restaurar la sesión."))
             } else {
-                publish(mutableState.value.copy(error = error.message ?: "No se pudo restaurar la sesión."))
+                publish(BeeDeviceRuntimeState(
+                    status = saved.status,
+                    deviceName = saved.deviceName,
+                    error = error.message ?: "No se pudo restaurar la sesión."
+                ))
             }
         }
     }
 
     suspend fun pair(qrPayload: String, deviceName: String): BeeDeviceRuntimeState {
-        require(deviceName.isNotBlank()) { "Introduce un nombre para el dispositivo." }
+        if (deviceName.isBlank()) {
+            return publish(mutableState.value.copy(error = "Introduce un nombre para el dispositivo."))
+        }
+        if (sessions.session != null) {
+            return publish(mutableState.value.copy(error = "Ya existe una sesión Bee vinculada o pendiente. Recupérala o desvincúlala antes de iniciar otra."))
+        }
         return try {
             sessions.pair(qrPayload, deviceName.trim())
             publish(BeeDeviceRuntimeState(status = "pending", deviceName = deviceName.trim()))
