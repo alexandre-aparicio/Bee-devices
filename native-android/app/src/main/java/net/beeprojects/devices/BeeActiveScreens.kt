@@ -65,24 +65,22 @@ fun BeeActiveScreen(
     onMenuClose: () -> Unit,
     onHome: () -> Unit,
     onTimeTracking: (String) -> Unit,
-    onSupport: () -> Unit,
-    onRefresh: () -> Unit,
     timeTrackingState: BeeTimeTrackingState,
     timeTrackingCoordinator: BeeTimeTrackingCoordinator,
     onClock: (String) -> Unit,
     onOpenDetails: (BeeTimeTrackingSession) -> Unit,
-    onRefreshTimeTracking: () -> Unit
+
 ) {
     when (template.id) {
         "bee-compact" -> BeeCompactActiveScreen(
             state, activeSection, timeTrackingView, menuOpen,
-            onMenuOpen, onMenuClose, onHome, onTimeTracking, onRefresh,
-            timeTrackingState, timeTrackingCoordinator, onClock, onOpenDetails, onRefreshTimeTracking
+            onMenuOpen, onMenuClose, onHome, onTimeTracking,
+            timeTrackingState, timeTrackingCoordinator, onClock, onOpenDetails
         )
         else -> BeeHorizonActiveScreen(
             state, activeSection, timeTrackingView, menuOpen,
-            onMenuOpen, onMenuClose, onHome, onTimeTracking, onSupport, onRefresh,
-            timeTrackingState, timeTrackingCoordinator, onClock, onOpenDetails, onRefreshTimeTracking
+            onMenuOpen, onMenuClose, onHome, onTimeTracking,
+            timeTrackingState, timeTrackingCoordinator, onClock, onOpenDetails
         )
     }
 }
@@ -97,13 +95,11 @@ private fun BeeHorizonActiveScreen(
     onMenuClose: () -> Unit,
     onHome: () -> Unit,
     onTimeTracking: (String) -> Unit,
-    onSupport: () -> Unit,
-    onRefresh: () -> Unit,
     timeTrackingState: BeeTimeTrackingState,
     timeTrackingCoordinator: BeeTimeTrackingCoordinator,
     onClock: (String) -> Unit,
     onOpenDetails: (BeeTimeTrackingSession) -> Unit,
-    onRefreshTimeTracking: () -> Unit
+
 ) {
     Box(Modifier.fillMaxSize().background(Color(0xFFF3F4F7))) {
         Column(Modifier.fillMaxSize()) {
@@ -142,7 +138,6 @@ private fun BeeHorizonActiveScreen(
             timeTrackingView = timeTrackingView,
             onDismiss = onMenuClose,
             onTimeTracking = onTimeTracking,
-            onSupport = onSupport
         )
     }
 }
@@ -198,7 +193,6 @@ private fun BeeHorizonDrawer(
     timeTrackingView: String,
     onDismiss: () -> Unit,
     onTimeTracking: (String) -> Unit,
-    onSupport: () -> Unit
 ) {
     var controlExpanded by rememberSaveable { mutableStateOf(false) }
     val canClockIn = state.grantedCapabilities.contains("time-tracking-connected.clock-in")
@@ -320,7 +314,7 @@ private fun BeeCompactActiveScreen(
     timeTrackingCoordinator: BeeTimeTrackingCoordinator,
     onClock: (String) -> Unit,
     onOpenDetails: (BeeTimeTrackingSession) -> Unit,
-    onRefreshTimeTracking: () -> Unit
+
 ) {
     val canClockIn = state.grantedCapabilities.contains("time-tracking-connected.clock-in")
     val canClockOut = state.grantedCapabilities.contains("time-tracking-connected.clock-out")
@@ -486,27 +480,3 @@ private fun BeeCompactSubmenuItem(label: String, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun BeeTimeTrackingPlaceholder(view: String, onHome: () -> Unit, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onHome) { Text("← Inicio", color = HorizonPurple) }
-            Text(if (view == "history") "HISTORIAL" else "CONTROL HORARIO", color = Color(0xFFAAA9B9), fontSize = 10.sp, letterSpacing = 1.3.sp)
-        }
-        androidx.compose.material3.Card(
-            Modifier.fillMaxWidth().weight(1f),
-            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
-            shape = RoundedCornerShape(22.dp)
-        ) {
-            Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Control horario", color = HorizonText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("La integración nativa de fichaje e historial es la siguiente fase de la migración.",
-                    Modifier.padding(top = 12.dp), color = Color(0xFF777D96), fontSize = 14.sp, textAlign = TextAlign.Center)
-                TextButton(onClick = onRefresh, modifier = Modifier.padding(top = 10.dp)) {
-                    Text("Actualizar dispositivo", color = HorizonPurple)
-                }
-            }
-        }
-    }
-}
