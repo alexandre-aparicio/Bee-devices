@@ -1,0 +1,92 @@
+package net.beeprojects.devices.core
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Cache
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/** Redirect-, cookie- and cache-free Bee Core transport. Call timeout includes body reads. */
+class BeeCoreHttpClient(
+    private val endpoint: BeeCoreEndpoint,
+    private val client: OkHttpClient = secureClient()
+) {
+    suspend fun request(
+        path: String,
+        method: String = "GET",
+        body: JSONObject? = null,
+        bearerToken: String? = null,
+        pairingSecret: String? = null
+    ): JSONObject = withContext(Dispatchers.IO) {
+        require(bearerToken.isNullOrBlank() || pairingSecret.isNullOrBlank()) {
+            "No se pueden enviar dos credenciales en una misma petición."
+        }
+        val builder = Request.Builder()
+            .url(buildUrl(path))
+            .header("Accept", "application/json")
+            .header("Cache-Control", "no-store")
+        if (!bearerToken.isNullOrBlank()) builder.header("Authorization", "Bearer " + bearerToken)
+        if (!pairingSecret.isNullOrBlank()) builder.header("x-device-pairing-secret", pairingSecret)
+
+        val requestBody = body?.toString()?.toRequestBody(JSON)
+        when (method.uppercase()) {
+            "GET" -> { require(body == null) { "GET no admite cuerpo." }; builder.get() }
+            "POST", "PUT", "PATCH", "DELETE" ->
+                builder.method(method.uppercase(), requestBody ?: EMPTY_BODY)
+            else -> throw IllegalArgumentException("Método HTTP no permitido.")
+        }
+
+        client.newCall(builder.build()).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            val payload = if (raw.isBlank()) JSONObject() else try {
+                JSONObject(raw)
+            } catch (_: Exception) { JSONObject() }
+            if (!response.isSuccessful) {
+                val message = payload.optJSONObject("error")?.optString("message").orEmpty()
+                throw BeeCoreHttpException(
+                    response.code,
+                    message.ifBlank { "Bee Core respondió HTTP " + response.code + "." }
+                )
+            }
+            payload
+        }
+    }
+
+    private fun buildUrl(path: String): String {
+        require(path.startsWith("/") && !path.startsWith("//")) {
+            "La ruta API debe ser relativa a Bee Core."
+        }
+        require(!path.contains('?') && !path.contains('#') && '\\' !in path) {
+            "La ruta API contiene caracteres no permitidos."
+        }
+        val segments = path.removePrefix("/").split('/')
+        require(segments.none { it == "." || it == ".." || it.isBlank() }) {
+            "La ruta API contiene segmentos no permitidos."
+        }
+        val root = okhttp3.HttpUrl.get(endpoint.value().trimEnd('/') + "/")
+        return root.newBuilder().addPathSegments(path.removePrefix("/")).build().toString()
+    }
+
+    companion object {
+        private val JSON = "application/json; charset=utf-8".toMediaType()
+        private val EMPTY_BODY = ByteArray(0).toRequestBody(JSON)
+
+        fun secureClient(): OkHttpClient = OkHttpClient.Builder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(false)
+            .cache(null as Cache?)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+}
+
+class BeeCoreHttpException(val statusCode: Int, override val message: String) : IOException(message)

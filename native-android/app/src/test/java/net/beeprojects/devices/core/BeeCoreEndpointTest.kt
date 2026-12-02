@@ -1,0 +1,39 @@
+package net.beeprojects.devices.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class BeeCoreEndpointTest {
+    @Test fun normalizesTrailingSlash() {
+        assertEquals("https://beecore.beeprojects.net/api",
+            BeeCoreEndpoint.normalizeAndValidate("https://beecore.beeprojects.net/api///"))
+    }
+    @Test fun rejectsHttpOutsideLoopback() {
+        assertThrows(IllegalArgumentException::class.java) {
+            BeeCoreEndpoint.normalizeAndValidate("http://beecore.beeprojects.net/api")
+        }
+    }
+    @Test fun allowsExplicitLoopbackDevelopment() {
+        assertEquals("http://localhost:8080/api",
+            BeeCoreEndpoint.normalizeAndValidate("http://localhost:8080/api/"))
+    }
+    @Test fun rejectsUserInfoQueryAndFragment() {
+        listOf(
+            "https://user:pass@beecore.beeprojects.net/api",
+            "https://beecore.beeprojects.net/api?target=other",
+            "https://beecore.beeprojects.net/api#fragment"
+        ).forEach { value ->
+            assertThrows(IllegalArgumentException::class.java) {
+                BeeCoreEndpoint.normalizeAndValidate(value)
+            }
+        }
+    }
+    @Test fun preventsServerChangeWhileSessionExists() {
+        val endpoint = BeeCoreEndpoint("https://beecore.beeprojects.net/api")
+        assertThrows(IllegalStateException::class.java) {
+            endpoint.update("https://other.example/api", hasSession = true)
+        }
+        assertEquals("https://beecore.beeprojects.net/api", endpoint.value())
+    }
+}
