@@ -74,7 +74,10 @@ class BeeTimeTrackingCoordinatorTest {
                 status = "completed",
                 startedAt = "2026-12-02T08:00:00Z",
                 endedAt = null,
-                events = listOf(BeeTimeTrackingEvent("clock_out", "2026-12-02T09:00:00Z"))
+                events = listOf(
+                    BeeTimeTrackingEvent("clock_out", "2026-12-02T09:00:00Z"),
+                    BeeTimeTrackingEvent("clock_out", "2026-12-02T08:45:00Z")
+                )
             )
             val closedWithoutEvent = closedWithEvent.copy(
                 id = "closed-without-clock-out",
