@@ -115,7 +115,12 @@ export class ConnectedDevicesClient {
         ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
       });
       // Keep the timeout active while the response body is being received.
-      payload = await response.json().catch(() => ({} as Record<string, unknown>));
+      try {
+        payload = await response.json() as Record<string, unknown>;
+      } catch (error) {
+        if (controller.signal.aborted) throw error;
+        payload = {};
+      }
     } catch {
       throw new Error("No se pudo conectar de forma segura con Bee Core. Comprueba Internet, el certificado y la dirección del servidor.");
     } finally {
