@@ -7,6 +7,7 @@ on:
     paths:
       - "native-android/**"
       - ".github/workflows/native-android.yml"
+      - "scripts/install-android.ps1"
   push:
     branches:
       - main
@@ -14,6 +15,7 @@ on:
     paths:
       - "native-android/**"
       - ".github/workflows/native-android.yml"
+      - "scripts/install-android.ps1"
 
 permissions:
   contents: read
@@ -35,6 +37,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Validate Windows installer PowerShell syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "scripts/install-android.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+          Write-Host "PowerShell installer syntax is valid."
       - name: Run unit tests
         run: gradle --no-daemon --stacktrace -p native-android :app:testDebugUnitTest
       - name: Upload unit test reports
