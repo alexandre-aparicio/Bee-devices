@@ -122,7 +122,7 @@ fun BeeDeviceApp(
                     } else BeeConnectionScreen(
                         onSynchronize = { showSync = true },
                         onSupport = onSupport,
-                        supportMessage = state.error.ifBlank { scanError }
+                        supportMessage = scanError.ifBlank { state.error }
                     )
                 },
                 pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }) },
@@ -443,20 +443,6 @@ private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun BeeActiveMigrationNotice(state: BeeDeviceRuntimeState, templateName: String, onRefresh: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Image(painterResource(R.drawable.logo_bee), "Bee", Modifier.size(72.dp), contentScale = ContentScale.Fit)
-        Text("Dispositivo autorizado", color = BeePalette.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(state.deviceName, color = BeePalette.secondary, fontSize = 16.sp)
-        Text("Template: $templateName", color = BeePalette.muted, fontSize = 13.sp)
-        Text("La interfaz Active está en proceso de migración. La sesión y las capacidades ya se han recuperado desde Bee Core.",
-            color = BeePalette.secondary, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 16.dp))
-        BeePrimaryButton("Actualizar estado", { Icon(Icons.Outlined.Sync, null) }, onClick = onRefresh)
     }
 }
 
