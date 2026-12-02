@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { Preferences } from "@capacitor/preferences";
+import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
 import { DEFAULT_DEVICE_TEMPLATE_ID } from "./templates/template.types";
 
 export type ConnectorPermission = { pluginId: string; key: string; module: string; resource: string; action: string; label: string };
@@ -42,6 +42,10 @@ export class ConnectedDevicesClient {
   readonly defaultBaseUrl = "https://beecore.beeprojects.net/api";
   private baseUrl = this.defaultBaseUrl;
   private credential = "";
+  private refreshToken = "";
+  private accessTokenExpiresAt = "";
+  private refreshTokenExpiresAt = "";
+  private storageReady?: Promise<void>;
   private deviceId = "";
   pendingSince = "";
   ownerSummary: { name: string; email: string } | null = null;
@@ -139,6 +143,7 @@ export class ConnectedDevicesClient {
     if (!path.startsWith("/time-tracking-connected/device/")) {
       throw new Error("La ruta solicitada no pertenece al conector de dispositivos.");
     }
+    await this.ensureValidAccessToken();
     return this.request<T>(path, { ...options, credential: this.credential });
   }
 
@@ -205,6 +210,7 @@ export class ConnectedDevicesClient {
     this.ownerSummary = result.owner ? { name: result.owner.name?.trim() ?? "", email: result.owner.email?.trim() ?? "" } : null;
     if (result.status === "pending") return "pending";
     if (result.status === "active") {
+      await this.establishSession();
       this.status = "active";
       await this.persistSession();
       await this.refreshDevice();
@@ -242,6 +248,7 @@ export class ConnectedDevicesClient {
       }
 
       if (result.status === "active") {
+        await this.establishSession();
         this.status = "active";
         await this.persistSession();
         // Publica el estado activo solo cuando ya se han cargado las capacidades
@@ -269,6 +276,7 @@ export class ConnectedDevicesClient {
 
   async refreshDevice(): Promise<DeviceProfile> {
     if (!this.credential) throw new Error("El dispositivo no tiene una credencial activa.");
+    await this.ensureValidAccessToken();
     try {
       const result = await this.request<DeviceMeResult>("/connected-devices/device/me", {
         credential: this.credential
@@ -297,6 +305,7 @@ export class ConnectedDevicesClient {
 
   async heartbeat(): Promise<void> {
     if (!this.credential || this.status !== "active") return;
+    await this.ensureValidAccessToken();
     try {
       await this.request("/connected-devices/device/heartbeat", {
         method: "POST",
@@ -311,24 +320,43 @@ export class ConnectedDevicesClient {
   }
 
 
+  private async ensureSecureStorage(): Promise<void> {
+    if (!this.storageReady) {
+      this.storageReady = (async () => {
+        await SecureStorage.setKeyPrefix("bee-devices");
+        await SecureStorage.setDefaultKeychainAccess(KeychainAccess.whenUnlockedThisDeviceOnly);
+      })();
+    }
+    await this.storageReady;
+  }
+
   async restoreSession(): Promise<"unpaired" | "pending" | "active"> {
-    const stored = await Preferences.get({ key: this.sessionKey });
-    if (!stored.value) return this.status;
+    await this.ensureSecureStorage();
+    const stored = await SecureStorage.getItem(this.sessionKey);
+    if (!stored) return this.status;
     try {
-      const session = JSON.parse(stored.value) as { credential?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
+      const session = JSON.parse(stored) as { credential?: string; refreshToken?: string; accessTokenExpiresAt?: string; refreshTokenExpiresAt?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
       if (!session.credential || !session.deviceId) throw new Error("Stored device session is incomplete.");
       const savedBaseUrl = session.baseUrl?.trim();
-      // Migra las sesiones guardadas con el endpoint antiguo al dominio oficial de Bee Core.
       if (savedBaseUrl && new URL(savedBaseUrl).hostname !== "api.beeprojects.com") this.setBaseUrl(savedBaseUrl);
       else this.setBaseUrl(this.defaultBaseUrl);
       this.credential = session.credential;
+      this.refreshToken = session.refreshToken ?? "";
+      this.accessTokenExpiresAt = session.accessTokenExpiresAt ?? "";
+      this.refreshTokenExpiresAt = session.refreshTokenExpiresAt ?? "";
       this.deviceId = session.deviceId;
       this.pendingSince = session.pendingSince ?? "";
-      await this.persistSession();
+      if (this.refreshToken) {
+        this.status = "active";
+        await this.ensureValidAccessToken();
+        await this.refreshDevice();
+        return this.status;
+      }
       const state = await this.request<PairStatus>("/connected-devices/pairing-status", { pairingSecret: this.credential });
       this.setPermissions(state.availablePermissions ?? []);
       this.ownerSummary = state.owner ? { name: state.owner.name?.trim() ?? "", email: state.owner.email?.trim() ?? "" } : null;
       if (state.status === "active") {
+        await this.establishSession();
         await this.refreshDevice();
         return this.status;
       }
@@ -350,13 +378,48 @@ export class ConnectedDevicesClient {
     }
   }
 
+  private async establishSession(): Promise<void> {
+    const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
+      "/connected-devices/device/session/exchange",
+      { method: "POST", credential: this.credential, body: {} }
+    );
+    this.credential = session.accessToken;
+    this.accessTokenExpiresAt = session.accessTokenExpiresAt;
+    this.refreshToken = session.refreshToken;
+    this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
+    this.status = "active";
+    await this.persistSession();
+  }
+
+  private async ensureValidAccessToken(): Promise<void> {
+    if (!this.refreshToken) throw new Error("La sesión segura del dispositivo no está disponible. Vuelve a vincularlo.");
+    const expiresAt = Date.parse(this.accessTokenExpiresAt);
+    if (Number.isFinite(expiresAt) && expiresAt > Date.now() + 60_000) return;
+    const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
+      "/connected-devices/device/session/refresh",
+      { method: "POST", body: { refreshToken: this.refreshToken } }
+    );
+    this.credential = session.accessToken;
+    this.accessTokenExpiresAt = session.accessTokenExpiresAt;
+    this.refreshToken = session.refreshToken;
+    this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
+    await this.persistSession();
+  }
+
   private async persistSession(): Promise<void> {
     if (!this.credential || !this.deviceId) return;
-    await Preferences.set({ key: this.sessionKey, value: JSON.stringify({ credential: this.credential, deviceId: this.deviceId, baseUrl: this.baseUrl, pendingSince: this.pendingSince }) });
+    await this.ensureSecureStorage();
+    await SecureStorage.setItem(this.sessionKey, JSON.stringify({
+      credential: this.credential, refreshToken: this.refreshToken,
+      accessTokenExpiresAt: this.accessTokenExpiresAt,
+      refreshTokenExpiresAt: this.refreshTokenExpiresAt,
+      deviceId: this.deviceId, baseUrl: this.baseUrl, pendingSince: this.pendingSince
+    }));
   }
 
   private async clearPersistedSession(): Promise<void> {
-    await Preferences.remove({ key: this.sessionKey });
+    await this.ensureSecureStorage();
+    await SecureStorage.removeItem(this.sessionKey);
   }
 
   private setPermissions(permissions: ConnectorPermission[]): void {
@@ -370,6 +433,9 @@ export class ConnectedDevicesClient {
   clear(): void {
     void this.clearPersistedSession();
     this.credential = "";
+    this.refreshToken = "";
+    this.accessTokenExpiresAt = "";
+    this.refreshTokenExpiresAt = "";
     this.deviceId = "";
     this.pendingSince = "";
     this.device = null;
