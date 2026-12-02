@@ -30,8 +30,28 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Run unit tests
-        run: gradle -p native-android :app:testDebugUnitTest
+        run: gradle --no-daemon --stacktrace -p native-android :app:testDebugUnitTest
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-android-unit-test-reports
+          path: native-android/app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
       - name: Assemble debug APK
-        run: gradle -p native-android :app:assembleDebug
+        run: gradle --no-daemon --stacktrace -p native-android :app:assembleDebug
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bee-devices-native-debug-apk
+          path: native-android/app/build/outputs/apk/debug/app-debug.apk
       - name: Run Android lint
-        run: gradle -p native-android :app:lintDebug
+        run: gradle --no-daemon --stacktrace -p native-android :app:lintDebug
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-android-lint-reports
+          path: native-android/app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
