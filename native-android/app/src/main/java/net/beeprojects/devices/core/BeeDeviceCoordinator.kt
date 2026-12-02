@@ -12,6 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
 
 data class BeeConnectorPermission(
     val pluginId: String,
@@ -58,7 +59,7 @@ class BeeDeviceCoordinator(
             when (val restored = sessions.restore()) {
                 null -> publish(BeeDeviceRuntimeState())
                 else -> if (restored.status == "pending") {
-                    publish(BeeDeviceRuntimeState(status = "pending", deviceName = restored.deviceName))
+                    publish(BeeDeviceRuntimeState(status = "pending", deviceName = restored.deviceName, requestedAt = restored.requestedAt))
                     startApprovalPolling()
                     mutableState.value
                 } else {
@@ -123,7 +124,10 @@ class BeeDeviceCoordinator(
     fun startApprovalPolling() {
         if (approvalJob?.isActive == true || mutableState.value.status != "pending") return
         approvalJob = scope.launch {
-            val deadline = System.currentTimeMillis() + approvalTimeoutMillis
+            val requestedAtMillis = sessions.session?.requestedAt?.let {
+                runCatching { Instant.parse(it).toEpochMilli() }.getOrNull()
+            }
+            val deadline = (requestedAtMillis ?: System.currentTimeMillis()) + approvalTimeoutMillis
             while (isActive && mutableState.value.status == "pending" &&
                 System.currentTimeMillis() < deadline) {
                 if (pollApprovalOnce()) return@launch
