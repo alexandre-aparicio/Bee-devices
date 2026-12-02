@@ -56,6 +56,7 @@ export class ConnectedDevicesClient {
   ownerSummary: { name: string; email: string } | null = null;
   get pendingDeviceId(): string { return this.deviceId; }
   private readonly sessionKey = "bee.connected-devices.session";
+  private readonly requestTimeoutMs = 15_000;
 
   status: "unpaired" | "pending" | "active" = "unpaired";
   device: DeviceProfile | null = null;
@@ -66,13 +67,19 @@ export class ConnectedDevicesClient {
 
   setBaseUrl(value: string): void {
     const parsed = new URL(value.trim());
-    if (!["https:", "http:"].includes(parsed.protocol)) {
-      throw new Error("La dirección del servidor debe usar HTTPS (o HTTP en desarrollo).");
-    }
-    if (parsed.protocol === "http:" && !["localhost", "127.0.0.1"].includes(parsed.hostname)) {
+    const isLocalDevelopment = parsed.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+    if (parsed.protocol !== "https:" && !isLocalDevelopment) {
       throw new Error("Por seguridad, Bee Core debe conectarse mediante HTTPS.");
     }
-    this.baseUrl = parsed.toString().replace(/\/+$/, "");
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error("La dirección del servidor no puede incluir credenciales, parámetros ni fragmentos.");
+    }
+    const normalized = parsed.toString().replace(/\/+$/, "");
+    if (this.credential && normalized !== this.baseUrl) {
+      throw new Error("No se puede cambiar el servidor mientras el dispositivo está vinculado. Desvincula primero el dispositivo.");
+    }
+    this.baseUrl = normalized;
   }
 
   getBaseUrl(): string {
@@ -89,55 +96,33 @@ export class ConnectedDevicesClient {
     if (options.pairingSecret) headers["x-device-pairing-secret"] = options.pairingSecret;
 
     const method = options.method ?? "GET";
-    const startedAt = Date.now();
-    console.info("[BEE-HTTP]", new Date().toISOString(), "REQUEST START", {
-      method,
-      path,
-      hasBody: options.body !== undefined,
-      hasCredential: !!options.credential,
-      hasPairingSecret: !!options.pairingSecret
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
 
     let response: Response;
     try {
       response = await fetch(this.baseUrl + path, {
         method,
         headers,
+        redirect: "error",
+        signal: controller.signal,
         ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
       });
-    } catch (error) {
-      console.error("[BEE-HTTP]", new Date().toISOString(), "NETWORK ERROR", {
-        method, path, elapsedMs: Date.now() - startedAt,
-        error: error instanceof Error ? { name: error.name, message: error.message } : String(error)
-      });
-      throw new Error("No se pudo conectar con Bee Core. Comprueba Internet y la dirección del servidor.");
+    } catch {
+      throw new Error("No se pudo conectar de forma segura con Bee Core. Comprueba Internet, el certificado y la dirección del servidor.");
+    } finally {
+      clearTimeout(timeout);
     }
 
-    console.info("[BEE-HTTP]", new Date().toISOString(), "RESPONSE RECEIVED", {
-      method, path, status: response.status, ok: response.ok,
-      elapsedMs: Date.now() - startedAt
-    });
-
-    const payload = await response.json().catch(error => {
-      console.warn("[BEE-HTTP]", new Date().toISOString(), "RESPONSE JSON PARSE FAILED", {
-        method, path, error: error instanceof Error ? error.message : String(error)
-      });
-      return {} as Record<string, unknown>;
-    });
+    const payload = await response.json().catch(() => ({} as Record<string, unknown>));
     if (!response.ok) {
       const message = typeof payload.error === "string"
         ? payload.error
         : "Bee Core respondió con el código " + response.status + ".";
-      console.error("[BEE-HTTP]", new Date().toISOString(), "HTTP ERROR", {
-        method, path, status: response.status, message
-      });
       const error = new Error(message) as Error & { status?: number };
       error.status = response.status;
       throw error;
     }
-    console.info("[BEE-HTTP]", new Date().toISOString(), "REQUEST RESOLVED", {
-      method, path, elapsedMs: Date.now() - startedAt
-    });
     return payload as T;
   }
 
@@ -226,7 +211,7 @@ export class ConnectedDevicesClient {
       await this.refreshDevice();
       return "active";
     }
-    this.clear();
+    await this.clear();
     throw new Error("Bee Core ha cerrado o revocado la solicitud de emparejamiento.");
   }
 
@@ -255,7 +240,7 @@ export class ConnectedDevicesClient {
       } catch (error) {
         const status = (error as { status?: number })?.status;
         if (status === 401 || status === 404) {
-          this.clear();
+          await this.clear();
           throw error;
         }
         onStatus("pending");
@@ -276,7 +261,7 @@ export class ConnectedDevicesClient {
       }
 
       if (result.status !== "pending") {
-        this.clear();
+        await this.clear();
         throw new Error("Bee Core ha cerrado o revocado la solicitud de emparejamiento.");
       }
 
@@ -285,7 +270,7 @@ export class ConnectedDevicesClient {
     }
 
     if (this.status === "pending") {
-      this.clear();
+      await this.clear();
       throw new Error("La solicitud ha superado los 15 minutos. Genera un nuevo QR en Bee Core.");
     }
   }
@@ -298,7 +283,7 @@ export class ConnectedDevicesClient {
         credential: this.credential
       });
       if (!result.device || result.device.status !== "active") {
-        this.clear();
+        await this.clear();
         throw new Error("Bee Core ya no considera activo este dispositivo.");
       }
       this.device = result.device;
@@ -314,7 +299,7 @@ export class ConnectedDevicesClient {
       return result.device;
     } catch (error) {
       const status = (error as { status?: number })?.status;
-      if (status === 401 || status === 404) this.clear();
+      if (status === 401 || status === 404) await this.clear();
       throw error;
     }
   }
@@ -330,7 +315,7 @@ export class ConnectedDevicesClient {
       });
     } catch (error) {
       const status = (error as { status?: number })?.status;
-      if (status === 401 || status === 404) this.clear();
+      if (status === 401 || status === 404) await this.clear();
       throw error;
     }
   }
@@ -362,8 +347,7 @@ export class ConnectedDevicesClient {
       const session = JSON.parse(stored) as { credential?: string; refreshToken?: string; accessTokenExpiresAt?: string; refreshTokenExpiresAt?: string; pendingExchangeRequestId?: string; pendingRefreshRequestId?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
       if (!session.credential || !session.deviceId) throw new Error("Stored device session is incomplete.");
       const savedBaseUrl = session.baseUrl?.trim();
-      if (savedBaseUrl && new URL(savedBaseUrl).hostname !== "api.beeprojects.com") this.setBaseUrl(savedBaseUrl);
-      else this.setBaseUrl(this.defaultBaseUrl);
+      this.setBaseUrl(savedBaseUrl || this.defaultBaseUrl);
       this.credential = session.credential;
       this.refreshToken = session.refreshToken ?? "";
       this.accessTokenExpiresAt = session.accessTokenExpiresAt ?? "";
@@ -395,14 +379,13 @@ export class ConnectedDevicesClient {
         this.status = "pending";
         return this.status;
       }
-      await this.clearPersistedSession();
-      this.clear();
+      await this.clear();
       return this.status;
     } catch (error) {
       const status = (error as { status?: number })?.status;
       if (status === 401 || status === 404) {
         await this.clearPersistedSession();
-        this.clear();
+        await this.clear();
         return this.status;
       }
       throw error;
@@ -455,7 +438,7 @@ export class ConnectedDevicesClient {
           await this.persistSession();
         } catch (error) {
           const status = (error as { status?: number })?.status;
-          if (status === 401) this.clear();
+          if (status === 401) await this.clear();
           throw error;
         }
       })().finally(() => { this.refreshInFlight = undefined; });
@@ -490,8 +473,7 @@ export class ConnectedDevicesClient {
     return this.permissions.find(permission => permission.key === key)?.label ?? key;
   }
 
-  clear(): void {
-    void this.clearPersistedSession();
+  async clear(): Promise<void> {
     this.credential = "";
     this.refreshToken = "";
     this.accessTokenExpiresAt = "";
@@ -505,5 +487,6 @@ export class ConnectedDevicesClient {
     this.permissions = [];
     this.templateId = DEFAULT_DEVICE_TEMPLATE_ID;
     this.status = "unpaired";
+    await this.clearPersistedSession();
   }
 }
