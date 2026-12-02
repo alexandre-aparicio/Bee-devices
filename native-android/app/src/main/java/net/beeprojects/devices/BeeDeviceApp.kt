@@ -117,7 +117,6 @@ fun BeeDeviceApp(
                                 if (onApiUrlCommit(value) != null) apiUrl = defaultApiUrl
                             },
                             onScan = { onScan(deviceName.trim()) },
-                            onHelp = onSupport,
                             onClose = { showSync = false }
                         )
                     } else BeeConnectionScreen(
@@ -125,7 +124,7 @@ fun BeeDeviceApp(
                         onSupport = onSupport
                     )
                 },
-                pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }, onSupport) },
+                pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }) },
                 activeContent = {
                     BeeActiveScreen(
                         state = state,
@@ -243,7 +242,6 @@ private fun BeeSynchronizationScreen(
     busy: Boolean,
     onApiUrlCommit: (String) -> Unit,
     onScan: () -> Unit,
-    onHelp: () -> Unit,
     onClose: () -> Unit
 ) {
     var apiEditing by rememberSaveable { mutableStateOf(false) }
@@ -318,9 +316,9 @@ private fun BeeSynchronizationScreen(
                     Text("-- o configurar manualmente --", Modifier.padding(horizontal = 9.dp), color = BeePalette.muted, fontSize = 11.sp)
                     Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFD7D9DE)))
                 }
-                TextButton(onClick = onHelp, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text("¿Dónde encuentro mi código?", color = Color(0xFF6660B9), fontSize = 12.sp)
-                }
+                Text("¿Dónde encuentro mi código?", modifier = Modifier.fillMaxWidth(),
+                    color = Color(0xFF6660B9), fontSize = 12.sp, textAlign = TextAlign.Center,
+                    lineHeight = 18.sp)
             }
         }
         Card(
@@ -401,9 +399,9 @@ private fun BeePrimaryButton(
 }
 
 @Composable
-private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String, onSupport: () -> Unit) {
+private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        BeeHeader("Bee Device", "Autorización", "info", onAction = onSupport)
+        BeeHeader("Bee Device", "Autorización", "info")
         Card(
             Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, bottom = 12.dp).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
