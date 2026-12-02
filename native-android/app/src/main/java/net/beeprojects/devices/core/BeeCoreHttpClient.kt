@@ -102,8 +102,7 @@ class BeeCoreHttpClient(
         require(path.startsWith("/") && !path.startsWith("//")) {
             "La ruta API debe ser relativa a Bee Core."
         }
-        require(!path.contains('?') && !path.contains('#') && '\\' !in path &&
-            !Regex("%2e|%2f|%5c", RegexOption.IGNORE_CASE).containsMatchIn(path)) {
+        require(!path.contains('?') && !path.contains('#') && '\\' !in path && '%' !in path) {
             "La ruta API contiene caracteres no permitidos."
         }
         val segments = path.removePrefix("/").split('/')
