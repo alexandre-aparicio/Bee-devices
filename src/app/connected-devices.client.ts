@@ -100,21 +100,26 @@ export class ConnectedDevicesClient {
     const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
 
     let response: Response;
+    let payload: Record<string, unknown>;
     try {
       response = await fetch(this.baseUrl + path, {
         method,
         headers,
         redirect: "error",
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
         signal: controller.signal,
         ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
       });
+      // Keep the timeout active while the response body is being received.
+      payload = await response.json().catch(() => ({} as Record<string, unknown>));
     } catch {
       throw new Error("No se pudo conectar de forma segura con Bee Core. Comprueba Internet, el certificado y la dirección del servidor.");
     } finally {
       clearTimeout(timeout);
     }
 
-    const payload = await response.json().catch(() => ({} as Record<string, unknown>));
     if (!response.ok) {
       const message = typeof payload.error === "string"
         ? payload.error
