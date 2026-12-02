@@ -75,6 +75,9 @@ fun BeeDeviceApp(
     var showSync by rememberSaveable { mutableStateOf(false) }
     var deviceName by rememberSaveable { mutableStateOf("") }
     var apiUrl by rememberSaveable { mutableStateOf(defaultApiUrl) }
+    var activeSection by rememberSaveable { mutableStateOf("home") }
+    var timeTrackingView by rememberSaveable { mutableStateOf("clock") }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
     val template = remember(state.templateId) { BeeTemplateEngine.resolve(state.templateId) }
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = BeePalette.bg) {
@@ -102,7 +105,28 @@ fun BeeDeviceApp(
                     )
                 },
                 pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }, onSupport) },
-                activeContent = { BeeActiveMigrationNotice(state, template.descriptor.displayName, onRefresh) }
+                activeContent = {
+                    BeeActiveScreen(
+                        state = state,
+                        template = template.descriptor,
+                        activeSection = activeSection,
+                        timeTrackingView = timeTrackingView,
+                        menuOpen = menuOpen,
+                        onMenuOpen = { menuOpen = true },
+                        onMenuClose = { menuOpen = false },
+                        onHome = { activeSection = "home"; menuOpen = false },
+                        onTimeTracking = { view ->
+                            if (view == "clock" && state.grantedCapabilities.any { it == "time-tracking-connected.clock-in" || it == "time-tracking-connected.clock-out" } ||
+                                view == "history" && state.grantedCapabilities.contains("time-tracking-connected.records.read")) {
+                                timeTrackingView = view
+                                activeSection = "time-tracking"
+                            }
+                            menuOpen = false
+                        },
+                        onSupport = onSupport,
+                        onRefresh = onRefresh
+                    )
+                }
             )
         }
     }
