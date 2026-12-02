@@ -355,6 +355,36 @@ class BeeDeviceSessionManagerTest {
         assertNull(store.read())
     }
 
+    @Test fun tokenExchangeRejectsNullSentinelCredentials() = runBlocking {
+        val store = MemorySessionStore()
+        val transport = QueueBeeTransport(
+            mutableListOf(
+                JSONObject()
+                    .put("deviceId", "device-null-token")
+                    .put("pairingSecret", "p".repeat(48))
+                    .put("status", "pending"),
+                JSONObject().put("status", "active"),
+                JSONObject()
+                    .put("accessToken", "null")
+                    .put("accessTokenExpiresAt", "2099-01-01T00:00:00Z")
+                    .put("refreshToken", "null")
+                    .put("refreshTokenExpiresAt", "2099-02-01T00:00:00Z")
+            ),
+            store
+        )
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        manager.pair("bee-device://pair?token=one-time", "Bee Android")
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { manager.checkApproval() }
+        }
+        assertTrue(BeeDeviceSession.fromJson(store.read()!!).accessToken.isBlank())
+    }
+
     @Test fun expiredAccessTokenRefreshPersistsStableRequestIdBeforeNetworkCall() = runBlocking {
         val store = MemorySessionStore()
         val original = BeeDeviceSession(
