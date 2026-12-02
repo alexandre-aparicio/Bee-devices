@@ -57,7 +57,15 @@ $DetectedJava = @()
 foreach ($Candidate in ($JavaCandidates | Select-Object -Unique)) {
     $JavaExe = Join-Path $Candidate "bin\java.exe"
     if (-not (Test-Path $JavaExe)) { continue }
-    $Output = (& $JavaExe -version 2>&1 | Out-String)
+    # java.exe -version escribe su versión en stderr. PowerShell 7 puede tratarlo
+    # como NativeCommandError si ErrorActionPreference sigue en Stop; aquí es salida esperada.
+    $PreviousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        $Output = (& $JavaExe -version 2>&1 | Out-String)
+    } finally {
+        $ErrorActionPreference = $PreviousErrorActionPreference
+    }
     if ($Output -match 'version\s+"(\d+)') {
         $Major = [int]$Matches[1]
         $DetectedJava += "$Candidate (Java $Major)"
