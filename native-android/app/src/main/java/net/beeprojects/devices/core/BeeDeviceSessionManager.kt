@@ -142,15 +142,20 @@ class BeeDeviceSessionManager(
     suspend fun restore(): BeeDeviceSession? {
         val restored = try {
             val raw = store.read() ?: return null
-            BeeDeviceSession.fromJson(raw)
+            BeeDeviceSession.fromJson(raw).also { candidate ->
+                require(candidate.deviceId.isNotBlank() && candidate.pairingSecret.length >= 40) {
+                    "El registro de vinculación local está incompleto."
+                }
+                // Validate the persisted origin before making the session available to requests.
+                endpoint.update(candidate.baseUrl, hasSession = false)
+            }
         } catch (_: Exception) {
-            // Corrupt JSON, damaged ciphertext or a Keystore key invalidation must not
-            // permanently trap the app in an unrestorable local pairing state.
+            // Corrupt JSON, damaged ciphertext, invalid origin or a Keystore key invalidation
+            // must not permanently trap the app in an unrestorable local pairing state.
             clear()
             return null
         }
         var current = restored
-        endpoint.update(current.baseUrl, hasSession = false)
         session = current
 
         if (current.refreshToken.isNotBlank()) {
