@@ -3,6 +3,7 @@ package net.beeprojects.devices
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -114,7 +115,7 @@ private fun BeeHorizonActiveScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("Bee Devices", color = Color(0xFF858B98), fontSize = 10.sp)
-                Text("v1.0.0", color = Color(0xFF858B98), fontSize = 10.sp)
+                Text("v${BuildConfig.VERSION_NAME}", color = Color(0xFF858B98), fontSize = 10.sp)
             }
         }
         if (menuOpen) BeeHorizonDrawer(
