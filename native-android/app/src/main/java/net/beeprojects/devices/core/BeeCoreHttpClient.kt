@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 /** Redirect-, cookie- and cache-free Bee Core transport. Call timeout includes body reads. */
 interface BeeCoreTransport {
-    override suspend fun request(
+    suspend fun request(
         path: String,
         method: String = "GET",
         body: JSONObject? = null,
@@ -26,7 +26,7 @@ class BeeCoreHttpClient(
     private val endpoint: BeeCoreEndpoint,
     private val client: OkHttpClient = secureClient()
 ) {
-    suspend fun request(
+    override suspend fun request(
         path: String,
         method: String = "GET",
         body: JSONObject? = null,
