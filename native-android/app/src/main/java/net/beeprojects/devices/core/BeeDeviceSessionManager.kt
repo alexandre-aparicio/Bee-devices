@@ -182,7 +182,7 @@ class BeeDeviceSessionManager(
         } catch (_: Exception) {
             // Corrupt JSON, damaged ciphertext, invalid origin or a Keystore key invalidation
             // must not permanently trap the app in an unrestorable local pairing state.
-            clear()
+            clearIfGeneration(generationAtStart)
             return null
         }
         var current = restored
@@ -308,6 +308,16 @@ class BeeDeviceSessionManager(
     private fun clearIfCurrent(expected: BeeDeviceSession, generation: Long) {
         synchronized(sessionLock) {
             if (sessionGeneration.get() == generation && session == expected) {
+                sessionGeneration.incrementAndGet()
+                session = null
+                store.clear()
+            }
+        }
+    }
+
+    private fun clearIfGeneration(generation: Long) {
+        synchronized(sessionLock) {
+            if (sessionGeneration.get() == generation) {
                 sessionGeneration.incrementAndGet()
                 session = null
                 store.clear()
