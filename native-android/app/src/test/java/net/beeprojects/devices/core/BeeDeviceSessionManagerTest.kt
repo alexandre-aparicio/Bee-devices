@@ -143,6 +143,30 @@ class BeeDeviceSessionManagerTest {
         assertNull(store.read())
     }
 
+    @Test fun pairingRejectsControlCharactersInServerCredential() = runBlocking {
+        val store = MemorySessionStore()
+        val transport = QueueBeeTransport(
+            mutableListOf(
+                JSONObject()
+                    .put("deviceId", "device-credential-injection")
+                    .put("pairingSecret", "p".repeat(48) + "\\n")
+                    .put("status", "pending")
+            ),
+            store
+        )
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { manager.pair("bee-device://pair?token=one-time", "Bee Android") }
+        }
+        assertNull(store.read())
+        assertNull(manager.session)
+    }
+
     @Test fun pairingAndApprovalExchangeUseStablePersistedRequestId() = runBlocking {
         val store = MemorySessionStore()
         val transport = QueueBeeTransport(
