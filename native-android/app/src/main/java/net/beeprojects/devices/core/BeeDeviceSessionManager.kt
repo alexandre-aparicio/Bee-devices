@@ -149,10 +149,15 @@ class BeeDeviceSessionManager(
             return establishRotatingSession()
         }
 
-        val status = api.request(
-            "/connected-devices/pairing-status",
-            pairingSecret = restored.pairingSecret
-        ).optString("status")
+        val status = try {
+            api.request(
+                "/connected-devices/pairing-status",
+                pairingSecret = restored.pairingSecret
+            ).optString("status")
+        } catch (error: BeeCoreHttpException) {
+            if (error.statusCode == 401 || error.statusCode == 404) clear()
+            throw error
+        }
         if (status == "active") return establishRotatingSession()
         if (status == "pending") return restored
         clear()
@@ -230,12 +235,17 @@ class BeeDeviceSessionManager(
             persist(current)
             session = current
         }
-        val response = api.request(
-            "/connected-devices/device/session/exchange",
-            method = "POST",
-            body = JSONObject().put("requestId", current.pendingExchangeRequestId),
-            bearerToken = current.pairingSecret
-        )
+        val response = try {
+            api.request(
+                "/connected-devices/device/session/exchange",
+                method = "POST",
+                body = JSONObject().put("requestId", current.pendingExchangeRequestId),
+                bearerToken = current.pairingSecret
+            )
+        } catch (error: BeeCoreHttpException) {
+            if (error.statusCode == 401 || error.statusCode == 404) clear()
+            throw error
+        }
         current = current.copy(
             accessToken = response.getString("accessToken"),
             accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
