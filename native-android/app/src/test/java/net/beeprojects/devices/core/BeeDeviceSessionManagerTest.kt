@@ -4,6 +4,8 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlinx.coroutines.runBlocking
@@ -42,7 +44,38 @@ private class QueueBeeTransport(
     }
 }
 
+private class UnauthorizedBeeTransport : BeeCoreTransport {
+    override suspend fun request(
+        path: String,
+        method: String,
+        body: JSONObject?,
+        bearerToken: String?,
+        pairingSecret: String?
+    ): JSONObject = throw BeeCoreHttpException(401, "Device revoked")
+}
+
 class BeeDeviceSessionManagerTest {
+    @Test fun restoreClearsRevokedPendingPairingCredential() = runBlocking {
+        val store = MemorySessionStore()
+        store.save(BeeDeviceSession(
+            deviceId = "revoked-device",
+            baseUrl = "https://beecore.beeprojects.net/api",
+            pairingSecret = "r".repeat(48),
+            status = "pending"
+        ).toJson())
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            UnauthorizedBeeTransport(),
+            store
+        )
+
+        assertThrows(BeeCoreHttpException::class.java) {
+            runBlocking { manager.restore() }
+        }
+        assertNull(manager.session)
+        assertNull(store.read())
+    }
+
     @Test fun pairingAndApprovalExchangeUseStablePersistedRequestId() = runBlocking {
         val store = MemorySessionStore()
         val transport = QueueBeeTransport(
