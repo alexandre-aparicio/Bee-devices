@@ -32,7 +32,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.os.Build
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -186,6 +193,30 @@ private fun BeeHeader(title: String, subtitle: String, action: String? = null, e
     }
 }
 
+
+/**
+ * Compose painterResource assumes raster resources resolve to BitmapDrawable.
+ * Animated WebP resources resolve to AnimatedImageDrawable on Android 9+,
+ * which causes a ClassCastException inside Compose. Decode the first frame
+ * explicitly so the screen remains compatible with animated WebP assets.
+ */
+@Composable
+private fun beeStaticPainter(resourceId: Int): Painter {
+    val context = LocalContext.current
+    val bitmap = remember(resourceId, context) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ImageDecoder.decodeBitmap(
+                    ImageDecoder.createSource(context.resources, resourceId)
+                )
+            } else {
+                BitmapFactory.decodeResource(context.resources, resourceId)
+            }
+        }.getOrNull() ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    }
+    return remember(bitmap) { BitmapPainter(bitmap.asImageBitmap()) }
+}
+
 @Composable
 private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit, supportMessage: String) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -200,7 +231,7 @@ private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val imageHeight = (maxHeight * 0.27f).coerceIn(145.dp, 220.dp)
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
-                    Image(painterResource(R.drawable.bee_hub_disconnected), "Bee Hub desconectado",
+                    Image(beeStaticPainter(R.drawable.bee_hub_disconnected), "Bee Hub desconectado",
                         Modifier.fillMaxWidth().height(imageHeight), contentScale = ContentScale.Fit)
                     Spacer(Modifier.height(8.dp))
                     Text("Dispositivo no vinculado", Modifier.fillMaxWidth(), color = BeePalette.text,
@@ -328,7 +359,7 @@ private fun BeeSynchronizationScreen(
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border)
         ) {
-            Image(painterResource(R.drawable.phone_bee_signal), null,
+            Image(beeStaticPainter(R.drawable.phone_bee_signal), null,
                 Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
         }
     }
@@ -410,7 +441,7 @@ private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
             border = BorderStroke(1.dp, BeePalette.border)
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
-                Image(painterResource(R.drawable.bee_cloud_sync), "Bee Device comunicándose con Bee Core",
+                Image(beeStaticPainter(R.drawable.bee_cloud_sync), "Bee Device comunicándose con Bee Core",
                     Modifier.fillMaxWidth().weight(1f), contentScale = ContentScale.Fit)
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
