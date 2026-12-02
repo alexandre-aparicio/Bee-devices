@@ -164,6 +164,7 @@ class BeeDeviceSessionManager(
     }
 
     suspend fun restore(): BeeDeviceSession? {
+        val generationAtStart = sessionGeneration.get()
         val restored = try {
             val raw = store.read() ?: return null
             BeeDeviceSession.fromJson(raw).also { candidate ->
@@ -185,7 +186,12 @@ class BeeDeviceSessionManager(
             return null
         }
         var current = restored
-        session = current
+        synchronized(sessionLock) {
+            check(sessionGeneration.get() == generationAtStart) {
+                "La restauración se canceló porque la sesión se cerró."
+            }
+            session = current
+        }
 
         if (current.refreshToken.isNotBlank()) {
             current = ensureValidAccessToken()
@@ -201,12 +207,17 @@ class BeeDeviceSessionManager(
                 pairingSecret = current.pairingSecret
             ).optString("status")
         } catch (error: BeeCoreHttpException) {
-            if (error.statusCode == 401 || error.statusCode == 404) clear()
+            if (error.statusCode == 401 || error.statusCode == 404) clearIfCurrent(current, generationAtStart)
             throw error
+        }
+        synchronized(sessionLock) {
+            check(sessionGeneration.get() == generationAtStart && session == current) {
+                "La restauración se canceló porque la sesión cambió durante la comprobación."
+            }
         }
         if (status == "active") return establishRotatingSession()
         if (status == "pending") return current
-        clear()
+        clearIfCurrent(current, generationAtStart)
         return null
     }
 
