@@ -30,6 +30,7 @@ data class BeeDeviceRuntimeState(
     val grantedCapabilities: List<String> = emptyList(),
     val permissions: List<BeeConnectorPermission> = emptyList(),
     val templateId: String = "bee-horizon",
+    val requestedAt: String = "",
     val error: String = ""
 )
 
@@ -71,6 +72,7 @@ class BeeDeviceCoordinator(
                 publish(BeeDeviceRuntimeState(
                     status = saved.status,
                     deviceName = saved.deviceName,
+                    requestedAt = saved.requestedAt,
                     error = error.message ?: "No se pudo restaurar la sesión."
                 ))
             }
@@ -85,8 +87,8 @@ class BeeDeviceCoordinator(
             return publish(mutableState.value.copy(error = "Ya existe una sesión Bee vinculada o pendiente. Recupérala o desvincúlala antes de iniciar otra."))
         }
         return try {
-            sessions.pair(qrPayload, deviceName.trim())
-            publish(BeeDeviceRuntimeState(status = "pending", deviceName = deviceName.trim()))
+            val created = sessions.pair(qrPayload, deviceName.trim())
+            publish(BeeDeviceRuntimeState(status = "pending", deviceName = created.deviceName, requestedAt = created.requestedAt))
             mutableState.value
         } catch (error: Exception) {
             publish(mutableState.value.copy(error = error.message ?: "No se pudo vincular el dispositivo."))
