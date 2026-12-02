@@ -80,6 +80,7 @@ class BeeDeviceCoordinatorTest {
             coordinator.stopApprovalPolling()
             scope.cancel()
         }
+        Unit
     }
 
     @Test fun timeTrackingRequestsAreRestrictedByRouteMethodAndCapability() = runBlocking {
