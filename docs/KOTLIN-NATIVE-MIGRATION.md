@@ -6,6 +6,29 @@ Migrar el 100 % del cliente Bee Devices desde Angular + Capacitor a una aplicaci
 
 La rama de trabajo es feat/kotlin-native-migration. main no se modifica durante la migración.
 
+## Estado de ejecución y seguridad (2026-12-02)
+
+La migración se trabaja en `feat/kotlin-native-migration`; no se modifica `main`.
+
+### Endurecimiento aplicado al cliente transitorio Angular/Capacitor
+
+Se han aplicado estos cambios en `src/app/connected-devices.client.ts` para reducir el riesgo mientras se implementa el cliente Kotlin:
+
+- El origen del servidor queda bloqueado cuando existe una credencial de dispositivo en memoria; para cambiar de instancia hay que desvincular primero.
+- HTTPS es obligatorio, salvo HTTP en loopback para desarrollo local explícito.
+- Se rechazan URLs con usuario/contraseña, query string o fragmento.
+- Las peticiones rechazan redirecciones (`redirect: "error"`) para impedir que cabeceras de credenciales terminen en otro origen.
+- Timeout de 15 segundos que permanece activo también durante la lectura del cuerpo HTTP.
+- Peticiones API con `cache: "no-store"`, `credentials: "omit"` y `referrerPolicy: "no-referrer"`.
+- La restauración recupera el mismo servidor persistido con la sesión, en lugar de sustituirlo mediante una condición de hostname heredada.
+- La limpieza de sesión es awaitable y los caminos de expiración/revocación esperan la eliminación del almacenamiento persistente.
+
+Commits:
+- `204ab6d` — pin de origen, HTTPS, rechazo de redirecciones, timeout inicial y limpieza esperada.
+- `ab6d236` — timeout durante lectura de respuesta y desactivación de caché/credenciales del navegador.
+
+**Validación pendiente:** todavía no se ha ejecutado build, lint ni pruebas automatizadas en esta sesión. Estos cambios no constituyen una certificación de seguridad. Antes de dar por cerrada esta fase hay que probar con servidor simulado: redirección same-origin y cross-origin, timeout durante cabeceras y cuerpo, cambio de host con sesión activa, restauración de servidor y limpieza de credenciales ante 401/404/revocación. El mismo conjunto debe implementarse de nuevo y probarse en Kotlin; no se debe trasladar el cliente Angular a producción como arquitectura final.
+
 ## Arquitectura objetivo
 
 Se adopta el patrón del motor de Bee Moobile, adaptándolo a las necesidades de Bee Devices:
