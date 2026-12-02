@@ -1,6 +1,7 @@
 package net.beeprojects.devices.core
 
 import kotlinx.coroutines.runBlocking
+import java.net.InetAddress
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
@@ -11,7 +12,7 @@ class BeeCoreHttpClientTest {
     @Test fun sendsPairingSecretToConfiguredOrigin() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setBody("{\"status\":\"pending\"}"))
-        server.start()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
         try {
             val endpoint = BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true)
             val result = BeeCoreHttpClient(endpoint).request(
@@ -28,7 +29,7 @@ class BeeCoreHttpClientTest {
         server.enqueue(
             MockResponse().setResponseCode(200).setBody("x".repeat(2 * 1024 * 1024 + 1))
         )
-        server.start()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
         try {
             val client = BeeCoreHttpClient(
                 BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true)
@@ -43,7 +44,7 @@ class BeeCoreHttpClientTest {
     @Test fun rejectsMalformedJsonOnSuccessfulResponse() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setResponseCode(200).setBody("not-json"))
-        server.start()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
         try {
             val client = BeeCoreHttpClient(
                 BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true)
@@ -58,7 +59,7 @@ class BeeCoreHttpClientTest {
     @Test fun doesNotFollowRedirects() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setResponseCode(302).addHeader("Location", "/redirect-target"))
-        server.start()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
         try {
             val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true))
             assertThrows(java.io.IOException::class.java) {
@@ -71,7 +72,7 @@ class BeeCoreHttpClientTest {
     @Test fun sendsOnlyTheBoundedSessionsLimitQuery() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setBody("{\"sessions\":[]}"))
-        server.start()
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
         try {
             val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true))
             client.requestWithQuery(
