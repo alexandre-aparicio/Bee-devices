@@ -381,9 +381,9 @@ private fun BeeInput(
 private fun BeePrimaryButton(
     text: String,
     icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
     Button(
         onClick = onClick, enabled = enabled,
