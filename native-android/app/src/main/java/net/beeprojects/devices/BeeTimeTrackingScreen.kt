@@ -66,7 +66,7 @@ fun BeeTimeTrackingScreen(
     val coroutineScope = rememberCoroutineScope()
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.session?.id, state.session?.status, state.session?.endedAt) {
-        while (state.session != null && state.session.endedAt == null) {
+        while (state.session?.isActive == true) {
             nowMillis = System.currentTimeMillis()
             delay(1_000L)
         }
