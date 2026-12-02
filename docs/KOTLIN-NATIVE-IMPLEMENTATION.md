@@ -1,54 +1,73 @@
 # Bee Devices — Base nativa Kotlin
 
-## Alcance de las entregas iniciales
+## Estado actual
 
-Se incorpora un proyecto Android independiente en `native-android/`, con el identificador de aplicación existente `net.beeprojects.devices`. Angular/Capacitor continúa intacto mientras se desarrolla y valida el reemplazo nativo.
+Se mantiene un proyecto Android independiente en `native-android/`, con `applicationId net.beeprojects.devices`. Todo el trabajo sigue en `feat/kotlin-native-migration`; Angular/Capacitor y `main` no se han modificado.
 
-La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y registro de templates con metadatos compatibles con Bee Horizon/Bee Compact. La segunda añade el gestor Kotlin de pairing, intercambio y renovación de sesiones rotativas, con IDs idempotentes persistidos antes de las peticiones y exclusión mutua para evitar intercambios concurrentes. La tercera incorpora un coordinador nativo para restauración, aprobación, carga del perfil, capacidades, permisos, selección de template y heartbeat. La cuarta añade Compose para Connection, Sincronización/QR y Pending, el escáner QR de Google Play Services y un motor que selecciona Bee Horizon/Bee Compact sin exponer credenciales a las vistas. La quinta incorpora las vistas Home y menú de ambos templates y el flujo nativo de Control Horario: estado, entrada/salida, historial, detalle y solicitudes de corrección. La paridad visual y la regresión funcional siguen pendientes de validación en dispositivo.
+La migración ya contiene infraestructura de seguridad y sesiones, coordinador de ciclo de vida, escáner QR, motor de templates, pantallas Connection/Sincronización/Pending, Home y menú de Bee Horizon/Bee Compact, y el flujo de Control Horario. La implementación está escrita, pero **todavía no está validada mediante un build Android, tests Gradle ni pruebas en dispositivo**. Tampoco se ha certificado paridad visual.
 
-## Seguridad de la base nativa
+## Seguridad y sesiones
 
 - HTTPS obligatorio, excepto loopback explícito para desarrollo.
-- Rechazo de URL con userinfo, query, fragmento y traversal/segmentos codificados en la ruta base.
-- Bloqueo del cambio de URL mientras existe sesión.
-- OkHttp sin redirecciones HTTP/SSL, reintentos automáticos, cookies ni caché.
-- Timeout total de 15 segundos, que incluye la lectura del cuerpo.
-- Rutas API relativas; se rechazan URL absolutas, query, fragmentos y traversal.
-- Almacén cifrado AES-256-GCM con clave no exportable de Android Keystore.
-- Registro de templates con fallback Bee Horizon y cobertura de Connection, Pending y Active para Bee Horizon y Bee Compact.
-- Pairing QR `bee-device://pair` con validación estricta (un solo parámetro token, sin fragmentos ni parámetros adicionales), intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.
-- Coordinador nativo que conserva Pending hasta que Bee Core autoriza, obtiene el perfil activo y sus capacidades/permisos, aplica el template informado por servidor y envía heartbeat cada 60 segundos mientras la app permanece activa.
-- Compose: pantallas Connection, Sincronización/QR y Pending con los WebP originales reutilizados desde `src/assets`; escáner QR de Google Play Services sin permisos de cámara directos; API editable solo cuando no hay sesión.
-- `BeeTemplateEngine` resuelve Bee Horizon y Bee Compact y delega el estado visual mediante slots; recibe solo datos de runtime y callbacks.
+- La URL base rechaza userinfo, query, fragmentos, traversal y separadores codificados.
+- No se puede cambiar Bee Core mientras exista una sesión guardada, aunque la UI haya quedado en estado de error.
+- OkHttp rechaza redirecciones HTTP/SSL y no usa cookies, caché ni reintentos automáticos.
+- Timeout total de 15 segundos, incluyendo lectura del cuerpo.
+- Rutas API relativas; se rechazan URL absolutas, query en la ruta, fragmentos y traversal.
+- Consulta con query acotada: únicamente `limit=1..100` para el endpoint de sesiones de Control Horario.
+- Almacén AES-256-GCM con clave no exportable de Android Keystore.
+- Pairing QR `bee-device://pair` con un único parámetro token validado.
+- Intercambio y renovación de sesión con request IDs idempotentes persistidos antes de enviar cada operación.
+- Limpieza de sesión local ante revocación/expiración HTTP 401/404 durante restore, exchange o refresh.
+- Heartbeat cada 60 segundos mientras la app mantiene activa la sesión.
+- Control Horario pasa por `requestTimeTracking`, que limita rutas y métodos y comprueba las capabilities recibidas de Bee Core antes de cada operación. El servidor continúa siendo la autoridad final.
 
-## Contratos identificados e implementados
+## Templates y pantallas
+
+- `BeeTemplateEngine` resuelve Bee Horizon y Bee Compact, aliases históricos y fallback.
+- El motor recibe únicamente estado de runtime y slots de presentación; no expone tokens, pairing secrets ni transporte HTTP a las vistas.
+- Connection, Sincronización/QR y Pending están implementadas en Compose.
+- El escáner QR usa Google Play Services; la app no solicita permiso de cámara propio.
+- Se reutilizan las ilustraciones WebP originales desde `src/assets` en `drawable-nodpi`.
+- Home y menú de Bee Horizon están portados con drawer lateral y navegación condicionada por capabilities.
+- Home y menú de Bee Compact están portados con panel inferior y navegación condicionada por capabilities.
+- Control Horario incluye estado, entrada/salida, tiempo trabajado descontando pausas, historial de 50 registros, detalle de jornada y solicitudes de corrección.
+- Las pantallas se han construido siguiendo los HTML/CSS actuales. Las capturas Android aún deben compararse con las referencias en un dispositivo real; no se declara que sean pixel-perfect.
+
+## Contratos de API usados
 
 API base: `https://beecore.beeprojects.net/api`.
-Pairing: `/connected-devices/pair`.
-Estado: `/connected-devices/pairing-status`.
-Intercambio: `/connected-devices/device/session/exchange`.
-Renovación: `/connected-devices/device/session/refresh`.
 
-Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el template son dimensiones independientes. Los templates no tendrán acceso a credenciales, cliente HTTP ni autoridad para conceder permisos.
+- Pairing: `/connected-devices/pair`
+- Estado de pairing: `/connected-devices/pairing-status`
+- Exchange: `/connected-devices/device/session/exchange`
+- Refresh: `/connected-devices/device/session/refresh`
+- Perfil/dispositivo: `/connected-devices/device/me`
+- Heartbeat: `/connected-devices/device/heartbeat`
+- Control Horario: `/time-tracking-connected/device/status`, `clock-in`, `clock-out`, `sessions` y `corrections`
 
-## Pruebas añadidas
+## Tests añadidos
 
-- Validación de URL y bloqueo de cambio de servidor con sesión activa.
-- Rechazo de redirecciones con MockWebServer.
-- Comprobación del secreto de pairing en el origen configurado.
-- Rechazo de rutas absolutas y traversal.
-- Fallback de template, aliases históricos (`menu-top`/`menu-bottom`), composición y cobertura de estados.
-- Serialización de sesión rotativa.
+- Normalización de URL, loopback IPv4/IPv6, rechazo de traversal y bloqueo de cambio de servidor con sesión.
+- Rechazo de redirecciones y verificación de cabeceras con MockWebServer.
+- Rechazo de rutas absolutas, traversal y query no permitidas.
+- Query de historial acotada a `limit=50`.
+- Limpieza de credenciales durante restore si Bee Core devuelve 401.
 - Pairing QR válido/inválido, parámetros duplicados/adicionales, fragmentos, codificación inválida y signo `+` literal.
-- Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.
-- Resolución del motor Compose para Bee Horizon, Bee Compact, alias histórico y fallback.\n- Rechazo local de clock-out sin capability `clock-out`.\n- Consulta de historial con `limit` acotado y credencial Bearer en el origen configurado.\n- Cálculo de tiempo trabajado descontando intervalos de pausa confirmados.
-- Intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
+- Transición Pending→Active, carga de capabilities/permisos/template y heartbeat.
+- Denegación local de clock-out sin capability `time-tracking-connected.clock-out`.
+- Cálculo de tiempo trabajado descontando pausas confirmadas.
+- Serialización de nombre y hora de solicitud de pairing.
+- Selección del motor Bee Horizon/Bee Compact, aliases y fallback.
 
-## Pendiente
+## Validación ejecutada y pendiente
 
-1. Ejecutar CI y corregir compilación/tests.
-2. Integrar el coordinador con la UI Compose y completar las pruebas de restauración, polling, heartbeat, permisos/capacidades y revocación.
-3. Implementar host Compose y vistas completas de ambos templates.
-4. Migrar QR, Control Horario, historial y demás funciones.
-5. Comparar capturas Android con las referencias aprobadas.
-6. No retirar Angular/Capacitor hasta completar regresión y aceptación visual.
+**Ejecutado en este entorno:** smoke checks aislados con Kotlin para reglas de URL (incluyendo loopback, traversal y pinning) y parser QR. Se añadieron tests unitarios Android para el resto, pero no se han ejecutado.
+
+**Pendiente:**
+1. Ejecutar `./gradlew testDebugUnitTest assembleDebug lint` y corregir todos los errores de compilación/lint.
+2. Obtener una ejecución CI real y revisar sus logs.
+3. Instalar el APK en un dispositivo Android y validar pairing, aprobación, refresh, heartbeat, revocación, fichaje, historial y correcciones contra Bee Core.
+4. Comparar capturas Android con Angular para cada estado y ambos templates; ajustar tipografía, tamaños, safe areas, scroll y animaciones.
+5. Completar cualquier flujo de perfil/soporte que deba conservarse y no esté cubierto por las vistas actuales.
+6. No retirar Angular/Capacitor ni integrar en `main` hasta superar regresión funcional y aceptación visual.
