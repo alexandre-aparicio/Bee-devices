@@ -142,6 +142,51 @@ class BeeDeviceCoordinator(
         approvalJob = null
     }
 
+    suspend fun requestTimeTracking(
+        path: String,
+        method: String = "GET",
+        body: JSONObject? = null,
+        queryParameters: Map<String, String> = emptyMap()
+    ): JSONObject {
+        require(mutableState.value.status == "active") {
+            "Este dispositivo no está emparejado y activo."
+        }
+        val requiredCapability = when {
+            path == "/time-tracking-connected/device/status" -> {
+                if (mutableState.value.grantedCapabilities.none {
+                    it == "time-tracking-connected.clock-in" || it == "time-tracking-connected.clock-out"
+                }) throw SecurityException("No tienes permiso para consultar el estado de fichaje.")
+                null
+            }
+            path == "/time-tracking-connected/device/clock-in" -> "time-tracking-connected.clock-in"
+            path == "/time-tracking-connected/device/clock-out" -> "time-tracking-connected.clock-out"
+            path == "/time-tracking-connected/device/sessions" ||
+                path.matches(Regex("/time-tracking-connected/device/sessions/[A-Za-z0-9_-]{1,128}")) ||
+                path == "/time-tracking-connected/device/corrections" -> "time-tracking-connected.records.read"
+            else -> throw IllegalArgumentException("La ruta no pertenece al conector de Control Horario.")
+        }
+        if (requiredCapability != null && !mutableState.value.grantedCapabilities.contains(requiredCapability)) {
+            throw SecurityException("Bee Core no ha concedido el permiso necesario para esta acción.")
+        }
+        val valid = sessions.ensureValidAccessToken()
+        return try {
+            api.requestWithQuery(
+                path = path,
+                queryParameters = queryParameters,
+                method = method,
+                body = body,
+                bearerToken = valid.accessToken
+            )
+        } catch (error: Exception) {
+            if (sessions.session == null || error is BeeCoreHttpException &&
+                (error.statusCode == 401 || error.statusCode == 404)) {
+                sessions.clear()
+                publish(BeeDeviceRuntimeState(error = "Bee Core ha revocado o desvinculado este dispositivo."))
+            }
+            throw error
+        }
+    }
+
     suspend fun refresh(): BeeDeviceRuntimeState {
         return try {
             loadDevice()
