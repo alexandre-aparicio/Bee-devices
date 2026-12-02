@@ -99,7 +99,7 @@ fun BeeDeviceApp(
                         onSupport = onSupport
                     )
                 },
-                pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }) },
+                pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }, onSupport) },
                 activeContent = { BeeActiveMigrationNotice(state, template.descriptor.displayName, onRefresh) }
             )
         }
@@ -110,10 +110,13 @@ fun BeeDeviceApp(
 private fun BeeHeader(title: String, subtitle: String, action: String? = null, enabled: Boolean = true, onAction: () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().height(62.dp).background(BeePalette.white).padding(horizontal = 22.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        Spacer(Modifier.size(36.dp))
+        Column(
+            Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(title, color = BeePalette.text, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = BeePalette.muted, fontSize = 13.sp)
         }
@@ -129,6 +132,8 @@ private fun BeeHeader(title: String, subtitle: String, action: String? = null, e
                     }
                 }
             }
+        } else {
+            Spacer(Modifier.size(36.dp))
         }
     }
 }
@@ -344,9 +349,9 @@ private fun BeePrimaryButton(
 }
 
 @Composable
-private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
+private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String, onSupport: () -> Unit) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        BeeHeader("Bee Device", "Autorización")
+        BeeHeader("Bee Device", "Autorización", "info", onAction = onSupport)
         Card(
             Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, bottom = 12.dp).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
