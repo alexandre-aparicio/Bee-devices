@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,7 +104,7 @@ private fun BeeHorizonActiveScreen(
     onOpenDetails: (BeeTimeTrackingSession) -> Unit,
 
 ) {
-    Box(Modifier.fillMaxSize().background(Color(0xFFF3F4F7))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFFF3F4F7)).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().height(62.dp).background(Color.White)
@@ -315,7 +318,7 @@ private fun BeeCompactActiveScreen(
     val canClockIn = state.grantedCapabilities.contains("time-tracking-connected.clock-in")
     val canClockOut = state.grantedCapabilities.contains("time-tracking-connected.clock-out")
     val canRead = state.grantedCapabilities.contains("time-tracking-connected.records.read")
-    Box(Modifier.fillMaxSize().background(Color(0xFFF1F2F4))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFFF1F2F4)).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().height(68.dp)
