@@ -11,13 +11,13 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** AES-256-GCM encrypted session persistence backed by a non-exportable Keystore key. */
-class AndroidKeystoreSessionStore(context: Context) {
+class AndroidKeystoreSessionStore(context: Context) : net.beeprojects.devices.core.BeeDeviceSessionStorage {
     private val preferences = context.applicationContext.getSharedPreferences(
         PREFS_NAME, Context.MODE_PRIVATE
     )
 
     @Synchronized
-    fun save(serializedSession: String) {
+    override fun save(serializedSession: String) {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
         val encrypted = cipher.doFinal(serializedSession.toByteArray(Charsets.UTF_8))
@@ -29,7 +29,7 @@ class AndroidKeystoreSessionStore(context: Context) {
     }
 
     @Synchronized
-    fun read(): String? {
+    override fun read(): String? {
         val encoded = preferences.getString(SESSION_KEY, null) ?: return null
         val parts = encoded.split(':', limit = 2)
         require(parts.size == 2) { "El registro de sesión cifrada está dañado." }
@@ -41,7 +41,7 @@ class AndroidKeystoreSessionStore(context: Context) {
     }
 
     @Synchronized
-    fun clear() {
+    override fun clear() {
         check(preferences.edit().remove(SESSION_KEY).commit()) {
             "No se pudo eliminar la sesión persistida."
         }
