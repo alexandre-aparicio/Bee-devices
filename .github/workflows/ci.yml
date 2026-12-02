@@ -1,10 +1,8 @@
-name: Bee Devices CI
+name: Legacy Angular CI (manual only)
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main, "fix/**"]
+  # The production Android client is now Kotlin-native. Keep the legacy
+  # Angular/Capacitor pipeline available only for explicit manual runs.
   workflow_dispatch:
 
 permissions:
