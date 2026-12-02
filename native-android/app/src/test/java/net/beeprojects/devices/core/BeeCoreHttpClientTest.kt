@@ -13,7 +13,7 @@ class BeeCoreHttpClientTest {
         server.enqueue(MockResponse().setBody("{\"status\":\"pending\"}"))
         server.start()
         try {
-            val endpoint = BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'))
+            val endpoint = BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true)
             val result = BeeCoreHttpClient(endpoint).request(
                 "/connected-devices/pairing-status", pairingSecret = "secret-value")
             val request = server.takeRequest()
@@ -28,7 +28,7 @@ class BeeCoreHttpClientTest {
         server.enqueue(MockResponse().setResponseCode(302).addHeader("Location", "/redirect-target"))
         server.start()
         try {
-            val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/')))
+            val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true))
             assertThrows(java.io.IOException::class.java) {
                 runBlocking { client.request("/private", pairingSecret = "must-not-leak") }
             }
@@ -41,7 +41,7 @@ class BeeCoreHttpClientTest {
         server.enqueue(MockResponse().setBody("{\"sessions\":[]}"))
         server.start()
         try {
-            val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/')))
+            val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true))
             client.requestWithQuery(
                 "/time-tracking-connected/device/sessions",
                 mapOf("limit" to "50"),
