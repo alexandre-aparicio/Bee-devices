@@ -75,10 +75,16 @@ internal fun extractBeePairingToken(payload: String): String {
     return token
 }
 
+interface BeeDeviceSessionStorage {
+    fun save(serializedSession: String)
+    fun read(): String?
+    fun clear()
+}
+
 class BeeDeviceSessionManager(
     private val endpoint: BeeCoreEndpoint,
-    private val api: BeeCoreHttpClient,
-    private val store: AndroidKeystoreSessionStore
+    private val api: BeeCoreTransport,
+    private val store: BeeDeviceSessionStorage
 ) {
     private val refreshMutex = Mutex()
     @Volatile var session: BeeDeviceSession? = null
