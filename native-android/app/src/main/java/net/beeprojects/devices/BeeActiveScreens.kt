@@ -309,7 +309,12 @@ private fun BeeCompactActiveScreen(
     onMenuClose: () -> Unit,
     onHome: () -> Unit,
     onTimeTracking: (String) -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    timeTrackingState: BeeTimeTrackingState,
+    timeTrackingCoordinator: BeeTimeTrackingCoordinator,
+    onClock: (String) -> Unit,
+    onOpenDetails: (BeeTimeTrackingSession) -> Unit,
+    onRefreshTimeTracking: () -> Unit
 ) {
     val canClockIn = state.grantedCapabilities.contains("time-tracking-connected.clock-in")
     val canClockOut = state.grantedCapabilities.contains("time-tracking-connected.clock-out")
