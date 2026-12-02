@@ -40,7 +40,7 @@ class BeeCoreEndpoint(initialUrl: String) {
             }
             val rawPath = parsed.rawPath ?: ""
             require(
-                '\\' !in rawPath && !rawPath.contains("//") &&
+                '\\' !in rawPath && !rawPath.trimEnd('/').contains("//") &&
                     !Regex("%2e|%2f|%5c", RegexOption.IGNORE_CASE).containsMatchIn(rawPath) &&
                     rawPath.trim('/').split('/').none { it == "." || it == ".." }
             ) {
