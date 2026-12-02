@@ -1,0 +1,159 @@
+# Bee Devices — Migración nativa completa a Kotlin
+
+## Objetivo y regla de aceptación
+
+Migrar el 100 % del cliente Bee Devices desde Angular + Capacitor a una aplicación Android nativa Kotlin + Jetpack Compose. El resultado debe conservar el comportamiento funcional, los contratos HTTP de Bee Core, los identificadores de templates y la identidad visual aprobada. No se considera terminada la migración por compilar: requiere paridad funcional, pruebas y comparación visual con capturas reales.
+
+La rama de trabajo es feat/kotlin-native-migration. main no se modifica durante la migración.
+
+## Arquitectura objetivo
+
+Se adopta el patrón del motor de Bee Moobile, adaptándolo a las necesidades de Bee Devices:
+
+- BeeTemplateEngine: registro, resolución de identificadores, aliases antiguos y fallback seguro.
+- BeeMobileTemplate: definición nativa compilada de una plantilla, con identidad, tokens, composición y estados.
+- BeeTemplateTheme: aplica el tema Compose de la plantilla activa.
+- BeeTemplateHost: mantiene el motor como propietario único de la presentación durante todo el ciclo de vida.
+- DeviceTemplateContext: modelo de solo lectura para la UI.
+- DeviceTemplateAction: acciones emitidas por la plantilla al coordinador.
+- DeviceCoordinator: propietario del ciclo de vida, navegación funcional y coordinación.
+- ConnectedDevicesRepository: API, pairing, sesión, refresh, heartbeat, permisos y revocación.
+- SecureDeviceStore: almacenamiento de secretos y preferencias protegidas.
+- TimeTrackingRepository: cliente del plugin de Control Horario, separado de la presentación.
+
+Las plantillas no reciben tokens, pairing secrets, refresh tokens, repositorios ni métodos HTTP. Solo reciben datos de presentación y emiten acciones tipadas. La autorización se comprueba siempre en Bee Core; ocultar un elemento del menú no constituye autorización.
+
+## Templates que deben conservarse
+
+Los identificadores públicos actuales no se renombran:
+
+| ID | Template | Navegación | Composición |
+|---|---|---|---|
+| bee-horizon | Bee Horizon | Superior, pantalla completa | Hero cards |
+| bee-compact | Bee Compact | Inferior, panel de media pantalla | Lista compacta |
+
+Aliases legacy que deben seguir resolviéndose:
+- menu-top → bee-horizon
+- menu-bottom → bee-compact
+
+El fallback de IDs nulos, antiguos o desconocidos es bee-horizon.
+
+Cada template implementa obligatoriamente los tres estados: connection (dispositivo no vinculado y flujo QR), pending (solicitud enviada y espera de autorización) y active (shell, cabecera, navegación, home, Control Horario y vistas disponibles).
+
+La selección de template y el estado de conexión son dimensiones independientes. Un cambio de template recibido de Bee Core no puede reiniciar ni alterar la sesión.
+
+## Paridad visual obligatoria
+
+La implementación Compose debe reproducir las referencias y el diseño de Bee Devices, no adoptar el aspecto genérico de Bee Moobile. Bee Moobile aporta el patrón arquitectónico, no sustituye la identidad visual de Bee Devices.
+
+Tokens documentados que deben conservarse como punto de partida:
+- Fondo #F1F2F4; superficie #FFFFFF.
+- Primario #625CE5; primario oscuro #5A56D8.
+- Texto #171F30; texto secundario #4F5664; muted #777E8A.
+- Borde #D9DCE3; borde suave #E6E7EB.
+- Éxito #28B98E; error #C94C60.
+
+Se conservan geometría, tipografía, iconos, ilustraciones originales, orden, textos, proporciones, safe areas, estados disabled/loading y animaciones. Connection conserva cabecera y botón de información, ilustración sin recorte, tarjeta de estado y acción Sincronizar. Sincronización conserva botón X arriba a la izquierda, título/descripción, tarjeta con identidad Bee Devices, usuario obligatorio, servidor predeterminado https://api.beeprojects.com inicialmente readonly y editable al tocar, indicador HTTPS activo, QR, separador manual, ayuda e ilustración inferior. La transición entra desde arriba-izquierda hacia abajo-derecha y respeta reduced motion.
+
+No se simplifica ni se rediseña Bee Horizon o Bee Compact para facilitar el port. Las hojas CSS actuales son especificaciones de composición y deben traducirse a tokens, dimensiones y layouts Compose verificables.
+
+## Funcionalidad que debe migrarse
+
+- Escaneo QR con el formato y validación actuales de Bee Devices.
+- Pairing contra /connected-devices/pair.
+- Estado de pairing contra /connected-devices/pairing-status.
+- Recuperación de perfil y template mediante /connected-devices/device/me.
+- Establecimiento/renovación de sesión, refresh token y expiraciones.
+- Heartbeat, restauración al volver a primer plano y reintentos controlados.
+- Persistencia segura, unlink/revocación y limpieza de credenciales.
+- Catálogo de capacidades, permisos y etiquetas recibidas del servidor.
+- Menús y elementos visibles únicamente cuando las capacidades/permisos correspondientes lo permitan.
+- Navegación Home / Control Horario, fichaje y lectura de historial según permisos.
+- Perfil/identidad del propietario y descarga/confirmación de imagen si el protocolo la requiere.
+- Estados de error, mensajes, loading, bloqueo de acciones y accesibilidad.
+- Diagnóstico sin secretos, tokens ni datos personales.
+
+No inventar endpoints ni alterar el contrato de Bee Core durante el port. Cualquier corrección de seguridad debe preservar compatibilidad o documentar y probar el cambio de protocolo por separado.
+
+## Seguridad obligatoria
+
+- HTTPS obligatorio fuera de localhost/desarrollo explícitamente permitido.
+- Desactivar redirecciones HTTP y HTTPS en peticiones autenticadas; validar el origen antes de adjuntar credenciales.
+- Vincular la sesión al origen de Bee Core y bloquear el cambio de servidor con una sesión activa.
+- No registrar tokens, pairing secrets, refresh tokens, QR completos ni datos personales.
+- Timeout, cancelación y política de reintentos explícitos.
+- Almacenamiento de secretos con Android Keystore y estrategia documentada de invalidación/migración.
+- Revocación, expiración, suspensión y unlink limpian la sesión local de forma atómica y cancelan tareas.
+- Validar esquema y tamaño de respuestas, incluidas imágenes, antes de decodificar.
+- Permisos siempre aplicados por el servidor; el cliente solo refleja el catálogo concedido.
+- Pruebas contra redirecciones cross-origin, cambio de host, replay, expiración, revocación y aislamiento de organizaciones.
+
+## Estructura Kotlin propuesta
+
+- app/: MainActivity.kt, BeeDevicesApp.kt, DeviceCoordinator.kt, DeviceUiState.kt, DeviceTemplateContext.kt.
+- templates/: BeeTemplateEngine.kt, BeeTemplateHost.kt, BeeMobileTemplate.kt, BeeTemplateTheme.kt.
+- templates/horizon/: BeeHorizonTemplate.kt, Connection, Pending, Active, Menu y TimeTracking.
+- templates/compact/: BeeCompactTemplate.kt, Connection, Pending, Active, Menu y TimeTracking.
+- connection/: ConnectionPage.kt, SynchronizationPage.kt, PendingPage.kt, QrScanner.kt.
+- core/: ConnectedDevicesRepository.kt, BeeCoreApi.kt, DeviceSession.kt, DevicePermissions.kt.
+- security/: SecureDeviceStore.kt, ServerOriginPolicy.kt.
+- plugins/timetracking/: TimeTrackingRepository.kt.
+- ui/: BeeButton.kt, BeeCard.kt, BeeField.kt, BeeIcons.kt, BeeDesignTokens.kt.
+
+Los recursos originales (SVG, ilustraciones, logos y fuentes con sus licencias) se trasladan a Android assets/resources sin reconstruirlos con imágenes genéricas.
+
+## Fases y puertas de calidad
+
+### Fase 0 — Inventario y contrato
+- Congelar comportamiento y referencias actuales.
+- Mapear componentes, endpoints, estados, assets, templates, permisos y pruebas.
+- Crear fixtures de respuestas API y catálogo.
+- Resultado: matriz de paridad completa.
+
+### Fase 1 — Base nativa y motor de templates
+- Proyecto Gradle Kotlin/Compose.
+- Motor, definición de template, tema, host y contexto tipado.
+- Registro de Bee Horizon y Bee Compact, aliases y fallback.
+- Tests unitarios del motor y transiciones.
+
+### Fase 2 — Connection, sincronización y QR
+- Reproducir visualmente ambas pantallas iniciales.
+- QR, validación de usuario/servidor y pairing real.
+- Comparación de capturas a misma resolución y densidad.
+
+### Fase 3 — Sesión y seguridad
+- Secure store, recuperación, refresh, heartbeat, polling, expiración, revocación y unlink.
+- Pruebas unitarias e integración con MockWebServer.
+- Tests de origen, redirecciones y no exposición de secretos.
+
+### Fase 4 — Templates completos
+- Bee Horizon y Bee Compact con Connection/Pending/Active.
+- Cabeceras, menús, home, Control Horario, historial y demás vistas existentes.
+- Visibilidad por permisos/capacidades y callbacks sin acceso al repositorio desde UI.
+- Paridad visual de cada pantalla y tamaño soportado.
+
+### Fase 5 — Retirada de Angular/Capacitor
+- Sustituir scripts, CI, versionado, instalación y documentación por Gradle/Android.
+- Eliminar Angular, TypeScript, Capacitor, Node y artefactos web solo cuando Kotlin cubra toda la funcionalidad.
+- No dejar un runtime híbrido oculto.
+
+### Fase 6 — Validación y entrega
+- Build Debug y Release.
+- Unit tests, instrumented tests, lint y análisis de dependencias.
+- Instalación y pruebas en Android físico.
+- Capturas comparativas de todos los templates/estados.
+- Verificación de QR, pairing, permisos, menú, fichaje, historial, restauración y revocación.
+- Documentación de instalación, actualización, firma y rollback.
+
+## Criterios de finalización
+
+La migración solo se declara 100 % cuando:
+1. El APK se ejecuta sin Angular, JavaScript, Capacitor ni WebView para la aplicación.
+2. Bee Horizon y Bee Compact reproducen sus pantallas y comportamiento.
+3. Los tres estados existen en todos los templates.
+4. Pairing, sesión, refresh, heartbeat, permisos y revocación conservan compatibilidad con Bee Core.
+5. Control Horario y el resto de capacidades mantienen operaciones y restricciones.
+6. Las pruebas automatizadas y físicas pasan.
+7. Las capturas se comparan contra las referencias aprobadas.
+8. CI, versionado, instalación y documentación son nativos.
+9. No se integra en main hasta superar todas las puertas anteriores.
