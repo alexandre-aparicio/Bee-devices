@@ -80,8 +80,8 @@ class MainActivity : ComponentActivity() {
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
             .build()
         GmsBarcodeScanning.getClient(this, options).startScan()
-            .addOnSuccessListener { barcode ->
-                val rawValue = barcode.rawValue
+            .addOnSuccessListener { barcode: Barcode ->
+                val rawValue: String? = barcode.rawValue
                 if (rawValue.isNullOrBlank()) {
                     scanning = false
                     scanError = "No se ha leído ningún código QR."
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             .addOnCanceledListener { scanning = false }
-            .addOnFailureListener { error ->
+            .addOnFailureListener { error: Exception ->
                 scanning = false
                 scanError = error.message ?: "No se pudo iniciar el lector QR."
             }
