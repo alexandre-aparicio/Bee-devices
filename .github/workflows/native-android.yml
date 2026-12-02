@@ -3,11 +3,13 @@ name: Native Android
 on:
   workflow_dispatch:
   pull_request:
+    branches: [main]
     paths:
       - "native-android/**"
       - ".github/workflows/native-android.yml"
   push:
     branches:
+      - main
       - "feat/kotlin-native-migration"
     paths:
       - "native-android/**"
