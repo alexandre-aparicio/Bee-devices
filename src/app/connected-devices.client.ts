@@ -254,7 +254,7 @@ export class ConnectedDevicesClient {
         this.ownerSummary = result.owner ? { name: result.owner.name?.trim() ?? "", email: result.owner.email?.trim() ?? "" } : null;
       } catch (error) {
         const status = (error as { status?: number })?.status;
-        if (status === 401 || status === 403 || status === 404) {
+        if (status === 401 || status === 404) {
           this.clear();
           throw error;
         }
@@ -314,7 +314,7 @@ export class ConnectedDevicesClient {
       return result.device;
     } catch (error) {
       const status = (error as { status?: number })?.status;
-      if (status === 401 || status === 403 || status === 404) this.clear();
+      if (status === 401 || status === 404) this.clear();
       throw error;
     }
   }
@@ -330,7 +330,7 @@ export class ConnectedDevicesClient {
       });
     } catch (error) {
       const status = (error as { status?: number })?.status;
-      if (status === 401 || status === 403 || status === 404) this.clear();
+      if (status === 401 || status === 404) this.clear();
       throw error;
     }
   }
@@ -400,7 +400,7 @@ export class ConnectedDevicesClient {
       return this.status;
     } catch (error) {
       const status = (error as { status?: number })?.status;
-      if (status === 401 || status === 403 || status === 404) {
+      if (status === 401 || status === 404) {
         await this.clearPersistedSession();
         this.clear();
         return this.status;
