@@ -6,6 +6,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -26,6 +28,14 @@ private class TimeTrackingNoopTransport : BeeCoreTransport {
 }
 
 class BeeTimeTrackingCoordinatorTest {
+
+    @Test fun completedSessionsAreNeverShownAsActive() {
+        val events = emptyList<BeeTimeTrackingEvent>()
+        assertFalse(BeeTimeTrackingSession("s1", "closed", "2026-12-02T08:00:00Z", null, events).isActive)
+        assertFalse(BeeTimeTrackingSession("s2", "active", "2026-12-02T08:00:00Z", "2026-12-02T09:00:00Z", events).isActive)
+        assertFalse(BeeTimeTrackingSession("s3", "completed", "2026-12-02T08:00:00Z", null, events).isActive)
+        assertTrue(BeeTimeTrackingSession("s4", "active", "2026-12-02T08:00:00Z", null, events).isActive)
+    }
     @Test fun workedTimeSubtractsConfirmedBreakIntervals() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
