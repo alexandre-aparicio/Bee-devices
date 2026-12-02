@@ -252,9 +252,10 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
         } else if (session.isActive) {
             nowMillis
         } else {
-            session.events.lastOrNull { it.type == "clock_out" }?.occurredAt
-                ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
-                ?: return "00 h 00 min"
+            session.events.asSequence()
+                .filter { it.type == "clock_out" }
+                .mapNotNull { runCatching { Instant.parse(it.occurredAt).toEpochMilli() }.getOrNull() }
+                .maxOrNull() ?: return "00 h 00 min"
         }
         if (end < start) return "00 h 00 min"
         var paused = 0L
