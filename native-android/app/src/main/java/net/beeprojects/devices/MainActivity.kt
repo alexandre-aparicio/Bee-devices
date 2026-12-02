@@ -21,6 +21,7 @@ import net.beeprojects.devices.security.AndroidKeystoreSessionStore
 class MainActivity : ComponentActivity() {
     private lateinit var endpoint: BeeCoreEndpoint
     private lateinit var coordinator: BeeDeviceCoordinator
+    private lateinit var sessions: BeeDeviceSessionManager
     private var scanError by mutableStateOf("")
     private var scanning by mutableStateOf(false)
 
@@ -28,7 +29,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         endpoint = BeeCoreEndpoint(BuildConfig.DEFAULT_API_URL)
         val transport = BeeCoreHttpClient(endpoint)
-        val sessions = BeeDeviceSessionManager(endpoint, transport, AndroidKeystoreSessionStore(applicationContext))
+        sessions = BeeDeviceSessionManager(endpoint, transport, AndroidKeystoreSessionStore(applicationContext))
         coordinator = BeeDeviceCoordinator(sessions, transport, lifecycleScope)
 
         setContent {
@@ -49,7 +50,7 @@ class MainActivity : ComponentActivity() {
 
     private fun updateApiUrl(value: String): String? {
         return try {
-            endpoint.update(value, hasSession = coordinator.state.value.status != "unpaired")
+            endpoint.update(value, hasSession = sessions.session != null)
             scanError = ""
             null
         } catch (error: Exception) {
