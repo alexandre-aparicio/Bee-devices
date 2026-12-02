@@ -21,6 +21,7 @@ import net.beeprojects.devices.security.AndroidKeystoreSessionStore
 class MainActivity : ComponentActivity() {
     private lateinit var endpoint: BeeCoreEndpoint
     private lateinit var coordinator: BeeDeviceCoordinator
+    private lateinit var timeTracking: BeeTimeTrackingCoordinator
     private lateinit var sessions: BeeDeviceSessionManager
     private var scanError by mutableStateOf("")
     private var scanning by mutableStateOf(false)
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         val transport = BeeCoreHttpClient(endpoint)
         sessions = BeeDeviceSessionManager(endpoint, transport, AndroidKeystoreSessionStore(applicationContext))
         coordinator = BeeDeviceCoordinator(sessions, transport, lifecycleScope)
+        timeTracking = BeeTimeTrackingCoordinator(coordinator)
 
         setContent {
             val state by coordinator.state.collectAsStateWithLifecycle()
@@ -42,7 +44,8 @@ class MainActivity : ComponentActivity() {
                 onScan = ::scanAndPair,
                 onApiUrlCommit = ::updateApiUrl,
                 onSupport = { scanError = "Para recibir asistencia, contacta con el administrador de tu organización." },
-                onRefresh = { lifecycleScope.launch { coordinator.refresh() } }
+                onRefresh = { lifecycleScope.launch { coordinator.refresh() } },
+                timeTracking = timeTracking
             )
         }
         lifecycleScope.launch { coordinator.restore() }
