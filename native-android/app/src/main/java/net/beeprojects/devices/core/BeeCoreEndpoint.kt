@@ -38,7 +38,15 @@ class BeeCoreEndpoint(initialUrl: String) {
             if (parsed.port !in -1..65535) {
                 throw IllegalArgumentException("El puerto de Bee Core no es válido.")
             }
-            val path = (parsed.rawPath ?: "").trimEnd('/')
+            val rawPath = parsed.rawPath ?: ""
+            require(
+                '\\' !in rawPath && !rawPath.contains("//") &&
+                    !Regex("%2e|%2f|%5c", RegexOption.IGNORE_CASE).containsMatchIn(rawPath) &&
+                    rawPath.trim('/').split('/').none { it == "." || it == ".." }
+            ) {
+                "La ruta base de Bee Core contiene segmentos no permitidos."
+            }
+            val path = rawPath.trimEnd('/')
             val port = if (parsed.port == -1) "" else ":" + parsed.port
             return scheme + "://" + host + port + path
         }
