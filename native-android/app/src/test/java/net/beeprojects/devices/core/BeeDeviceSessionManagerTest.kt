@@ -131,6 +131,34 @@ class BeeDeviceSessionManagerTest {
         )
     }
 
+    @Test fun exchangeRejectsIncompleteOrExpiredRotatingTokens() = runBlocking {
+        val store = MemorySessionStore()
+        val transport = QueueBeeTransport(
+            mutableListOf(
+                JSONObject()
+                    .put("deviceId", "device-invalid-token")
+                    .put("pairingSecret", "p".repeat(48))
+                    .put("status", "pending"),
+                JSONObject().put("status", "active"),
+                JSONObject().put("accessToken", "access-without-expiry")
+            ),
+            store
+        )
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        manager.pair("bee-device://pair?token=one-time", "Bee Android")
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { manager.checkApproval() }
+        }
+        val persisted = BeeDeviceSession.fromJson(store.read()!!)
+        assertTrue(persisted.pendingExchangeRequestId.isNotBlank())
+        assertTrue(persisted.accessToken.isBlank())
+    }
+
     @Test fun expiredAccessTokenRefreshPersistsStableRequestIdBeforeNetworkCall() = runBlocking {
         val store = MemorySessionStore()
         val original = BeeDeviceSession(
