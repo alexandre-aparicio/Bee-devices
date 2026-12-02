@@ -84,6 +84,9 @@ class BeeCoreHttpClientTest {
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { client.request("/%2e%2e/steal") }
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { client.request("/%252e%252e/steal") }
+        }
     }
 
     @Test fun rejectsQueryParametersForNonGetRequests() {
