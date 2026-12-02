@@ -121,7 +121,8 @@ fun BeeDeviceApp(
                         )
                     } else BeeConnectionScreen(
                         onSynchronize = { showSync = true },
-                        onSupport = onSupport
+                        onSupport = onSupport,
+                        supportMessage = state.error.ifBlank { scanError }
                     )
                 },
                 pendingContent = { BeePendingScreen(state, state.error.ifBlank { scanError }) },
@@ -190,7 +191,7 @@ private fun BeeHeader(title: String, subtitle: String, action: String? = null, e
 }
 
 @Composable
-private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit) {
+private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit, supportMessage: String) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         BeeHeader("Bee Device", "Vinculación", "info", onAction = onSupport)
         Card(
@@ -214,6 +215,10 @@ private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit
                     Spacer(Modifier.height(14.dp))
                     Text("Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.",
                         Modifier.fillMaxWidth(), color = Color(0xFF303743), fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
+                    if (supportMessage.isNotBlank()) {
+                        Text(supportMessage, Modifier.fillMaxWidth().padding(top = 12.dp),
+                            color = Color(0xFF8A3B4B), fontSize = 12.sp, textAlign = TextAlign.Center)
+                    }
                     Spacer(Modifier.weight(1f))
                     Row(
                         Modifier.fillMaxWidth().height(54.dp).background(Color(0xFFFAFBFC), RoundedCornerShape(12.dp)).padding(horizontal = 17.dp),
