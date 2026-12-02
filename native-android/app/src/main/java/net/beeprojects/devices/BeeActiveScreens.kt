@@ -39,6 +39,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.beeprojects.devices.core.BeeDeviceRuntimeState
+import net.beeprojects.devices.core.BeeTimeTrackingCoordinator
+import net.beeprojects.devices.core.BeeTimeTrackingSession
+import net.beeprojects.devices.core.BeeTimeTrackingState
 import net.beeprojects.devices.templates.BeeTemplateDescriptor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -60,16 +63,23 @@ fun BeeActiveScreen(
     onHome: () -> Unit,
     onTimeTracking: (String) -> Unit,
     onSupport: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    timeTrackingState: BeeTimeTrackingState,
+    timeTrackingCoordinator: BeeTimeTrackingCoordinator,
+    onClock: (String) -> Unit,
+    onOpenDetails: (BeeTimeTrackingSession) -> Unit,
+    onRefreshTimeTracking: () -> Unit
 ) {
     when (template.id) {
         "bee-compact" -> BeeCompactActiveScreen(
             state, activeSection, timeTrackingView, menuOpen,
-            onMenuOpen, onMenuClose, onHome, onTimeTracking, onRefresh
+            onMenuOpen, onMenuClose, onHome, onTimeTracking, onRefresh,
+            timeTrackingState, timeTrackingCoordinator, onClock, onOpenDetails, onRefreshTimeTracking
         )
         else -> BeeHorizonActiveScreen(
             state, activeSection, timeTrackingView, menuOpen,
-            onMenuOpen, onMenuClose, onHome, onTimeTracking, onSupport, onRefresh
+            onMenuOpen, onMenuClose, onHome, onTimeTracking, onSupport, onRefresh,
+            timeTrackingState, timeTrackingCoordinator, onClock, onOpenDetails, onRefreshTimeTracking
         )
     }
 }
@@ -85,7 +95,12 @@ private fun BeeHorizonActiveScreen(
     onHome: () -> Unit,
     onTimeTracking: (String) -> Unit,
     onSupport: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    timeTrackingState: BeeTimeTrackingState,
+    timeTrackingCoordinator: BeeTimeTrackingCoordinator,
+    onClock: (String) -> Unit,
+    onOpenDetails: (BeeTimeTrackingSession) -> Unit,
+    onRefreshTimeTracking: () -> Unit
 ) {
     Box(Modifier.fillMaxSize().background(Color(0xFFF3F4F7))) {
         Column(Modifier.fillMaxSize()) {
@@ -106,7 +121,7 @@ private fun BeeHorizonActiveScreen(
             if (activeSection == "home") {
                 BeeHorizonHome(state, Modifier.weight(1f))
             } else {
-                BeeTimeTrackingPlaceholder(timeTrackingView, onHome, onRefresh, Modifier.weight(1f))
+                BeeTimeTrackingScreen(timeTrackingView, state.grantedCapabilities, timeTrackingState, timeTrackingCoordinator, onHome, onRefreshTimeTracking, Modifier.weight(1f), onClock, onOpenDetails)
             }
             Row(
                 Modifier.fillMaxWidth().height(30.dp).background(Color.White)
@@ -332,7 +347,17 @@ private fun BeeCompactActiveScreen(
                     Text(" SINCRONIZADO", Modifier.padding(start = 7.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            if (activeSection == "home") BeeCompactHome(state, Modifier.weight(1f)) else BeeTimeTrackingPlaceholder(timeTrackingView, onHome, onRefresh, Modifier.weight(1f))
+            if (activeSection == "home") {
+                BeeCompactHome(state, Modifier.weight(1f))
+            } else {
+                BeeTimeTrackingScreen(timeTrackingView, state.grantedCapabilities, timeTrackingState, timeTrackingCoordinator,
+                    onHome, onRefreshTimeTracking, Modifier.weight(1f), onClock, onOpenDetails)
+                Row(Modifier.fillMaxWidth().height(30.dp).background(Color.White).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Bee Devices", color = Color(0xFF858B98), fontSize = 10.sp)
+                    Text("v${BuildConfig.VERSION_NAME}", color = Color(0xFF858B98), fontSize = 10.sp)
+                }
+            }
         }
         Box(Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 18.dp)
             .size(58.dp).background(Brush.linearGradient(listOf(Color(0xFF7069FF), Color(0xFF514BD4))), RoundedCornerShape(19.dp))
