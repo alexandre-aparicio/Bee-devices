@@ -30,7 +30,8 @@ class BeeCoreEndpoint(initialUrl: String) {
                 parsed.rawQuery != null || parsed.rawFragment != null) {
                 throw IllegalArgumentException("La URL no puede incluir credenciales, parámetros ni fragmentos.")
             }
-            val loopback = host == "localhost" || host == "127.0.0.1" || host == "::1"
+            val loopbackHost = host.removePrefix("[").removeSuffix("]")
+            val loopback = loopbackHost == "localhost" || loopbackHost == "127.0.0.1" || loopbackHost == "::1"
             if (scheme != "https" && !(scheme == "http" && loopback)) {
                 throw IllegalArgumentException("Bee Core debe utilizar HTTPS.")
             }
