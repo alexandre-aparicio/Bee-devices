@@ -185,10 +185,33 @@ La migración solo se declara 100 % cuando:
 8. CI, versionado, instalación y documentación son nativos.
 9. No se integra en main hasta superar todas las puertas anteriores.
 
-## Base Kotlin incorporada (2026-12-02)
+## Estado de implementación actualizado (2026-12-02)
 
-Se ha añadido el proyecto Android independiente `native-android/` en la rama de migración. Incluye transporte OkHttp endurecido, persistencia AES-256-GCM con Android Keystore, validación y bloqueo de origen, pairing QR, intercambio/renovación de sesiones rotativas y registro de metadatos Bee Horizon/Bee Compact.
+El proyecto Android independiente `native-android/` está en la rama `feat/kotlin-native-migration`; `main` permanece intacta y Angular/Capacitor sigue siendo la aplicación de referencia.
 
-El estado detallado, los contratos y los pendientes están en [KOTLIN-NATIVE-IMPLEMENTATION.md](./KOTLIN-NATIVE-IMPLEMENTATION.md).
+### Ya incorporado en Kotlin
 
-**No está terminada la migración:** todavía no se han conectado todos los flujos de restauración, polling, heartbeat, permisos, revocación y Control Horario; la UI Compose es provisional y no se ha validado build ni paridad visual. Angular/Capacitor permanece como implementación funcional actual.
+- Transporte OkHttp con HTTPS, origen fijado durante sesión, sin redirecciones/cookies/cache/reintentos y timeout total.
+- Secure store AES-256-GCM con Android Keystore.
+- Pairing QR, restore, Pending→Active, exchange/refresh con request IDs idempotentes, revocación y heartbeat periódico.
+- Registro y motor Compose de Bee Horizon/Bee Compact, aliases y fallback.
+- Connection, Sincronización/QR y Pending con ilustraciones originales.
+- Home y menús de Bee Horizon y Bee Compact, filtrados por capabilities.
+- Control Horario: estado, entrada/salida, tiempo trabajado descontando pausas, historial, detalle y solicitudes de corrección.
+- Guardas locales de rutas, métodos y capabilities para las operaciones de Control Horario.
+
+### Pruebas y validación
+
+- Se han añadido tests unitarios para origen, transporte, pairing, sesiones, coordinador, templates, revocación y cálculo de tiempo trabajado.
+- Se han ejecutado smoke checks Kotlin aislados para reglas de URL y QR.
+- **No se ha ejecutado todavía Gradle, la suite Android, CI ni un build APK.**
+- No hay validación en dispositivo físico ni comparación de capturas; por tanto, no se declara paridad visual ni funcional completa.
+
+### Pendiente para considerar la migración terminada
+
+1. Ejecutar `./gradlew testDebugUnitTest assembleDebug lint` y corregir cualquier fallo.
+2. Obtener una ejecución CI real y validar el APK en Android físico.
+3. Probar pairing, restore, refresh, heartbeat, revocación, fichaje, historial y correcciones contra Bee Core.
+4. Comparar Connection, Sincronización, Pending, Home, menús y Control Horario con capturas Angular a la misma resolución/densidad; ajustar tipografía, safe areas, dimensiones y animaciones.
+5. Completar las funciones de perfil/soporte y demás acciones que deban conservarse.
+6. Retirar Angular/Capacitor solo después de superar la regresión funcional y la aceptación visual. No integrar en `main` antes de esa puerta.
