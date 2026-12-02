@@ -11,6 +11,7 @@ import org.junit.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.supervisorScope
 
 private class MemorySessionStore : BeeDeviceSessionStorage {
     var raw: String? = null
@@ -325,20 +326,22 @@ class BeeDeviceSessionManagerTest {
             store
         )
 
-        val pairingJob = async { manager.pair("bee-device://pair?token=one-time", "Bee Android") }
-        transport.requestStarted.await()
-        manager.clear()
-        transport.response.complete(
-            JSONObject()
-                .put("deviceId", "device-late-pair")
-                .put("pairingSecret", "p".repeat(48))
-                .put("status", "pending")
-        )
-        try {
-            pairingJob.await()
-            throw AssertionError("A pairing response arriving after clear must be discarded.")
-        } catch (_: IllegalStateException) {
-            // Expected: clear invalidated the generation while the network call was pending.
+        supervisorScope {
+            val pairingJob = async { manager.pair("bee-device://pair?token=one-time", "Bee Android") }
+            transport.requestStarted.await()
+            manager.clear()
+            transport.response.complete(
+                JSONObject()
+                    .put("deviceId", "device-late-pair")
+                    .put("pairingSecret", "p".repeat(48))
+                    .put("status", "pending")
+            )
+            try {
+                pairingJob.await()
+                throw AssertionError("A pairing response arriving after clear must be discarded.")
+            } catch (_: IllegalStateException) {
+                // Expected: clear invalidated the generation while the network call was pending.
+            }
         }
         assertNull(manager.session)
         assertNull(store.read())
@@ -363,21 +366,23 @@ class BeeDeviceSessionManagerTest {
             store
         )
 
-        val restoreJob = async { manager.restore() }
-        transport.requestStarted.await()
-        manager.clear()
-        transport.response.complete(
-            JSONObject()
-                .put("accessToken", "access-new")
-                .put("accessTokenExpiresAt", "2099-01-01T00:00:00Z")
-                .put("refreshToken", "refresh-new")
-                .put("refreshTokenExpiresAt", "2099-03-01T00:00:00Z")
-        )
-        try {
-            restoreJob.await()
-            throw AssertionError("A cleared session must not be restored by an in-flight refresh.")
-        } catch (_: IllegalStateException) {
-            // Expected: the session generation changed while the refresh was in flight.
+        supervisorScope {
+            val restoreJob = async { manager.restore() }
+            transport.requestStarted.await()
+            manager.clear()
+            transport.response.complete(
+                JSONObject()
+                    .put("accessToken", "access-new")
+                    .put("accessTokenExpiresAt", "2099-01-01T00:00:00Z")
+                    .put("refreshToken", "refresh-new")
+                    .put("refreshTokenExpiresAt", "2099-03-01T00:00:00Z")
+            )
+            try {
+                restoreJob.await()
+                throw AssertionError("A cleared session must not be restored by an in-flight refresh.")
+            } catch (_: IllegalStateException) {
+                // Expected: the session generation changed while the refresh was in flight.
+            }
         }
         assertNull(manager.session)
         assertNull(store.read())
