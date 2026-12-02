@@ -111,33 +111,33 @@ Write-Host "Android SDK: $AndroidSdk" -ForegroundColor Green
 
 Write-Host ""
 Write-Host "[3/6] Preparando Gradle $GradleVersion..." -ForegroundColor Yellow
-$GradleCommand = Get-Command gradle -ErrorAction SilentlyContinue
-if ($GradleCommand) {
-    $Gradle = $GradleCommand.Source
-} else {
-    $GradleHome = Join-Path $env:LOCALAPPDATA "BeeDevices\gradle-$GradleVersion"
-    $Gradle = Join-Path $GradleHome "gradle-$GradleVersion\bin\gradle.bat"
-    if (-not (Test-Path $Gradle)) {
-        New-Item -ItemType Directory -Force -Path $GradleHome | Out-Null
-        $Zip = Join-Path $GradleHome "gradle-$GradleVersion-bin.zip"
-        $Url = "https://services.gradle.org/distributions/gradle-$GradleVersion-bin.zip"
-        Write-Host "Descargando Gradle $GradleVersion..." -ForegroundColor Yellow
-        Invoke-WebRequest -Uri $Url -OutFile $Zip
-        $Expected = (Invoke-RestMethod -Uri "$Url.sha256").ToString().Trim().ToLowerInvariant()
-        $Actual = (Get-FileHash -Path $Zip -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($Expected -notmatch '^[a-f0-9]{64}$' -or $Actual -ne $Expected) {
-            Remove-Item $Zip -Force -ErrorAction SilentlyContinue
-            throw "La verificación SHA-256 de Gradle ha fallado. Se ha descartado el archivo descargado."
-        }
-        Expand-Archive -Path $Zip -DestinationPath $GradleHome -Force
-        Remove-Item $Zip -Force
+# Usar siempre una distribución local fijada evita que un Gradle global incompatible
+# o un alias de PowerShell rompa la instalación.
+$GradleHome = Join-Path $env:LOCALAPPDATA "BeeDevices\gradle-$GradleVersion"
+$Gradle = Join-Path $GradleHome "gradle-$GradleVersion\bin\gradle.bat"
+if (-not (Test-Path $Gradle)) {
+    New-Item -ItemType Directory -Force -Path $GradleHome | Out-Null
+    $Zip = Join-Path $GradleHome "gradle-$GradleVersion-bin.zip"
+    $Url = "https://services.gradle.org/distributions/gradle-$GradleVersion-bin.zip"
+    Write-Host "Descargando Gradle $GradleVersion..." -ForegroundColor Yellow
+    Invoke-WebRequest -Uri $Url -OutFile $Zip
+    $Expected = (Invoke-RestMethod -Uri "$Url.sha256").ToString().Trim().ToLowerInvariant()
+    $Actual = (Get-FileHash -Path $Zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($Expected -notmatch '^[a-f0-9]{64}$' -or $Actual -ne $Expected) {
+        Remove-Item $Zip -Force -ErrorAction SilentlyContinue
+        throw "La verificación SHA-256 de Gradle ha fallado. Se ha descartado el archivo descargado."
     }
+    Expand-Archive -Path $Zip -DestinationPath $GradleHome -Force
+    Remove-Item $Zip -Force
 }
-$GradleVersionOutput = (& $Gradle --version | Out-String)
+if (-not (Test-Path $Gradle)) {
+    throw "No se encuentra Gradle $GradleVersion tras la descarga y extracción: $Gradle"
+}
+$GradleVersionOutput = (& $Gradle --version 2>&1 | Out-String)
 if ($LASTEXITCODE -ne 0 -or $GradleVersionOutput -notmatch "Gradle $GradleVersion") {
-    throw "Se requiere Gradle $GradleVersion. No se utilizará una versión incompatible."
+    throw "La distribución local no es Gradle $GradleVersion o no puede ejecutarse."
 }
-Write-Host "Gradle $GradleVersion listo." -ForegroundColor Green
+Write-Host "Gradle $GradleVersion listo (distribución aislada)." -ForegroundColor Green
 
 Write-Host ""
 Write-Host "[4/6] Ejecutando pruebas unitarias, compilación APK y Android Lint..." -ForegroundColor Yellow
