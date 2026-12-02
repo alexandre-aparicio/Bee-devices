@@ -76,7 +76,7 @@ class BeeDeviceSessionManagerTest {
 
         val exchange = transport.calls.last()
         assertEquals("/connected-devices/device/session/exchange", exchange.path)
-        assertEquals("Bearer " + "p".repeat(48), "Bearer " + exchange.bearer)
+        assertEquals("p".repeat(48), exchange.bearer)
         val persistedBeforeExchange = BeeDeviceSession.fromJson(exchange.persistedSessionAtCall!!)
         assertFalse(persistedBeforeExchange.pendingExchangeRequestId.isBlank())
         assertEquals(
