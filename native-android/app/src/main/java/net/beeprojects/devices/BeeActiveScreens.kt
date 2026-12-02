@@ -103,9 +103,9 @@ private fun BeeHorizonActiveScreen(
                 Spacer(Modifier.size(42.dp))
             }
             if (activeSection == "home") {
-                BeeHorizonHome(state)
+                BeeHorizonHome(state, Modifier.weight(1f))
             } else {
-                BeeTimeTrackingPlaceholder(timeTrackingView, onHome, onRefresh)
+                BeeTimeTrackingPlaceholder(timeTrackingView, onHome, onRefresh, Modifier.weight(1f))
             }
             Row(
                 Modifier.fillMaxWidth().height(30.dp).background(Color.White)
@@ -129,8 +129,8 @@ private fun BeeHorizonActiveScreen(
 }
 
 @Composable
-private fun BeeHorizonHome(state: BeeDeviceRuntimeState) {
-    Column(Modifier.fillMaxSize().background(Color(0xFFF3F4F7))) {
+private fun BeeHorizonHome(state: BeeDeviceRuntimeState, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().background(Color(0xFFF3F4F7))) {
         Column(Modifier.fillMaxWidth().padding(start = 21.dp, end = 21.dp, top = 24.dp, bottom = 19.dp)) {
             Text("¡Hola, ${state.ownerName.trim().ifBlank { "Desconocido" }}!",
                 color = Color(0xFF171C27), fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
@@ -189,7 +189,7 @@ private fun BeeHorizonDrawer(
         Column(
             Modifier.widthIn(max = 440.dp).fillMaxWidth(0.82f).fillMaxHeight()
                 .background(Color.White, RoundedCornerShape(bottomEnd = 24.dp))
-                .clickable(enabled = false) {}
+                .clickable { }
         ) {
             Column(
                 Modifier.fillMaxWidth().weight(2f)
@@ -331,7 +331,7 @@ private fun BeeCompactActiveScreen(
                     Text(" SINCRONIZADO", Modifier.padding(start = 7.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            if (activeSection == "home") BeeCompactHome(state) else BeeTimeTrackingPlaceholder(timeTrackingView, onHome, onRefresh)
+            if (activeSection == "home") BeeCompactHome(state, Modifier.weight(1f)) else BeeTimeTrackingPlaceholder(timeTrackingView, onHome, onRefresh, Modifier.weight(1f))
         }
         Box(Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 18.dp)
             .size(58.dp).background(Brush.linearGradient(listOf(Color(0xFF7069FF), Color(0xFF514BD4))), RoundedCornerShape(19.dp))
@@ -348,8 +348,8 @@ private fun BeeCompactActiveScreen(
 }
 
 @Composable
-private fun BeeCompactHome(state: BeeDeviceRuntimeState) {
-    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 25.dp, bottom = 100.dp)) {
+private fun BeeCompactHome(state: BeeDeviceRuntimeState, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 25.dp, bottom = 22.dp)) {
         androidx.compose.material3.Card(
             Modifier.fillMaxSize(),
             shape = RoundedCornerShape(20.dp),
@@ -443,8 +443,8 @@ private fun BeeCompactSubmenuItem(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BeeTimeTrackingPlaceholder(view: String, onHome: () -> Unit, onRefresh: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+private fun BeeTimeTrackingPlaceholder(view: String, onHome: () -> Unit, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onHome) { Text("← Inicio", color = HorizonPurple) }
             Text(if (view == "history") "HISTORIAL" else "CONTROL HORARIO", color = Color(0xFFAAA9B9), fontSize = 10.sp, letterSpacing = 1.3.sp)
