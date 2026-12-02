@@ -19,6 +19,8 @@ import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +50,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import net.beeprojects.devices.core.BeeDeviceRuntimeState
 import net.beeprojects.devices.templates.BeeTemplateEngine
+import net.beeprojects.devices.core.BeeTimeTrackingCoordinator
+import net.beeprojects.devices.core.BeeTimeTrackingSession
+import net.beeprojects.devices.core.BeeTimeTrackingState
 
 private object BeePalette {
     val bg = Color(0xFFF1F2F4)
@@ -70,7 +75,8 @@ fun BeeDeviceApp(
     onScan: (String) -> Unit,
     onApiUrlCommit: (String) -> String?,
     onSupport: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    timeTracking: BeeTimeTrackingCoordinator
 ) {
     var showSync by rememberSaveable { mutableStateOf(false) }
     var deviceName by rememberSaveable { mutableStateOf("") }
@@ -78,6 +84,11 @@ fun BeeDeviceApp(
     var activeSection by rememberSaveable { mutableStateOf("home") }
     var timeTrackingView by rememberSaveable { mutableStateOf("clock") }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
+    val timeTrackingState by timeTracking.state.collectAsStateWithLifecycle()
+    val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(state.status, activeSection, timeTrackingView) {
+        if (state.status == "active" && activeSection == "time-tracking") timeTracking.refresh(timeTrackingView)
+    }
     val template = remember(state.templateId) { BeeTemplateEngine.resolve(state.templateId) }
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = BeePalette.bg) {
@@ -124,7 +135,12 @@ fun BeeDeviceApp(
                             menuOpen = false
                         },
                         onSupport = onSupport,
-                        onRefresh = onRefresh
+                        onRefresh = onRefresh,
+                        timeTrackingState = timeTrackingState,
+                        timeTrackingCoordinator = timeTracking,
+                        onClock = { direction -> coroutineScope.launch { timeTracking.clock(direction) } },
+                        onOpenDetails = { session -> coroutineScope.launch { timeTracking.openDetails(session) } },
+                        onRefreshTimeTracking = { coroutineScope.launch { timeTracking.refresh(timeTrackingView) } }
                     )
                 }
             )
