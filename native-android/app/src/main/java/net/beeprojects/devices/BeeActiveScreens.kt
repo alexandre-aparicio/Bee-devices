@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -224,6 +227,9 @@ private fun BeeHorizonDrawer(
                     Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(state.ownerName.trim().ifBlank { "Desconocido" }, color = Color.White,
                             fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        if (state.ownerEmail.isNotBlank()) {
+                            Text(state.ownerEmail, color = Color(0xD9FFFFFF), fontSize = 12.sp, maxLines = 1)
+                        }
                         Row(Modifier.background(Color(0x30FFFFFF), RoundedCornerShape(20.dp))
                             .padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(8.dp).background(Color(0xFF47D49C), CircleShape))
@@ -390,8 +396,12 @@ private fun BeeCompactHome(state: BeeDeviceRuntimeState, modifier: Modifier = Mo
             Column(Modifier.fillMaxSize().padding(25.dp)) {
                 Text("ESPACIO DE TRABAJO", color = Color(0xFF7D83A0), fontSize = 10.sp,
                     letterSpacing = 1.6.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Hola, ${state.ownerName.trim().ifBlank { "Desconocido" }}",
-                    Modifier.padding(top = 16.dp), color = Color(0xFF252943), fontSize = 36.sp,
+                Text(buildAnnotatedString {
+                    append("Hola, ")
+                    withStyle(SpanStyle(color = HorizonPurple)) {
+                        append(state.ownerName.trim().ifBlank { "Desconocido" })
+                    }
+                }, Modifier.padding(top = 16.dp), color = Color(0xFF252943), fontSize = 36.sp,
                     lineHeight = 41.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Tu dispositivo ${state.deviceName} está conectado y listo para trabajar.",
                     Modifier.padding(top = 12.dp), color = Color(0xFF858BA1), fontSize = 13.sp, lineHeight = 20.sp)
