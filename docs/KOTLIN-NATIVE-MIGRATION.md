@@ -184,3 +184,11 @@ La migración solo se declara 100 % cuando:
 7. Las capturas se comparan contra las referencias aprobadas.
 8. CI, versionado, instalación y documentación son nativos.
 9. No se integra en main hasta superar todas las puertas anteriores.
+
+## Base Kotlin incorporada (2026-12-02)
+
+Se ha añadido el proyecto Android independiente `native-android/` en la rama de migración. Incluye transporte OkHttp endurecido, persistencia AES-256-GCM con Android Keystore, validación y bloqueo de origen, pairing QR, intercambio/renovación de sesiones rotativas y registro de metadatos Bee Horizon/Bee Compact.
+
+El estado detallado, los contratos y los pendientes están en [KOTLIN-NATIVE-IMPLEMENTATION.md](./KOTLIN-NATIVE-IMPLEMENTATION.md).
+
+**No está terminada la migración:** todavía no se han conectado todos los flujos de restauración, polling, heartbeat, permisos, revocación y Control Horario; la UI Compose es provisional y no se ha validado build ni paridad visual. Angular/Capacitor permanece como implementación funcional actual.
