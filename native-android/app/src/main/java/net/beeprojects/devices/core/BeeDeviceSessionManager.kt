@@ -134,8 +134,10 @@ class BeeDeviceSessionManager(
         require(pairingStatus == "pending" || pairingStatus == "active") {
             "Bee Core no ha aceptado la solicitud de vinculación."
         }
-        val pairingSecret = result.optString("pairingSecret")
-            .ifBlank { result.optString("deviceCredential") }
+        val pairingSecret = listOf(
+            result.optString("pairingSecret"),
+            result.optString("deviceCredential")
+        ).firstOrNull { it.isNotBlank() && it != "null" }.orEmpty()
         val deviceId = result.optString("deviceId")
         require(
             deviceId.isNotBlank() && deviceId != "null" && deviceId.length <= 128 && deviceId.none { it.isISOControl() } &&
