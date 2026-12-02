@@ -29,6 +29,21 @@ private class TimeTrackingNoopTransport : BeeCoreTransport {
 
 class BeeTimeTrackingCoordinatorTest {
 
+    @Test fun operationIdIsReusedOnlyForRetryingTheSameAction() {
+        assertEquals(
+            "same-operation",
+            resolveTimeTrackingOperationId("in", "in", "same-operation", "new-operation")
+        )
+        assertEquals(
+            "new-operation",
+            resolveTimeTrackingOperationId("out", "in", "same-operation", "new-operation")
+        )
+        assertEquals(
+            "new-operation",
+            resolveTimeTrackingOperationId("in", "in", "", "new-operation")
+        )
+    }
+
     @Test fun onlyKnownOpenStatusesAreShownAsActive() {
         val events = emptyList<BeeTimeTrackingEvent>()
         assertFalse(BeeTimeTrackingSession("s1", "closed", "2026-12-02T08:00:00Z", null, events).isActive)
@@ -39,6 +54,36 @@ class BeeTimeTrackingCoordinatorTest {
         assertTrue(BeeTimeTrackingSession("s6", "working", "2026-12-02T08:00:00Z", null, events).isActive)
         assertTrue(BeeTimeTrackingSession("s7", "on_break", "2026-12-02T08:00:00Z", null, events).isActive)
     }
+    @Test fun malformedClosedSessionEndDoesNotCountUntilCurrentTime() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val transport = TimeTrackingNoopTransport()
+            val device = BeeDeviceCoordinator(
+                BeeDeviceSessionManager(
+                    BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+                    transport,
+                    TimeTrackingTestStore()
+                ),
+                transport,
+                scope
+            )
+            val coordinator = BeeTimeTrackingCoordinator(device)
+            val session = BeeTimeTrackingSession(
+                id = "session-invalid-end",
+                status = "closed",
+                startedAt = "2026-12-02T08:00:00Z",
+                endedAt = "not-a-date",
+                events = emptyList()
+            )
+            assertEquals(
+                "00 h 00 min",
+                coordinator.workedTime(session, Instant.parse("2026-12-02T10:00:00Z").toEpochMilli())
+            )
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun workedTimeSubtractsConfirmedBreakIntervals() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
