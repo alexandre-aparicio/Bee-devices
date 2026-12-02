@@ -140,36 +140,38 @@ class BeeDeviceSessionManager(
     }
 
     suspend fun restore(): BeeDeviceSession? {
-        val raw = store.read() ?: return null
-        var restored = try {
+        val restored = try {
+            val raw = store.read() ?: return null
             BeeDeviceSession.fromJson(raw)
         } catch (_: Exception) {
-            // A malformed local record cannot be restored; remove it so the user can pair again.
+            // Corrupt JSON, damaged ciphertext or a Keystore key invalidation must not
+            // permanently trap the app in an unrestorable local pairing state.
             clear()
             return null
         }
-        endpoint.update(restored.baseUrl, hasSession = false)
-        session = restored
+        var current = restored
+        endpoint.update(current.baseUrl, hasSession = false)
+        session = current
 
-        if (restored.refreshToken.isNotBlank()) {
-            restored = ensureValidAccessToken()
-            return restored
+        if (current.refreshToken.isNotBlank()) {
+            current = ensureValidAccessToken()
+            return current
         }
-        if (restored.pendingExchangeRequestId.isNotBlank()) {
+        if (current.pendingExchangeRequestId.isNotBlank()) {
             return establishRotatingSession()
         }
 
         val status = try {
             api.request(
                 "/connected-devices/pairing-status",
-                pairingSecret = restored.pairingSecret
+                pairingSecret = current.pairingSecret
             ).optString("status")
         } catch (error: BeeCoreHttpException) {
             if (error.statusCode == 401 || error.statusCode == 404) clear()
             throw error
         }
         if (status == "active") return establishRotatingSession()
-        if (status == "pending") return restored
+        if (status == "pending") return current
         clear()
         return null
     }
