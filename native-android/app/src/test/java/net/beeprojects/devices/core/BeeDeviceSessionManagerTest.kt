@@ -55,6 +55,19 @@ private class UnauthorizedBeeTransport : BeeCoreTransport {
 }
 
 class BeeDeviceSessionManagerTest {
+    @Test fun restoreClearsMalformedLocalSessionSoPairingCanRecover() = runBlocking {
+        val store = MemorySessionStore().apply { raw = "{not-valid-json" }
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            UnauthorizedBeeTransport(),
+            store
+        )
+
+        assertNull(manager.restore())
+        assertNull(store.read())
+        assertNull(manager.session)
+    }
+
     @Test fun restoreClearsRevokedPendingPairingCredential() = runBlocking {
         val store = MemorySessionStore()
         store.save(BeeDeviceSession(
