@@ -16,6 +16,7 @@ import net.beeprojects.devices.core.BeeCoreEndpoint
 import net.beeprojects.devices.core.BeeCoreHttpClient
 import net.beeprojects.devices.core.BeeDeviceCoordinator
 import net.beeprojects.devices.core.BeeDeviceSessionManager
+import net.beeprojects.devices.core.BeeTimeTrackingCoordinator
 import net.beeprojects.devices.security.AndroidKeystoreSessionStore
 
 class MainActivity : ComponentActivity() {
