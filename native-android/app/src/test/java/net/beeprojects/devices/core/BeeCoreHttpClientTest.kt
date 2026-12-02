@@ -37,6 +37,7 @@ class BeeCoreHttpClientTest {
                 runBlocking { client.request("/connected-devices/device/me") }
             }
         } finally { server.shutdown() }
+        Unit
     }
 
     @Test fun rejectsMalformedJsonOnSuccessfulResponse() = runBlocking {
@@ -51,6 +52,7 @@ class BeeCoreHttpClientTest {
                 runBlocking { client.request("/connected-devices/device/me") }
             }
         } finally { server.shutdown() }
+        Unit
     }
 
     @Test fun doesNotFollowRedirects() = runBlocking {
