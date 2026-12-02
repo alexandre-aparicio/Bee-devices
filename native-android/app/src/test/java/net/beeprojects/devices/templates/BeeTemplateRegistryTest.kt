@@ -10,13 +10,26 @@ class BeeTemplateRegistryTest {
             assertTrue(BeeTemplateRegistry.resolve(id).supportsAllLifecycleStates())
         }
     }
+
     @Test fun unknownTemplateFallsBackToHorizon() {
         assertEquals(BeeTemplateRegistry.DEFAULT_TEMPLATE_ID,
             BeeTemplateRegistry.resolve("unknown-template").id)
     }
-    @Test fun selectionIsIndependentFromLifecycleState() {
-        val template = BeeTemplateRegistry.resolve("bee-compact")
-        assertEquals("bee-compact", template.id)
-        assertEquals(BeeDeviceUiState.entries.toSet(), template.supportedStates)
+
+    @Test fun legacyIdsResolveToTheSameTemplatesAsAngular() {
+        assertEquals("bee-horizon", BeeTemplateRegistry.resolve("menu-top").id)
+        assertEquals("bee-compact", BeeTemplateRegistry.resolve("menu-bottom").id)
+    }
+
+    @Test fun horizonAndCompactKeepTheirMenuAndHomeComposition() {
+        val horizon = BeeTemplateRegistry.resolve("bee-horizon")
+        assertEquals(BeeMenuPosition.TOP, horizon.menuPosition)
+        assertEquals(BeeMenuPresentation.FULLSCREEN, horizon.menuPresentation)
+        assertEquals(BeeHomeComposition.HERO_CARDS, horizon.homeComposition)
+
+        val compact = BeeTemplateRegistry.resolve("bee-compact")
+        assertEquals(BeeMenuPosition.BOTTOM, compact.menuPosition)
+        assertEquals(BeeMenuPresentation.HALF_SCREEN, compact.menuPresentation)
+        assertEquals(BeeHomeComposition.COMPACT_LIST, compact.homeComposition)
     }
 }
