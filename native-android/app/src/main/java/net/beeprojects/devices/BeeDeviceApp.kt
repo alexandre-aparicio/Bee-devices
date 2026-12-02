@@ -77,7 +77,6 @@ fun BeeDeviceApp(
     onScan: (String) -> Unit,
     onApiUrlCommit: (String) -> String?,
     onSupport: () -> Unit,
-    onRefresh: () -> Unit,
     timeTracking: BeeTimeTrackingCoordinator
 ) {
     var showSync by rememberSaveable { mutableStateOf(false) }
@@ -144,13 +143,10 @@ fun BeeDeviceApp(
                             }
                             menuOpen = false
                         },
-                        onSupport = onSupport,
-                        onRefresh = onRefresh,
                         timeTrackingState = timeTrackingState,
                         timeTrackingCoordinator = timeTracking,
                         onClock = { direction -> coroutineScope.launch { timeTracking.clock(direction) } },
-                        onOpenDetails = { session -> coroutineScope.launch { timeTracking.openDetails(session) } },
-                        onRefreshTimeTracking = { coroutineScope.launch { timeTracking.refresh(timeTrackingView) } }
+                        onOpenDetails = { session -> coroutineScope.launch { timeTracking.openDetails(session) } }
                     )
                 }
             )
