@@ -62,14 +62,26 @@ internal fun extractBeePairingToken(payload: String): String {
     val uri = try { URI(payload.trim()) } catch (_: Exception) {
         throw IllegalArgumentException("El QR no contiene una dirección de vinculación válida.")
     }
-    require(uri.scheme == "bee-device" && uri.host == "pair") {
+    require(
+        uri.scheme == "bee-device" && uri.host == "pair" &&
+            uri.rawUserInfo == null && uri.rawPath.isNullOrEmpty() &&
+            uri.port == -1 && uri.rawFragment == null
+    ) {
         "Este QR no pertenece al sistema de vinculación Bee."
     }
-    val token = (uri.rawQuery ?: "").split('&')
-        .firstOrNull { it.substringBefore('=') == "token" }
-        ?.substringAfter('=', "")
-        ?.let { URLDecoder.decode(it, StandardCharsets.UTF_8.name()) }
-        .orEmpty()
+    val parameters = (uri.rawQuery ?: "").split('&')
+    require(parameters.size == 1 && parameters.single().substringBefore('=') == "token") {
+        "El QR contiene parámetros de vinculación no permitidos."
+    }
+    val rawToken = parameters.single().substringAfter('=', "")
+    require(rawToken.isNotBlank() && rawToken.length <= 4096) {
+        "El QR no contiene un token de vinculación válido."
+    }
+    // In URI query syntax '+' is a literal plus, unlike form-urlencoded data.
+    val token = URLDecoder.decode(
+        rawToken.replace("+", "%2B"),
+        StandardCharsets.UTF_8.name()
+    )
     require(token.isNotBlank()) { "El QR no contiene el token de vinculación." }
     return token
 }
