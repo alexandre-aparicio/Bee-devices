@@ -48,6 +48,7 @@ export class ConnectedDevicesClient {
   private refreshTokenExpiresAt = "";
   private storageReady?: Promise<void>;
   private refreshInFlight?: Promise<void>;
+  private sessionExchangeInFlight?: Promise<void>;
   private deviceId = "";
   pendingSince = "";
   ownerSummary: { name: string; email: string } | null = null;
@@ -389,16 +390,22 @@ export class ConnectedDevicesClient {
   }
 
   private async establishSession(): Promise<void> {
-    const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
-      "/connected-devices/device/session/exchange",
-      { method: "POST", credential: this.credential, body: {} }
-    );
-    this.credential = session.accessToken;
-    this.accessTokenExpiresAt = session.accessTokenExpiresAt;
-    this.refreshToken = session.refreshToken;
-    this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
-    this.status = "active";
-    await this.persistSession();
+    if (this.refreshToken) return;
+    if (!this.sessionExchangeInFlight) {
+      this.sessionExchangeInFlight = (async () => {
+        const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
+          "/connected-devices/device/session/exchange",
+          { method: "POST", credential: this.credential, body: {} }
+        );
+        this.credential = session.accessToken;
+        this.accessTokenExpiresAt = session.accessTokenExpiresAt;
+        this.refreshToken = session.refreshToken;
+        this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
+        this.status = "active";
+        await this.persistSession();
+      })().finally(() => { this.sessionExchangeInFlight = undefined; });
+    }
+    await this.sessionExchangeInFlight;
   }
 
   private async ensureValidAccessToken(): Promise<void> {
