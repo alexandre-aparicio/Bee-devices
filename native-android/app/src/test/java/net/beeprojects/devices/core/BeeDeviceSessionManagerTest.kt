@@ -149,7 +149,7 @@ class BeeDeviceSessionManagerTest {
             mutableListOf(
                 JSONObject()
                     .put("deviceId", "device-credential-injection")
-                    .put("pairingSecret", "p".repeat(48) + "\\n")
+                    .put("pairingSecret", "p".repeat(48) + "\n")
                     .put("status", "pending")
             ),
             store
