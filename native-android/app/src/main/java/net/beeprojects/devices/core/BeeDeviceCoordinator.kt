@@ -31,6 +31,7 @@ data class BeeDeviceRuntimeState(
     val permissions: List<BeeConnectorPermission> = emptyList(),
     val templateId: String = "bee-horizon",
     val requestedAt: String = "",
+    val checkingApproval: Boolean = false,
     val error: String = ""
 )
 
@@ -97,10 +98,11 @@ class BeeDeviceCoordinator(
 
     /** Executes one approval check; returns true only after profile and heartbeat succeed. */
     suspend fun pollApprovalOnce(): Boolean {
+        publish(mutableState.value.copy(checkingApproval = true, error = ""))
         return try {
             val current = sessions.checkApproval()
             if (current.status == "pending") {
-                publish(mutableState.value.copy(status = "pending", error = ""))
+                publish(mutableState.value.copy(status = "pending", checkingApproval = false, error = ""))
                 false
             } else {
                 loadDevice()
@@ -112,7 +114,7 @@ class BeeDeviceCoordinator(
                 sessions.clear()
                 publish(BeeDeviceRuntimeState(error = "La vinculación ha caducado o ha sido revocada."))
             } else {
-                publish(mutableState.value.copy(error = error.message ?: "No se pudo comprobar la autorización."))
+                publish(mutableState.value.copy(checkingApproval = false, error = error.message ?: "No se pudo comprobar la autorización."))
             }
             false
         }
