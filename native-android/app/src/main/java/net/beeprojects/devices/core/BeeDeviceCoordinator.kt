@@ -168,8 +168,8 @@ class BeeDeviceCoordinator(
         if (requiredCapability != null && !mutableState.value.grantedCapabilities.contains(requiredCapability)) {
             throw SecurityException("Bee Core no ha concedido el permiso necesario para esta acción.")
         }
-        val valid = sessions.ensureValidAccessToken()
         return try {
+            val valid = sessions.ensureValidAccessToken()
             api.requestWithQuery(
                 path = path,
                 queryParameters = queryParameters,
