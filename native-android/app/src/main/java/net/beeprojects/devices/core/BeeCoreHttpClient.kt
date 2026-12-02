@@ -81,7 +81,14 @@ class BeeCoreHttpClient(
         }
 
         client.newCall(builder.build()).execute().use { response ->
-            val raw = response.body?.string().orEmpty()
+            val raw = response.body?.source()?.use { source ->
+                // Bound memory use even when a compromised or misconfigured server streams
+                // an unbounded response without a Content-Length header.
+                if (source.request(MAX_RESPONSE_BYTES + 1L)) {
+                    throw IOException("Bee Core devolvió una respuesta demasiado grande.")
+                }
+                source.readUtf8()
+            }.orEmpty()
             val payload = if (raw.isBlank()) JSONObject() else try {
                 JSONObject(raw)
             } catch (error: Exception) {
@@ -130,6 +137,7 @@ class BeeCoreHttpClient(
     }
 
     companion object {
+        private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
         private val JSON = "application/json; charset=utf-8".toMediaType()
         private val EMPTY_BODY = ByteArray(0).toRequestBody(JSON)
 
