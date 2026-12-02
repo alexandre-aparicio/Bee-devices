@@ -22,10 +22,13 @@ Se han aplicado estos cambios en `src/app/connected-devices.client.ts` para redu
 - Peticiones API con `cache: "no-store"`, `credentials: "omit"` y `referrerPolicy: "no-referrer"`.
 - La restauración recupera el mismo servidor persistido con la sesión, en lugar de sustituirlo mediante una condición de hostname heredada.
 - La limpieza de sesión es awaitable y los caminos de expiración/revocación esperan la eliminación del almacenamiento persistente.
+- Al limpiar una sesión se cancelan las peticiones HTTP que sigan en curso y se elimina también el resumen de identidad del propietario de la memoria.
 
 Commits:
 - `204ab6d` — pin de origen, HTTPS, rechazo de redirecciones, timeout inicial y limpieza esperada.
 - `ab6d236` — timeout durante lectura de respuesta y desactivación de caché/credenciales del navegador.
+- `fd0a945` — evita una doble limpieza de almacenamiento en respuestas 401/404.
+- `9097384` — cancela peticiones en curso y limpia el resumen de identidad al cerrar sesión.
 
 **Validación pendiente:** todavía no se ha ejecutado build, lint ni pruebas automatizadas en esta sesión. Estos cambios no constituyen una certificación de seguridad. Antes de dar por cerrada esta fase hay que probar con servidor simulado: redirección same-origin y cross-origin, timeout durante cabeceras y cuerpo, cambio de host con sesión activa, restauración de servidor y limpieza de credenciales ante 401/404/revocación. El mismo conjunto debe implementarse de nuevo y probarse en Kotlin; no se debe trasladar el cliente Angular a producción como arquitectura final.
 
