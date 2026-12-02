@@ -389,7 +389,6 @@ export class ConnectedDevicesClient {
     } catch (error) {
       const status = (error as { status?: number })?.status;
       if (status === 401 || status === 404) {
-        await this.clearPersistedSession();
         await this.clear();
         return this.status;
       }
