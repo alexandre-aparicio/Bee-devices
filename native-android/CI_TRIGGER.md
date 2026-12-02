@@ -1,1 +1,1 @@
-Activar verificacion Android en GitHub Actions
+Reintento CI Android con SDK corregido
