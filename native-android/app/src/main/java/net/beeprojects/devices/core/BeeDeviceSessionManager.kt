@@ -215,6 +215,7 @@ class BeeDeviceSessionManager(
                     .put("refreshToken", current.refreshToken)
                     .put("requestId", current.pendingRefreshRequestId)
             )
+            validateTokenResponse(response)
             current = current.copy(
                 accessToken = response.getString("accessToken"),
                 accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
@@ -256,6 +257,7 @@ class BeeDeviceSessionManager(
             if (error.statusCode == 401 || error.statusCode == 404) clear()
             throw error
         }
+        validateTokenResponse(response)
         current = current.copy(
             accessToken = response.getString("accessToken"),
             accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
@@ -267,6 +269,19 @@ class BeeDeviceSessionManager(
         persist(current)
         session = current
         current
+    }
+
+    private fun validateTokenResponse(response: JSONObject) {
+        val accessToken = response.optString("accessToken")
+        val accessExpiry = response.optString("accessTokenExpiresAt")
+        val refreshToken = response.optString("refreshToken")
+        val refreshExpiry = response.optString("refreshTokenExpiresAt")
+        require(
+            accessToken.isNotBlank() && refreshToken.isNotBlank() &&
+                expiresAfter(accessExpiry, 0L) && expiresAfter(refreshExpiry, 0L)
+        ) {
+            "Bee Core devolvió credenciales de sesión incompletas o caducadas."
+        }
     }
 
     private fun persist(value: BeeDeviceSession) {
