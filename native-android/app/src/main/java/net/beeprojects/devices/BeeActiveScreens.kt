@@ -356,7 +356,7 @@ private fun BeeCompactActiveScreen(
                 BeeCompactHome(state, Modifier.weight(1f))
             } else {
                 BeeTimeTrackingScreen(timeTrackingView, state.grantedCapabilities, timeTrackingState, timeTrackingCoordinator,
-                    onHome, onRefreshTimeTracking, Modifier.weight(1f), onClock, onOpenDetails)
+                    onHome, Modifier.weight(1f), onClock, onOpenDetails, "bee-horizon")
                 Row(Modifier.fillMaxWidth().height(30.dp).background(Color.White).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Bee Devices", color = Color(0xFF858B98), fontSize = 10.sp)
