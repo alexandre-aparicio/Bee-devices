@@ -25,6 +25,8 @@ class BeeCoreEndpointTest {
     @Test fun allowsExplicitLoopbackDevelopment() {
         assertEquals("http://localhost:8080/api",
             BeeCoreEndpoint.normalizeAndValidate("http://localhost:8080/api/", allowLoopbackHttp = true))
+        assertEquals("http://127.0.0.1:8080/api",
+            BeeCoreEndpoint.normalizeAndValidate("http://127.0.0.1:8080/api/", allowLoopbackHttp = true))
     }
     @Test fun rejectsUserInfoQueryAndFragment() {
         listOf(
