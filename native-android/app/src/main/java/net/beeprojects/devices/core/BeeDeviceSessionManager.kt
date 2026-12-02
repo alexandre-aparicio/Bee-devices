@@ -107,6 +107,7 @@ class BeeDeviceSessionManager(
     private val refreshMutex = Mutex()
     private val exchangeMutex = Mutex()
     private val sessionGeneration = AtomicLong(0L)
+    private val sessionLock = Any()
     @Volatile var session: BeeDeviceSession? = null
         private set
 
@@ -142,9 +143,6 @@ class BeeDeviceSessionManager(
         ) {
             "Bee Core devolvió una respuesta de emparejamiento incompleta o no válida."
         }
-        check(sessionGeneration.get() == generationAtStart && session == null) {
-            "La vinculación se canceló porque la sesión cambió durante la solicitud."
-        }
         val created = BeeDeviceSession(
             deviceId = deviceId,
             baseUrl = endpoint.value(),
@@ -155,8 +153,13 @@ class BeeDeviceSessionManager(
             deviceName = normalizedDeviceName,
             requestedAt = java.time.Instant.now().toString()
         )
-        persist(created)
-        session = created
+        synchronized(sessionLock) {
+            check(sessionGeneration.get() == generationAtStart && session == null) {
+                "La vinculación se canceló porque la sesión cambió durante la solicitud."
+            }
+            persist(created)
+            session = created
+        }
         return created
     }
 
@@ -228,17 +231,28 @@ class BeeDeviceSessionManager(
         val generationAtStart = sessionGeneration.get()
         var current = session ?: throw IllegalStateException("No hay una sesión Bee Devices.")
         if (current.accessToken.isNotBlank() && expiresAfter(current.accessTokenExpiresAt, 60_000L)) {
+            synchronized(sessionLock) {
+                check(sessionGeneration.get() == generationAtStart && session == current) {
+                    "La sesión se cerró durante la operación."
+                }
+            }
             return@withLock current
         }
         if (current.refreshToken.isBlank() || !expiresAfter(current.refreshTokenExpiresAt, 0L)) {
-            clear()
+            clearIfCurrent(current, generationAtStart)
             throw IllegalStateException("La sesión ha caducado. Vuelve a vincular el dispositivo.")
         }
 
         if (current.pendingRefreshRequestId.isBlank()) {
-            current = current.copy(pendingRefreshRequestId = UUID.randomUUID().toString())
-            persist(current)
-            session = current
+            val updated = current.copy(pendingRefreshRequestId = UUID.randomUUID().toString())
+            synchronized(sessionLock) {
+                check(sessionGeneration.get() == generationAtStart && session == current) {
+                    "La sesión se cerró antes de renovar las credenciales."
+                }
+                persist(updated)
+                session = updated
+            }
+            current = updated
         }
 
         try {
@@ -250,10 +264,7 @@ class BeeDeviceSessionManager(
                     .put("requestId", current.pendingRefreshRequestId)
             )
             validateTokenResponse(response)
-            check(sessionGeneration.get() == generationAtStart && session == current) {
-                "La sesión se cerró mientras se renovaban las credenciales."
-            }
-            current = current.copy(
+            val updated = current.copy(
                 accessToken = response.getString("accessToken"),
                 accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
                 refreshToken = response.getString("refreshToken"),
@@ -261,19 +272,36 @@ class BeeDeviceSessionManager(
                 pendingRefreshRequestId = "",
                 status = "active"
             )
-            persist(current)
-            session = current
-            current
+            synchronized(sessionLock) {
+                check(sessionGeneration.get() == generationAtStart && session == current) {
+                    "La sesión se cerró mientras se renovaban las credenciales."
+                }
+                persist(updated)
+                session = updated
+            }
+            updated
         } catch (error: BeeCoreHttpException) {
-            if (error.statusCode == 401 || error.statusCode == 404) clear()
+            if (error.statusCode == 401 || error.statusCode == 404) clearIfCurrent(current, generationAtStart)
             throw error
         }
     }
 
     suspend fun clear() {
-        sessionGeneration.incrementAndGet()
-        session = null
-        store.clear()
+        synchronized(sessionLock) {
+            sessionGeneration.incrementAndGet()
+            session = null
+            store.clear()
+        }
+    }
+
+    private fun clearIfCurrent(expected: BeeDeviceSession, generation: Long) {
+        synchronized(sessionLock) {
+            if (sessionGeneration.get() == generation && session == expected) {
+                sessionGeneration.incrementAndGet()
+                session = null
+                store.clear()
+            }
+        }
     }
 
     private suspend fun establishRotatingSession(): BeeDeviceSession = exchangeMutex.withLock {
@@ -281,9 +309,15 @@ class BeeDeviceSessionManager(
         var current = session ?: throw IllegalStateException("No existe una sesión pendiente.")
         if (current.refreshToken.isNotBlank()) return@withLock ensureValidAccessToken()
         if (current.pendingExchangeRequestId.isBlank()) {
-            current = current.copy(pendingExchangeRequestId = UUID.randomUUID().toString())
-            persist(current)
-            session = current
+            val updated = current.copy(pendingExchangeRequestId = UUID.randomUUID().toString())
+            synchronized(sessionLock) {
+                check(sessionGeneration.get() == generationAtStart && session == current) {
+                    "La sesión se cerró antes de intercambiar las credenciales."
+                }
+                persist(updated)
+                session = updated
+            }
+            current = updated
         }
         val response = try {
             api.request(
@@ -293,14 +327,11 @@ class BeeDeviceSessionManager(
                 bearerToken = current.pairingSecret
             )
         } catch (error: BeeCoreHttpException) {
-            if (error.statusCode == 401 || error.statusCode == 404) clear()
+            if (error.statusCode == 401 || error.statusCode == 404) clearIfCurrent(current, generationAtStart)
             throw error
         }
         validateTokenResponse(response)
-        check(sessionGeneration.get() == generationAtStart && session == current) {
-            "La sesión se cerró mientras se intercambiaban las credenciales."
-        }
-        current = current.copy(
+        val updated = current.copy(
             accessToken = response.getString("accessToken"),
             accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
             refreshToken = response.getString("refreshToken"),
@@ -308,9 +339,14 @@ class BeeDeviceSessionManager(
             pendingExchangeRequestId = "",
             status = "active"
         )
-        persist(current)
-        session = current
-        current
+        synchronized(sessionLock) {
+            check(sessionGeneration.get() == generationAtStart && session == current) {
+                "La sesión se cerró mientras se intercambiaban las credenciales."
+            }
+            persist(updated)
+            session = updated
+        }
+        updated
     }
 
     private fun validateTokenResponse(response: JSONObject) {
