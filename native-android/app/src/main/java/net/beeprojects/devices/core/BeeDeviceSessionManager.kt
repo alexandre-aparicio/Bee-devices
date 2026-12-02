@@ -1,0 +1,237 @@
+package net.beeprojects.devices.core
+
+import net.beeprojects.devices.security.AndroidKeystoreSessionStore
+import org.json.JSONObject
+import java.net.URI
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
+import java.util.UUID
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class BeeDeviceSession(
+    val deviceId: String,
+    val baseUrl: String,
+    val pairingSecret: String,
+    val accessToken: String = "",
+    val accessTokenExpiresAt: String = "",
+    val refreshToken: String = "",
+    val refreshTokenExpiresAt: String = "",
+    val pendingExchangeRequestId: String = "",
+    val pendingRefreshRequestId: String = "",
+    val status: String = "pending"
+) {
+    fun toJson(): String = JSONObject()
+        .put("deviceId", deviceId)
+        .put("baseUrl", baseUrl)
+        .put("pairingSecret", pairingSecret)
+        .put("accessToken", accessToken)
+        .put("accessTokenExpiresAt", accessTokenExpiresAt)
+        .put("refreshToken", refreshToken)
+        .put("refreshTokenExpiresAt", refreshTokenExpiresAt)
+        .put("pendingExchangeRequestId", pendingExchangeRequestId)
+        .put("pendingRefreshRequestId", pendingRefreshRequestId)
+        .put("status", status)
+        .toString()
+
+    companion object {
+        fun fromJson(raw: String): BeeDeviceSession {
+            val json = JSONObject(raw)
+            return BeeDeviceSession(
+                deviceId = json.getString("deviceId"),
+                baseUrl = json.getString("baseUrl"),
+                pairingSecret = json.getString("pairingSecret"),
+                accessToken = json.optString("accessToken"),
+                accessTokenExpiresAt = json.optString("accessTokenExpiresAt"),
+                refreshToken = json.optString("refreshToken"),
+                refreshTokenExpiresAt = json.optString("refreshTokenExpiresAt"),
+                pendingExchangeRequestId = json.optString("pendingExchangeRequestId"),
+                pendingRefreshRequestId = json.optString("pendingRefreshRequestId"),
+                status = json.optString("status", "pending")
+            )
+        }
+    }
+}
+
+/**
+ * Implements Bee Core's rotating session protocol. Request IDs are committed to
+ * Keystore-encrypted storage before exchange/refresh calls so a lost response can
+ * be retried idempotently with the same identifier.
+ */
+class BeeDeviceSessionManager(
+    private val endpoint: BeeCoreEndpoint,
+    private val api: BeeCoreHttpClient,
+    private val store: AndroidKeystoreSessionStore
+) {
+    private val refreshMutex = Mutex()
+    @Volatile var session: BeeDeviceSession? = null
+        private set
+
+    suspend fun pair(qrPayload: String, deviceName: String): BeeDeviceSession {
+        val token = extractPairingToken(qrPayload)
+        val result = api.request(
+            "/connected-devices/pair",
+            method = "POST",
+            body = JSONObject()
+                .put("token", token)
+                .put("name", deviceName.trim().ifBlank { "Bee Android" })
+                .put("deviceType", "companion")
+                .put("platform", "android")
+                .put("appVersion", "1.0.0")
+        )
+        val pairingSecret = result.optString("pairingSecret")
+            .ifBlank { result.optString("deviceCredential") }
+        val deviceId = result.optString("deviceId")
+        require(deviceId.isNotBlank() && pairingSecret.length >= 40) {
+            "Bee Core devolvió una respuesta de emparejamiento incompleta."
+        }
+        val created = BeeDeviceSession(
+            deviceId = deviceId,
+            baseUrl = endpoint.value(),
+            pairingSecret = pairingSecret,
+            status = result.optString("status", "pending")
+        )
+        persist(created)
+        session = created
+        return created
+    }
+
+    suspend fun restore(): BeeDeviceSession? {
+        val raw = store.read() ?: return null
+        var restored = BeeDeviceSession.fromJson(raw)
+        endpoint.update(restored.baseUrl, hasSession = false)
+        session = restored
+
+        if (restored.refreshToken.isNotBlank()) {
+            restored = ensureValidAccessToken()
+            return restored
+        }
+        if (restored.pendingExchangeRequestId.isNotBlank()) {
+            return establishRotatingSession()
+        }
+
+        val status = api.request(
+            "/connected-devices/pairing-status",
+            pairingSecret = restored.pairingSecret
+        ).optString("status")
+        if (status == "active") return establishRotatingSession()
+        if (status == "pending") return restored
+        clear()
+        return null
+    }
+
+    suspend fun checkApproval(): BeeDeviceSession {
+        val current = session ?: throw IllegalStateException("No existe una solicitud de vinculación.")
+        if (current.status != "pending") return ensureValidAccessToken()
+        val response = api.request(
+            "/connected-devices/pairing-status",
+            pairingSecret = current.pairingSecret
+        )
+        return when (response.optString("status")) {
+            "pending" -> current
+            "active" -> establishRotatingSession()
+            else -> {
+                clear()
+                throw IllegalStateException("Bee Core ha cerrado o revocado la solicitud de vinculación.")
+            }
+        }
+    }
+
+    suspend fun ensureValidAccessToken(): BeeDeviceSession = refreshMutex.withLock {
+        var current = session ?: throw IllegalStateException("No hay una sesión Bee Devices.")
+        if (current.accessToken.isNotBlank() && expiresAfter(current.accessTokenExpiresAt, 60_000L)) {
+            return@withLock current
+        }
+        if (current.refreshToken.isBlank() || !expiresAfter(current.refreshTokenExpiresAt, 0L)) {
+            clear()
+            throw IllegalStateException("La sesión ha caducado. Vuelve a vincular el dispositivo.")
+        }
+
+        if (current.pendingRefreshRequestId.isBlank()) {
+            current = current.copy(pendingRefreshRequestId = UUID.randomUUID().toString())
+            persist(current)
+            session = current
+        }
+
+        try {
+            val response = api.request(
+                "/connected-devices/device/session/refresh",
+                method = "POST",
+                body = JSONObject()
+                    .put("refreshToken", current.refreshToken)
+                    .put("requestId", current.pendingRefreshRequestId)
+            )
+            current = current.copy(
+                accessToken = response.getString("accessToken"),
+                accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
+                refreshToken = response.getString("refreshToken"),
+                refreshTokenExpiresAt = response.getString("refreshTokenExpiresAt"),
+                pendingRefreshRequestId = "",
+                status = "active"
+            )
+            persist(current)
+            session = current
+            current
+        } catch (error: BeeCoreHttpException) {
+            if (error.statusCode == 401 || error.statusCode == 404) clear()
+            throw error
+        }
+    }
+
+    suspend fun clear() {
+        session = null
+        store.clear()
+    }
+
+    private suspend fun establishRotatingSession(): BeeDeviceSession {
+        var current = session ?: throw IllegalStateException("No existe una sesión pendiente.")
+        if (current.refreshToken.isNotBlank()) return ensureValidAccessToken()
+        if (current.pendingExchangeRequestId.isBlank()) {
+            current = current.copy(pendingExchangeRequestId = UUID.randomUUID().toString())
+            persist(current)
+            session = current
+        }
+        val response = api.request(
+            "/connected-devices/device/session/exchange",
+            method = "POST",
+            body = JSONObject().put("requestId", current.pendingExchangeRequestId),
+            bearerToken = current.pairingSecret
+        )
+        current = current.copy(
+            accessToken = response.getString("accessToken"),
+            accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
+            refreshToken = response.getString("refreshToken"),
+            refreshTokenExpiresAt = response.getString("refreshTokenExpiresAt"),
+            pendingExchangeRequestId = "",
+            status = "active"
+        )
+        persist(current)
+        session = current
+        return current
+    }
+
+    private fun persist(value: BeeDeviceSession) {
+        store.save(value.toJson())
+    }
+
+    private fun expiresAfter(value: String, minimumMillis: Long): Boolean {
+        val expiry = runCatching { java.time.Instant.parse(value).toEpochMilli() }.getOrDefault(0L)
+        return expiry > System.currentTimeMillis() + minimumMillis
+    }
+
+    private fun extractPairingToken(payload: String): String {
+        val uri = try { URI(payload.trim()) } catch (_: Exception) {
+            throw IllegalArgumentException("El QR no contiene una dirección de vinculación válida.")
+        }
+        require(uri.scheme == "bee-device" && uri.host == "pair") {
+            "Este QR no pertenece al sistema de vinculación Bee."
+        }
+        val token = (uri.rawQuery ?: "").split('&')
+            .firstOrNull { it.substringBefore('=') == "token" }
+            ?.substringAfter('=', "")
+            ?.let { URLDecoder.decode(it, StandardCharsets.UTF_8.name()) }
+            .orEmpty()
+        require(token.isNotBlank()) { "El QR no contiene el token de vinculación." }
+        return token
+    }
+}

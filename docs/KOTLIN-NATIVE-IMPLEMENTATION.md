@@ -1,10 +1,10 @@
 # Bee Devices — Base nativa Kotlin
 
-## Alcance de esta entrega
+## Alcance de las entregas iniciales
 
 Se incorpora un proyecto Android independiente en `native-android/`, con el identificador de aplicación existente `net.beeprojects.devices`. Angular/Capacitor continúa intacto mientras se desarrolla y valida el reemplazo nativo.
 
-Esta entrega es infraestructura de migración, no paridad funcional ni visual. El shell inicial de Compose es provisional.
+La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y contrato del registro de templates. La segunda añade el gestor Kotlin del protocolo de sesiones rotativas de Bee Core. La shell Compose sigue siendo provisional: no se afirma paridad funcional ni visual.
 
 ## Seguridad de la base nativa
 
@@ -16,8 +16,9 @@ Esta entrega es infraestructura de migración, no paridad funcional ni visual. E
 - Rutas API relativas; se rechazan URL absolutas, query, fragmentos y traversal.
 - Almacén cifrado AES-256-GCM con clave no exportable de Android Keystore.
 - Registro de templates con fallback Bee Horizon y cobertura de Connection, Pending y Active para Bee Horizon y Bee Compact.
+- Pairing QR `bee-device://pair`, intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.
 
-## Contratos identificados para la siguiente fase
+## Contratos identificados e implementados
 
 API base: `https://beecore.beeprojects.net/api`.
 Pairing: `/connected-devices/pair`.
@@ -34,13 +35,13 @@ Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el tem
 - Comprobación del secreto de pairing en el origen configurado.
 - Rechazo de rutas absolutas y traversal.
 - Fallback de template y cobertura de estados.
+- Serialización de los campos de sesión rotativa y sus identificadores idempotentes.
 
 ## Pendiente
 
 1. Ejecutar CI y corregir compilación/tests.
-2. Implementar pairing, intercambio y renovación rotativa con persistencia idempotente.
-3. Implementar restauración, polling, heartbeat, permisos/capacidades y revocación.
-4. Implementar host Compose y vistas completas de ambos templates.
-5. Migrar QR, Control Horario, historial y demás funciones.
-6. Comparar capturas Android con las referencias aprobadas.
-7. No retirar Angular/Capacitor hasta completar regresión y aceptación visual.
+2. Conectar el gestor de sesión a restauración, polling, heartbeat, permisos/capacidades y revocación en el coordinador.
+3. Implementar host Compose y vistas completas de ambos templates.
+4. Migrar QR, Control Horario, historial y demás funciones.
+5. Comparar capturas Android con las referencias aprobadas.
+6. No retirar Angular/Capacitor hasta completar regresión y aceptación visual.
