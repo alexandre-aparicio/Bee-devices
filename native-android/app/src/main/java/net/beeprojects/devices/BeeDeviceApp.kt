@@ -37,6 +37,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -368,7 +372,7 @@ private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
                             Text("Pendiente de aprobación", color = BeePalette.pending, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         }
                         Text("Dispositivo: ${state.deviceName.ifBlank { "Bee Device" }}", color = Color(0xFF596171), fontSize = 14.sp)
-                        Text("Solicitado: Hora no disponible", color = Color(0xFF596171), fontSize = 14.sp)
+                        Text("Solicitado: ${formatRequestedAt(state.requestedAt)}", color = Color(0xFF596171), fontSize = 14.sp)
                         if (error.isNotBlank()) Text(error, color = BeePalette.danger, fontSize = 12.sp)
                     }
                     Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -394,4 +398,13 @@ private fun BeeActiveMigrationNotice(state: BeeDeviceRuntimeState, templateName:
             color = BeePalette.secondary, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 16.dp))
         BeePrimaryButton("Actualizar estado", { Icon(Icons.Outlined.Sync, null) }, onClick = onRefresh)
     }
+}
+
+private fun formatRequestedAt(value: String): String {
+    if (value.isBlank()) return "Hora no disponible"
+    return runCatching {
+        DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm", Locale("es", "ES"))
+            .withZone(ZoneId.systemDefault())
+            .format(Instant.parse(value))
+    }.getOrDefault("Hora no disponible")
 }
