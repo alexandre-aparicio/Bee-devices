@@ -25,6 +25,22 @@ class BeeDeviceSessionTest {
         assertEquals("a+b", extractBeePairingToken("bee-device://pair?token=a%2Bb"))
     }
 
+    @Test fun preservesLiteralPlusAndRejectsAmbiguousOrDecoratedQr() {
+        assertEquals("a+b", extractBeePairingToken("bee-device://pair?token=a+b"))
+        assertThrows(IllegalArgumentException::class.java) {
+            extractBeePairingToken("bee-device://pair?token=first&token=second")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            extractBeePairingToken("bee-device://pair?token=first&redirect=https%3A%2F%2Fevil.example")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            extractBeePairingToken("bee-device://pair?token=secret#fragment")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            extractBeePairingToken("bee-device://pair?token=%ZZ")
+        }
+    }
+
     @Test fun rejectsForeignQrAndMissingToken() {
         assertThrows(IllegalArgumentException::class.java) {
             extractBeePairingToken("https://evil.example/?token=secret")
