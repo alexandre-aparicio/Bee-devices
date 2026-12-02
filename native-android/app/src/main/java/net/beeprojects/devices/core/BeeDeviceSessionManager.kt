@@ -86,6 +86,7 @@ class BeeDeviceSessionManager(
     private val store: BeeDeviceSessionStorage
 ) {
     private val refreshMutex = Mutex()
+    private val exchangeMutex = Mutex()
     @Volatile var session: BeeDeviceSession? = null
         private set
 
@@ -205,7 +206,7 @@ class BeeDeviceSessionManager(
         store.clear()
     }
 
-    private suspend fun establishRotatingSession(): BeeDeviceSession {
+    private suspend fun establishRotatingSession(): BeeDeviceSession = exchangeMutex.withLock {
         var current = session ?: throw IllegalStateException("No existe una sesión pendiente.")
         if (current.refreshToken.isNotBlank()) return ensureValidAccessToken()
         if (current.pendingExchangeRequestId.isBlank()) {
@@ -229,7 +230,7 @@ class BeeDeviceSessionManager(
         )
         persist(current)
         session = current
-        return current
+        current
     }
 
     private fun persist(value: BeeDeviceSession) {
