@@ -55,6 +55,8 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
     private val mutableState = MutableStateFlow(BeeTimeTrackingState())
     val state: StateFlow<BeeTimeTrackingState> = mutableState.asStateFlow()
 
+    fun reset() { publish(BeeTimeTrackingState()) }
+
     suspend fun loadStatus() {
         if (!canClock()) return
         publish(mutableState.value.copy(loading = true, error = "", message = ""))
