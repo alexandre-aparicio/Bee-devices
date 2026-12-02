@@ -138,7 +138,9 @@ class BeeDeviceSessionManager(
             deviceId = deviceId,
             baseUrl = endpoint.value(),
             pairingSecret = pairingSecret,
-            status = result.optString("status", "pending"),
+            // Even if approval is immediate, the rotating access/refresh tokens
+            // have not been exchanged yet. Keep the local state pending until that exchange.
+            status = "pending",
             deviceName = normalizedDeviceName,
             requestedAt = java.time.Instant.now().toString()
         )
