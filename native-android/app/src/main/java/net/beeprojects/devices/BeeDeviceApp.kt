@@ -44,6 +44,8 @@ import java.util.Locale
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import net.beeprojects.devices.core.BeeDeviceRuntimeState
 import net.beeprojects.devices.templates.BeeTemplateEngine
 
@@ -206,12 +208,12 @@ private fun BeeSynchronizationScreen(
     ) {
         BeeHeader("Bee Device", "Sincronización", "close", enabled = !busy, onAction = onClose)
         Card(
-            Modifier.widthIn(max = 460.dp).fillMaxWidth().align(Alignment.CenterHorizontally),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(4f).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
                 Text("Introduce tus datos de acceso y servidor para vincular tu dispositivo de forma segura",
                     Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
                     color = BeePalette.secondary, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
@@ -272,7 +274,7 @@ private fun BeeSynchronizationScreen(
             }
         }
         Card(
-            Modifier.widthIn(max = 460.dp).fillMaxWidth().weight(1f).align(Alignment.CenterHorizontally),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border)
@@ -383,7 +385,7 @@ private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String, onSupp
                     Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), color = Color(0xFFAAB0BC), strokeWidth = 2.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text(if (error.isBlank()) "Esperando autorización…" else "Reintentando conexión…", color = Color(0xFF626A78), fontSize = 14.sp)
+                        Text(if (state.checkingApproval) "Verificando credenciales..." else "Esperando autorización...", color = Color(0xFF626A78), fontSize = 14.sp)
                     }
                 }
             }
