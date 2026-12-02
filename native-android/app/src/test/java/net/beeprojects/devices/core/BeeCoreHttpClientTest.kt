@@ -85,4 +85,39 @@ class BeeCoreHttpClientTest {
             runBlocking { client.request("/%2e%2e/steal") }
         }
     }
+
+    @Test fun rejectsQueryParametersForNonGetRequests() {
+        val client = BeeCoreHttpClient(BeeCoreEndpoint("https://beecore.beeprojects.net/api"))
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                client.requestWithQuery(
+                    "/time-tracking-connected/device/sessions",
+                    mapOf("limit" to "50"),
+                    method = "POST"
+                )
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                client.requestWithQuery(
+                    "/time-tracking-connected/device/sessions",
+                    mapOf("limit" to "50"),
+                    body = org.json.JSONObject().put("unexpected", true)
+                )
+            }
+        }
+    }
+
+    @Test fun rejectsQueryParametersOnOtherEndpoints() {
+        val client = BeeCoreHttpClient(BeeCoreEndpoint("https://beecore.beeprojects.net/api"))
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                client.requestWithQuery(
+                    "/connected-devices/device/me",
+                    mapOf("limit" to "10")
+                )
+            }
+        }
+    }
+
 }
