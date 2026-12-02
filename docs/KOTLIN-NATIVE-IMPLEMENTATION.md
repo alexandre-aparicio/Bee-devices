@@ -9,7 +9,8 @@ La migración ya contiene infraestructura de seguridad y sesiones, coordinador d
 ## Seguridad y sesiones
 
 - HTTPS obligatorio, excepto loopback explícito para desarrollo.
-- La URL base rechaza userinfo, query, fragmentos, traversal y separadores codificados.\n- El tráfico HTTP en claro se habilita solo en el manifest debug; la validación de URL solo admite loopback. Release conserva HTTPS obligatorio.
+- La URL base rechaza userinfo, query, fragmentos, traversal y separadores codificados.
+- El tráfico HTTP en claro se habilita solo en el manifest debug; la validación de URL solo admite loopback. Release conserva HTTPS obligatorio.
 - No se puede cambiar Bee Core mientras exista una sesión guardada, aunque la UI haya quedado en estado de error.
 - OkHttp rechaza redirecciones HTTP/SSL y no usa cookies, caché ni reintentos automáticos.
 - Timeout total de 15 segundos, incluyendo lectura del cuerpo.
