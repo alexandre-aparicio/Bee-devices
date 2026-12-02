@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -459,8 +460,12 @@ private fun BeeActiveMigrationNotice(state: BeeDeviceRuntimeState, templateName:
 private fun formatRequestedAt(value: String): String {
     if (value.isBlank()) return "Hora no disponible"
     return runCatching {
-        DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm", Locale("es", "ES"))
-            .withZone(ZoneId.systemDefault())
-            .format(Instant.parse(value))
+        val zone = ZoneId.systemDefault()
+        val dateTime = Instant.parse(value).atZone(zone)
+        if (dateTime.toLocalDate() == LocalDate.now(zone)) {
+            "Hoy, " + DateTimeFormatter.ofPattern("HH:mm", Locale("es", "ES")).format(dateTime)
+        } else {
+            DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm", Locale("es", "ES")).format(dateTime)
+        }
     }.getOrDefault("Hora no disponible")
 }
