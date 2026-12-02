@@ -4,7 +4,7 @@
 
 Se incorpora un proyecto Android independiente en `native-android/`, con el identificador de aplicación existente `net.beeprojects.devices`. Angular/Capacitor continúa intacto mientras se desarrolla y valida el reemplazo nativo.
 
-La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y contrato del registro de templates. La segunda añade el gestor Kotlin del protocolo de sesiones rotativas de Bee Core. La shell Compose sigue siendo provisional: no se afirma paridad funcional ni visual.
+La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y registro de templates con metadatos compatibles con Bee Horizon/Bee Compact. La segunda añade el gestor Kotlin de pairing, intercambio y renovación de sesiones rotativas, con IDs idempotentes persistidos antes de las peticiones y exclusión mutua para evitar intercambios concurrentes. La shell Compose sigue siendo provisional: no se afirma paridad funcional ni visual.
 
 ## Seguridad de la base nativa
 
@@ -34,8 +34,9 @@ Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el tem
 - Rechazo de redirecciones con MockWebServer.
 - Comprobación del secreto de pairing en el origen configurado.
 - Rechazo de rutas absolutas y traversal.
-- Fallback de template y cobertura de estados.
-- Serialización de los campos de sesión rotativa y sus identificadores idempotentes.
+- Fallback de template, aliases históricos (`menu-top`/`menu-bottom`), composición y cobertura de estados.
+- Serialización de sesión rotativa.
+- Pairing QR, transición pending→active, intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
 
 ## Pendiente
 
