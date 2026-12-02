@@ -12,6 +12,16 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Redirect-, cookie- and cache-free Bee Core transport. Call timeout includes body reads. */
+interface BeeCoreTransport {
+    override suspend fun request(
+        path: String,
+        method: String = "GET",
+        body: JSONObject? = null,
+        bearerToken: String? = null,
+        pairingSecret: String? = null
+    ): JSONObject
+}
+
 class BeeCoreHttpClient(
     private val endpoint: BeeCoreEndpoint,
     private val client: OkHttpClient = secureClient()
@@ -45,7 +55,10 @@ class BeeCoreHttpClient(
             val raw = response.body?.string().orEmpty()
             val payload = if (raw.isBlank()) JSONObject() else try {
                 JSONObject(raw)
-            } catch (_: Exception) { JSONObject() }
+            } catch (error: Exception) {
+                if (response.isSuccessful) throw IOException("Bee Core devolvió una respuesta JSON no válida.", error)
+                JSONObject()
+            }
             if (!response.isSuccessful) {
                 val message = payload.optJSONObject("error")?.optString("message").orEmpty()
                 throw BeeCoreHttpException(
