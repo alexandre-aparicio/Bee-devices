@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
@@ -78,7 +78,7 @@ fun BeeTimeTrackingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onHome) {
-                Icon(Icons.Outlined.ArrowBack, null, tint = TrackingPurple)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = TrackingPurple)
                 Text(if (templateId == "bee-compact") " Volver al inicio" else " Inicio", color = TrackingPurple)
             }
             if (templateId == "bee-horizon") {
