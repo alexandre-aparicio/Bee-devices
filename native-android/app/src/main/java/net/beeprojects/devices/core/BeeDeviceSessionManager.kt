@@ -58,6 +58,23 @@ data class BeeDeviceSession(
  * Keystore-encrypted storage before exchange/refresh calls so a lost response can
  * be retried idempotently with the same identifier.
  */
+
+internal fun extractBeePairingToken(payload: String): String {
+    val uri = try { URI(payload.trim()) } catch (_: Exception) {
+        throw IllegalArgumentException("El QR no contiene una dirección de vinculación válida.")
+    }
+    require(uri.scheme == "bee-device" && uri.host == "pair") {
+        "Este QR no pertenece al sistema de vinculación Bee."
+    }
+    val token = (uri.rawQuery ?: "").split('&')
+        .firstOrNull { it.substringBefore('=') == "token" }
+        ?.substringAfter('=', "")
+        ?.let { URLDecoder.decode(it, StandardCharsets.UTF_8.name()) }
+        .orEmpty()
+    require(token.isNotBlank()) { "El QR no contiene el token de vinculación." }
+    return token
+}
+
 class BeeDeviceSessionManager(
     private val endpoint: BeeCoreEndpoint,
     private val api: BeeCoreHttpClient,
@@ -68,7 +85,7 @@ class BeeDeviceSessionManager(
         private set
 
     suspend fun pair(qrPayload: String, deviceName: String): BeeDeviceSession {
-        val token = extractPairingToken(qrPayload)
+        val token = extractBeePairingToken(qrPayload)
         val result = api.request(
             "/connected-devices/pair",
             method = "POST",
@@ -217,21 +234,5 @@ class BeeDeviceSessionManager(
     private fun expiresAfter(value: String, minimumMillis: Long): Boolean {
         val expiry = runCatching { java.time.Instant.parse(value).toEpochMilli() }.getOrDefault(0L)
         return expiry > System.currentTimeMillis() + minimumMillis
-    }
-
-    private fun extractPairingToken(payload: String): String {
-        val uri = try { URI(payload.trim()) } catch (_: Exception) {
-            throw IllegalArgumentException("El QR no contiene una dirección de vinculación válida.")
-        }
-        require(uri.scheme == "bee-device" && uri.host == "pair") {
-            "Este QR no pertenece al sistema de vinculación Bee."
-        }
-        val token = (uri.rawQuery ?: "").split('&')
-            .firstOrNull { it.substringBefore('=') == "token" }
-            ?.substringAfter('=', "")
-            ?.let { URLDecoder.decode(it, StandardCharsets.UTF_8.name()) }
-            .orEmpty()
-        require(token.isNotBlank()) { "El QR no contiene el token de vinculación." }
-        return token
     }
 }
