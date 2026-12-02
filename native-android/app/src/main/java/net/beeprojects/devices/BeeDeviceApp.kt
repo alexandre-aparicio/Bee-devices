@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -231,7 +232,7 @@ private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val imageHeight = (maxHeight * 0.27f).coerceIn(145.dp, 220.dp)
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
-                    Image(beeStaticPainter(R.drawable.bee_hub_disconnected), "Bee Hub desconectado",
+                    Image(painterResource(R.drawable.logo_bee), "Bee Hub desconectado",
                         Modifier.fillMaxWidth().height(imageHeight), contentScale = ContentScale.Fit)
                     Spacer(Modifier.height(8.dp))
                     Text("Dispositivo no vinculado", Modifier.fillMaxWidth(), color = BeePalette.text,
