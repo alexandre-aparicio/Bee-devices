@@ -87,6 +87,14 @@ fun BeeDeviceApp(
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     val timeTrackingState by timeTracking.state.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(state.status) {
+        if (state.status != "active") {
+            showSync = false
+            activeSection = "home"
+            menuOpen = false
+            timeTracking.reset()
+        }
+    }
     LaunchedEffect(state.status, activeSection, timeTrackingView) {
         if (state.status == "active" && activeSection == "time-tracking") timeTracking.refresh(timeTrackingView)
     }
