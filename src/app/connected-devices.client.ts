@@ -49,6 +49,8 @@ export class ConnectedDevicesClient {
   private storageReady?: Promise<void>;
   private refreshInFlight?: Promise<void>;
   private sessionExchangeInFlight?: Promise<void>;
+  private pendingExchangeRequestId = "";
+  private pendingRefreshRequestId = "";
   private deviceId = "";
   pendingSince = "";
   ownerSummary: { name: string; email: string } | null = null;
@@ -346,7 +348,7 @@ export class ConnectedDevicesClient {
     }
     if (!stored) return this.status;
     try {
-      const session = JSON.parse(stored) as { credential?: string; refreshToken?: string; accessTokenExpiresAt?: string; refreshTokenExpiresAt?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
+      const session = JSON.parse(stored) as { credential?: string; refreshToken?: string; accessTokenExpiresAt?: string; refreshTokenExpiresAt?: string; pendingExchangeRequestId?: string; pendingRefreshRequestId?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
       if (!session.credential || !session.deviceId) throw new Error("Stored device session is incomplete.");
       const savedBaseUrl = session.baseUrl?.trim();
       if (savedBaseUrl && new URL(savedBaseUrl).hostname !== "api.beeprojects.com") this.setBaseUrl(savedBaseUrl);
@@ -355,11 +357,18 @@ export class ConnectedDevicesClient {
       this.refreshToken = session.refreshToken ?? "";
       this.accessTokenExpiresAt = session.accessTokenExpiresAt ?? "";
       this.refreshTokenExpiresAt = session.refreshTokenExpiresAt ?? "";
+      this.pendingExchangeRequestId = session.pendingExchangeRequestId ?? "";
+      this.pendingRefreshRequestId = session.pendingRefreshRequestId ?? "";
       this.deviceId = session.deviceId;
       this.pendingSince = session.pendingSince ?? "";
       if (this.refreshToken) {
         this.status = "active";
         await this.ensureValidAccessToken();
+        await this.refreshDevice();
+        return this.status;
+      }
+      if (this.pendingExchangeRequestId) {
+        await this.establishSession();
         await this.refreshDevice();
         return this.status;
       }
@@ -393,14 +402,18 @@ export class ConnectedDevicesClient {
     if (this.refreshToken) return;
     if (!this.sessionExchangeInFlight) {
       this.sessionExchangeInFlight = (async () => {
+        if (!this.pendingExchangeRequestId) this.pendingExchangeRequestId = crypto.randomUUID();
+        // Persist the stable id before the request so a lost response is recoverable.
+        await this.persistSession();
         const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
           "/connected-devices/device/session/exchange",
-          { method: "POST", credential: this.credential, body: {} }
+          { method: "POST", credential: this.credential, body: { requestId: this.pendingExchangeRequestId } }
         );
         this.credential = session.accessToken;
         this.accessTokenExpiresAt = session.accessTokenExpiresAt;
         this.refreshToken = session.refreshToken;
         this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
+        this.pendingExchangeRequestId = "";
         this.status = "active";
         await this.persistSession();
       })().finally(() => { this.sessionExchangeInFlight = undefined; });
@@ -415,14 +428,19 @@ export class ConnectedDevicesClient {
     if (!this.refreshInFlight) {
       this.refreshInFlight = (async () => {
         try {
+          if (!this.pendingRefreshRequestId) this.pendingRefreshRequestId = crypto.randomUUID();
+          // Keep the old refresh token and request id in secure storage until
+          // the new token pair has been persisted.
+          await this.persistSession();
           const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
             "/connected-devices/device/session/refresh",
-            { method: "POST", body: { refreshToken: this.refreshToken } }
+            { method: "POST", body: { refreshToken: this.refreshToken, requestId: this.pendingRefreshRequestId } }
           );
           this.credential = session.accessToken;
           this.accessTokenExpiresAt = session.accessTokenExpiresAt;
           this.refreshToken = session.refreshToken;
           this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
+          this.pendingRefreshRequestId = "";
           await this.persistSession();
         } catch (error) {
           const status = (error as { status?: number })?.status;
@@ -441,6 +459,8 @@ export class ConnectedDevicesClient {
       credential: this.credential, refreshToken: this.refreshToken,
       accessTokenExpiresAt: this.accessTokenExpiresAt,
       refreshTokenExpiresAt: this.refreshTokenExpiresAt,
+      pendingExchangeRequestId: this.pendingExchangeRequestId,
+      pendingRefreshRequestId: this.pendingRefreshRequestId,
       deviceId: this.deviceId, baseUrl: this.baseUrl, pendingSince: this.pendingSince
     }));
   }
@@ -465,6 +485,8 @@ export class ConnectedDevicesClient {
     this.refreshToken = "";
     this.accessTokenExpiresAt = "";
     this.refreshTokenExpiresAt = "";
+    this.pendingExchangeRequestId = "";
+    this.pendingRefreshRequestId = "";
     this.deviceId = "";
     this.pendingSince = "";
     this.device = null;
