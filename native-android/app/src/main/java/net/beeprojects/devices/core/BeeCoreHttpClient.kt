@@ -25,13 +25,13 @@ interface BeeCoreTransport {
 class BeeCoreHttpClient(
     private val endpoint: BeeCoreEndpoint,
     private val client: OkHttpClient = secureClient()
-) {
+) : BeeCoreTransport {
     override suspend fun request(
         path: String,
-        method: String = "GET",
-        body: JSONObject? = null,
-        bearerToken: String? = null,
-        pairingSecret: String? = null
+        method: String,
+        body: JSONObject?,
+        bearerToken: String?,
+        pairingSecret: String?
     ): JSONObject = withContext(Dispatchers.IO) {
         require(bearerToken.isNullOrBlank() || pairingSecret.isNullOrBlank()) {
             "No se pueden enviar dos credenciales en una misma petición."
