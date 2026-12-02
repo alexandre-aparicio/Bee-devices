@@ -17,14 +17,20 @@ class BeeDeviceSessionTest {
             pendingRefreshRequestId = "stable-refresh-request",
             status = "active"
         )
-        val restored = BeeDeviceSession.fromJson(original.toJson())
-        assertEquals(original, restored)
+        assertEquals(original, BeeDeviceSession.fromJson(original.toJson()))
     }
 
-    @Test fun acceptsOnlyBeePairingQr() {
+    @Test fun extractsTokenOnlyFromBeePairingQr() {
+        assertEquals("abc-123", extractBeePairingToken("bee-device://pair?token=abc-123"))
+        assertEquals("a+b", extractBeePairingToken("bee-device://pair?token=a%2Bb"))
+    }
+
+    @Test fun rejectsForeignQrAndMissingToken() {
         assertThrows(IllegalArgumentException::class.java) {
-            val method = BeeDeviceSessionManager::class.java
-            method.getDeclaredMethod("extractPairingToken", String::class.java)
+            extractBeePairingToken("https://evil.example/?token=secret")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            extractBeePairingToken("bee-device://pair")
         }
     }
 }
