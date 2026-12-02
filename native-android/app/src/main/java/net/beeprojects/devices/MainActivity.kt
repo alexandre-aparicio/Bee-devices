@@ -52,6 +52,13 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { coordinator.restore() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::coordinator.isInitialized && coordinator.state.value.status == "active") {
+            lifecycleScope.launch { coordinator.refresh() }
+        }
+    }
+
     private fun updateApiUrl(value: String): String? {
         return try {
             endpoint.update(value, hasSession = sessions.session != null)
