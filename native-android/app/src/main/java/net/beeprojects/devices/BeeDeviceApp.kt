@@ -103,7 +103,7 @@ fun BeeDeviceApp(
 }
 
 @Composable
-private fun BeeHeader(title: String, subtitle: String, action: String? = null, onAction: () -> Unit = {}) {
+private fun BeeHeader(title: String, subtitle: String, action: String? = null, enabled: Boolean = true, onAction: () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().height(62.dp).background(BeePalette.white).padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -114,7 +114,7 @@ private fun BeeHeader(title: String, subtitle: String, action: String? = null, o
             Text(subtitle, color = BeePalette.muted, fontSize = 13.sp)
         }
         if (action != null) {
-            IconButton(onClick = onAction, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onAction, enabled = enabled, modifier = Modifier.size(36.dp)) {
                 if (action == "close") {
                     Icon(Icons.Outlined.Close, "Cerrar", tint = Color(0xFF515C69), modifier = Modifier.size(20.dp))
                 } else {
@@ -195,7 +195,7 @@ private fun BeeSynchronizationScreen(
             .padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        BeeHeader("Bee Device", "Sincronización", "close", onClose)
+        BeeHeader("Bee Device", "Sincronización", "close", enabled = !busy, onAction = onClose)
         Card(
             Modifier.widthIn(max = 460.dp).fillMaxWidth().align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
