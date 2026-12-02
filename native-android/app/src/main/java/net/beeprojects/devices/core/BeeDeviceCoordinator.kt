@@ -60,7 +60,11 @@ class BeeDeviceCoordinator(
                 }
             }
         } catch (error: Exception) {
-            publish(mutableState.value.copy(error = error.message ?: "No se pudo restaurar la sesión."))
+            if (sessions.session == null) {
+                publish(BeeDeviceRuntimeState(error = error.message ?: "No se pudo restaurar la sesión."))
+            } else {
+                publish(mutableState.value.copy(error = error.message ?: "No se pudo restaurar la sesión."))
+            }
         }
     }
 
@@ -69,7 +73,6 @@ class BeeDeviceCoordinator(
         return try {
             sessions.pair(qrPayload, deviceName.trim())
             publish(BeeDeviceRuntimeState(status = "pending"))
-            startApprovalPolling()
             mutableState.value
         } catch (error: Exception) {
             publish(mutableState.value.copy(error = error.message ?: "No se pudo vincular el dispositivo."))
@@ -128,6 +131,8 @@ class BeeDeviceCoordinator(
             if (error is BeeCoreHttpException && (error.statusCode == 401 || error.statusCode == 404)) {
                 sessions.clear()
                 publish(BeeDeviceRuntimeState(error = "Bee Core ha revocado o desvinculado este dispositivo."))
+            } else if (sessions.session == null) {
+                publish(BeeDeviceRuntimeState(error = error.message ?: "No se pudo actualizar el dispositivo."))
             } else {
                 publish(mutableState.value.copy(error = error.message ?: "No se pudo actualizar el dispositivo."))
             }
