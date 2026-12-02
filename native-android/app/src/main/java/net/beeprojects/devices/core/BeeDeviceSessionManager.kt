@@ -19,7 +19,8 @@ data class BeeDeviceSession(
     val pendingExchangeRequestId: String = "",
     val pendingRefreshRequestId: String = "",
     val status: String = "pending",
-    val deviceName: String = ""
+    val deviceName: String = "",
+    val requestedAt: String = ""
 ) {
     fun toJson(): String = JSONObject()
         .put("deviceId", deviceId)
@@ -33,6 +34,7 @@ data class BeeDeviceSession(
         .put("pendingRefreshRequestId", pendingRefreshRequestId)
         .put("status", status)
         .put("deviceName", deviceName)
+        .put("requestedAt", requestedAt)
         .toString()
 
     companion object {
@@ -49,7 +51,8 @@ data class BeeDeviceSession(
                 pendingExchangeRequestId = json.optString("pendingExchangeRequestId"),
                 pendingRefreshRequestId = json.optString("pendingRefreshRequestId"),
                 status = json.optString("status", "pending"),
-                deviceName = json.optString("deviceName")
+                deviceName = json.optString("deviceName"),
+                requestedAt = json.optString("requestedAt")
             )
         }
     }
@@ -128,7 +131,8 @@ class BeeDeviceSessionManager(
             baseUrl = endpoint.value(),
             pairingSecret = pairingSecret,
             status = result.optString("status", "pending"),
-            deviceName = deviceName.trim().ifBlank { "Bee Android" }
+            deviceName = deviceName.trim().ifBlank { "Bee Android" },
+            requestedAt = java.time.Instant.now().toString()
         )
         persist(created)
         session = created
