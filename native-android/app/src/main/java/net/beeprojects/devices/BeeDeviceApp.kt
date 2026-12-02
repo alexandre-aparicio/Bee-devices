@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -58,6 +59,7 @@ fun BeeDeviceApp(
     state: BeeDeviceRuntimeState,
     defaultApiUrl: String,
     scanError: String,
+    busy: Boolean,
     onScan: (String) -> Unit,
     onApiUrlCommit: (String) -> String?,
     onSupport: () -> Unit,
@@ -78,6 +80,7 @@ fun BeeDeviceApp(
                         apiUrl = apiUrl,
                         onApiUrlChange = { apiUrl = it },
                         error = state.error.ifBlank { scanError },
+                        busy = busy,
                         onApiUrlCommit = { value ->
                             if (onApiUrlCommit(value) != null) apiUrl = defaultApiUrl
                         },
@@ -126,7 +129,7 @@ private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         BeeHeader("Bee Device", "Vinculación", "info", onSupport)
         Card(
-            Modifier.fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp).widthIn(max = 520.dp),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border),
@@ -171,6 +174,7 @@ private fun BeeSynchronizationScreen(
     apiUrl: String,
     onApiUrlChange: (String) -> Unit,
     error: String,
+    busy: Boolean,
     onApiUrlCommit: (String) -> Unit,
     onScan: () -> Unit,
     onHelp: () -> Unit,
@@ -220,6 +224,12 @@ private fun BeeSynchronizationScreen(
                         apiEditing = false
                         focusManager.clearFocus()
                         onApiUrlCommit(apiUrl)
+                    },
+                    onBlur = {
+                        if (apiEditing) {
+                            apiEditing = false
+                            onApiUrlCommit(apiUrl)
+                        }
                     }
                 )
                 if (apiEditing) {
@@ -231,9 +241,9 @@ private fun BeeSynchronizationScreen(
                 }
                 if (error.isNotBlank()) Text(error, Modifier.padding(top = 8.dp), color = BeePalette.danger, fontSize = 12.sp, lineHeight = 16.sp)
                 BeePrimaryButton(
-                    "Escanear código QR",
+                    if (busy) "Preparando lector…" else "Escanear código QR",
                     { Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(21.dp)) },
-                    enabled = deviceName.isNotBlank(),
+                    enabled = !busy && deviceName.isNotBlank(),
                     onClick = onScan,
                     modifier = Modifier.padding(top = 12.dp)
                 )
@@ -271,7 +281,8 @@ private fun BeeInput(
     focusRequester: FocusRequester? = null,
     onClick: () -> Unit = {},
     trailing: (@Composable () -> Unit)? = null,
-    onDone: () -> Unit = {}
+    onDone: () -> Unit = {},
+    onBlur: () -> Unit = {}
 ) {
     Row(
         Modifier.fillMaxWidth().height(48.dp).background(Color.White, RoundedCornerShape(12.dp))
@@ -282,7 +293,9 @@ private fun BeeInput(
         Spacer(Modifier.width(11.dp))
         BasicTextField(
             value = value, onValueChange = onValueChange,
-            modifier = Modifier.weight(1f).then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
+            modifier = Modifier.weight(1f)
+                .onFocusChanged { if (!it.isFocused) onBlur() }
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
             singleLine = true, readOnly = readOnly,
             textStyle = TextStyle(color = Color(0xFF4D5564), fontSize = 14.sp),
             cursorBrush = SolidColor(BeePalette.primary),
@@ -326,7 +339,7 @@ private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         BeeHeader("Bee Device", "Autorización")
         Card(
-            Modifier.fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, bottom = 12.dp).widthIn(max = 520.dp),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border)
