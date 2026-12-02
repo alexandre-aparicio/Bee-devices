@@ -181,8 +181,6 @@ class BeeDeviceSessionManager(
                 ) {
                     "El registro de vinculación local está incompleto."
                 }
-                // Validate the persisted origin before making the session available to requests.
-                endpoint.update(candidate.baseUrl, hasSession = false)
             }
         } catch (_: Exception) {
             // Corrupt JSON, damaged ciphertext, invalid origin or a Keystore key invalidation
@@ -190,12 +188,19 @@ class BeeDeviceSessionManager(
             clearIfUnchanged(sessionAtStart, generationAtStart)
             return null
         }
-        var current = restored
-        synchronized(sessionLock) {
-            check(sessionGeneration.get() == generationAtStart) {
-                "La restauración se canceló porque la sesión se cerró."
+        val current = restored
+        try {
+            synchronized(sessionLock) {
+                check(sessionGeneration.get() == generationAtStart) {
+                    "La restauración se canceló porque la sesión se cerró."
+                }
+                // Validate and switch origin atomically with publishing the restored session.
+                endpoint.update(current.baseUrl, hasSession = false)
+                session = current
             }
-            session = current
+        } catch (error: IllegalArgumentException) {
+            clearIfUnchanged(sessionAtStart, generationAtStart)
+            return null
         }
 
         if (current.refreshToken.isNotBlank()) {
