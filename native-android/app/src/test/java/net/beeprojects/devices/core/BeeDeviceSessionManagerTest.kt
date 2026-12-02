@@ -56,7 +56,7 @@ private class UnauthorizedBeeTransport : BeeCoreTransport {
     ): JSONObject = throw BeeCoreHttpException(401, "Device revoked")
 }
 
-private class BlockingRefreshTransport : BeeCoreTransport {
+private class BlockingBeeTransport : BeeCoreTransport {
     val requestStarted = CompletableDeferred<Unit>()
     val response = CompletableDeferred<JSONObject>()
 
@@ -316,6 +316,34 @@ class BeeDeviceSessionManagerTest {
         assertTrue(persisted.accessToken.isBlank())
     }
 
+    @Test fun clearingDuringPairingCannotPersistALateServerResponse() = runBlocking {
+        val store = MemorySessionStore()
+        val transport = BlockingBeeTransport()
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        val pairingJob = async { manager.pair("bee-device://pair?token=one-time", "Bee Android") }
+        transport.requestStarted.await()
+        manager.clear()
+        transport.response.complete(
+            JSONObject()
+                .put("deviceId", "device-late-pair")
+                .put("pairingSecret", "p".repeat(48))
+                .put("status", "pending")
+        )
+        try {
+            pairingJob.await()
+            throw AssertionError("A pairing response arriving after clear must be discarded.")
+        } catch (_: IllegalStateException) {
+            // Expected: clear invalidated the generation while the network call was pending.
+        }
+        assertNull(manager.session)
+        assertNull(store.read())
+    }
+
     @Test fun clearingDuringRefreshCannotResurrectTheSession() = runBlocking {
         val store = MemorySessionStore()
         store.save(BeeDeviceSession(
@@ -328,7 +356,7 @@ class BeeDeviceSessionManagerTest {
             refreshTokenExpiresAt = "2099-02-01T00:00:00Z",
             status = "active"
         ).toJson())
-        val transport = BlockingRefreshTransport()
+        val transport = BlockingBeeTransport()
         val manager = BeeDeviceSessionManager(
             BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
             transport,
