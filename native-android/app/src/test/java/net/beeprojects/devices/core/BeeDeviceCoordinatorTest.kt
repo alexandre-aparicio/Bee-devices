@@ -82,6 +82,74 @@ class BeeDeviceCoordinatorTest {
         }
     }
 
+    @Test fun timeTrackingRequestsAreRestrictedByRouteMethodAndCapability() = runBlocking {
+        val store = CoordinatorMemoryStore()
+        store.save(BeeDeviceSession(
+            deviceId = "device-route-guard",
+            baseUrl = "https://beecore.beeprojects.net/api",
+            pairingSecret = "p".repeat(48),
+            accessToken = "access",
+            accessTokenExpiresAt = "2099-01-01T00:00:00Z",
+            refreshToken = "refresh",
+            refreshTokenExpiresAt = "2099-02-01T00:00:00Z",
+            status = "active"
+        ).toJson())
+        val transport = CoordinatorQueueTransport(mutableListOf(
+            JSONObject().put("device", JSONObject()
+                .put("id", "device-route-guard")
+                .put("name", "Tablet")
+                .put("status", "active")
+                .put("grantedCapabilities", org.json.JSONArray()
+                    .put("time-tracking-connected.clock-in"))),
+            JSONObject(),
+            JSONObject()
+        ))
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"), transport, store
+        )
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val coordinator = BeeDeviceCoordinator(manager, transport, scope)
+        try {
+            assertEquals("active", coordinator.restore().status)
+            assertThrows(SecurityException::class.java) {
+                runBlocking {
+                    coordinator.requestTimeTracking(
+                        "/time-tracking-connected/device/clock-out",
+                        method = "POST",
+                        body = JSONObject().put("operationId", "unauthorized")
+                    )
+                }
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking {
+                    coordinator.requestTimeTracking(
+                        "/time-tracking-connected/device/clock-in",
+                        method = "GET"
+                    )
+                }
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { coordinator.requestTimeTracking("/connected-devices/device/me") }
+            }
+            coordinator.requestTimeTracking(
+                "/time-tracking-connected/device/clock-in",
+                method = "POST",
+                body = JSONObject().put("operationId", "authorized")
+            )
+            assertEquals(
+                listOf(
+                    "/connected-devices/device/me",
+                    "/connected-devices/device/heartbeat",
+                    "/time-tracking-connected/device/clock-in"
+                ),
+                transport.paths
+            )
+        } finally {
+            coordinator.stopHeartbeatLoop()
+            scope.cancel()
+        }
+    }
+
     @Test fun pendingApprovalDoesNotExposeActiveState() = runBlocking {
         val store = CoordinatorMemoryStore()
         val transport = CoordinatorQueueTransport(mutableListOf(
