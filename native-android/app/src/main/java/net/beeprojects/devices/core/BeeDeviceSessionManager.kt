@@ -208,7 +208,7 @@ class BeeDeviceSessionManager(
 
     private suspend fun establishRotatingSession(): BeeDeviceSession = exchangeMutex.withLock {
         var current = session ?: throw IllegalStateException("No existe una sesión pendiente.")
-        if (current.refreshToken.isNotBlank()) return ensureValidAccessToken()
+        if (current.refreshToken.isNotBlank()) return@withLock ensureValidAccessToken()
         if (current.pendingExchangeRequestId.isBlank()) {
             current = current.copy(pendingExchangeRequestId = UUID.randomUUID().toString())
             persist(current)
