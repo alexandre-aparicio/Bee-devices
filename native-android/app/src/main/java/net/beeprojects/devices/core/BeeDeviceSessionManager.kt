@@ -165,6 +165,7 @@ class BeeDeviceSessionManager(
 
     suspend fun restore(): BeeDeviceSession? {
         val generationAtStart = sessionGeneration.get()
+        val sessionAtStart = session
         val restored = try {
             val raw = store.read() ?: return null
             BeeDeviceSession.fromJson(raw).also { candidate ->
@@ -182,7 +183,7 @@ class BeeDeviceSessionManager(
         } catch (_: Exception) {
             // Corrupt JSON, damaged ciphertext, invalid origin or a Keystore key invalidation
             // must not permanently trap the app in an unrestorable local pairing state.
-            clearIfGeneration(generationAtStart)
+            clearIfUnchanged(sessionAtStart, generationAtStart)
             return null
         }
         var current = restored
@@ -328,9 +329,9 @@ class BeeDeviceSessionManager(
         }
     }
 
-    private fun clearIfGeneration(generation: Long) {
+    private fun clearIfUnchanged(expected: BeeDeviceSession?, generation: Long) {
         synchronized(sessionLock) {
-            if (sessionGeneration.get() == generation) {
+            if (sessionGeneration.get() == generation && session == expected) {
                 sessionGeneration.incrementAndGet()
                 session = null
                 store.clear()
