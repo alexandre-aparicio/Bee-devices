@@ -41,6 +41,9 @@ class BeeDeviceSessionTest {
         assertThrows(IllegalArgumentException::class.java) {
             extractBeePairingToken("bee-device://pair?token=%ZZ")
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            extractBeePairingToken("bee-device://pair?token=secret%0Avalue")
+        }
     }
 
     @Test fun rejectsForeignQrAndMissingToken() {
