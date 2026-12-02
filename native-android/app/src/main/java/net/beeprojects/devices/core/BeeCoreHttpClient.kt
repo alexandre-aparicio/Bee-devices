@@ -58,6 +58,9 @@ class BeeCoreHttpClient(
         bearerToken: String?,
         pairingSecret: String?
     ): JSONObject = withContext(Dispatchers.IO) {
+        require(queryParameters.isEmpty() || method.uppercase() == "GET" && body == null) {
+            "La consulta solo admite GET sin cuerpo."
+        }
         require(bearerToken.isNullOrBlank() || pairingSecret.isNullOrBlank()) {
             "No se pueden enviar dos credenciales en una misma petición."
         }
