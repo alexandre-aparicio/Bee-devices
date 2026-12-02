@@ -254,16 +254,19 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
         var pauseStart: Long? = null
         session.events.mapNotNull { event ->
             runCatching { event.type to Instant.parse(event.occurredAt).toEpochMilli() }.getOrNull()
-        }.sortedBy { it.second }.forEach { (type, at) ->
-            when (type) {
-                "break_start" -> pauseStart = at
-                "break_end" -> if (pauseStart != null) {
-                    paused += (at - pauseStart!!).coerceAtLeast(0L)
-                    pauseStart = null
+        }.filter { (_, at) -> at in start..end }
+            .sortedBy { it.second }
+            .forEach { (type, at) ->
+                when (type) {
+                    // Ignore duplicate/nested starts rather than losing the original pause boundary.
+                    "break_start" -> if (pauseStart == null) pauseStart = at
+                    "break_end" -> pauseStart?.let { started ->
+                        paused += (at - started).coerceAtLeast(0L)
+                        pauseStart = null
+                    }
                 }
             }
-        }
-        if (pauseStart != null) paused += (end - pauseStart!!).coerceAtLeast(0L)
+        pauseStart?.let { paused += (end - it).coerceAtLeast(0L) }
         val minutes = ((end - start - paused).coerceAtLeast(0L)) / 60_000L
         return minutes.toHoursMinutes()
     }
