@@ -21,8 +21,7 @@ data class BeeTimeTrackingSession(
     val startedAt: String,
     val endedAt: String?,
     val events: List<BeeTimeTrackingEvent>
-)
-{
+) {
     val isActive: Boolean
         get() = endedAt == null && status.lowercase() !in setOf("closed", "completed", "cancelled", "canceled")
 }
