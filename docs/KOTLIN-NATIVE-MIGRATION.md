@@ -80,7 +80,7 @@ Tokens documentados que deben conservarse como punto de partida:
 - Borde #D9DCE3; borde suave #E6E7EB.
 - Éxito #28B98E; error #C94C60.
 
-Se conservan geometría, tipografía, iconos, ilustraciones originales, orden, textos, proporciones, safe areas, estados disabled/loading y animaciones. Connection conserva cabecera y botón de información, ilustración sin recorte, tarjeta de estado y acción Sincronizar. Sincronización conserva botón X arriba a la izquierda, título/descripción, tarjeta con identidad Bee Devices, usuario obligatorio, servidor predeterminado https://api.beeprojects.com inicialmente readonly y editable al tocar, indicador HTTPS activo, QR, separador manual, ayuda e ilustración inferior. La transición entra desde arriba-izquierda hacia abajo-derecha y respeta reduced motion.
+Se conservan geometría, tipografía, iconos, ilustraciones originales, orden, textos, proporciones, safe areas, estados disabled/loading y animaciones. Connection conserva cabecera y botón de información, ilustración sin recorte, tarjeta de estado y acción Sincronizar. Sincronización conserva botón acción de cierre a la derecha, título/descripción, tarjeta con identidad Bee Devices, usuario obligatorio, servidor predeterminado https://beecore.beeprojects.net/api inicialmente readonly y editable al tocar, indicador HTTPS activo, QR, separador manual, ayuda e ilustración inferior. La transición entra desde arriba-izquierda hacia abajo-derecha y respeta reduced motion.
 
 No se simplifica ni se rediseña Bee Horizon o Bee Compact para facilitar el port. Las hojas CSS actuales son especificaciones de composición y deben traducirse a tokens, dimensiones y layouts Compose verificables.
 
