@@ -96,7 +96,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (::coordinator.isInitialized) coordinator.stopApprovalPolling()
+        if (::coordinator.isInitialized) {
+            coordinator.stopApprovalPolling()
+            coordinator.stopHeartbeatLoop()
+        }
         super.onDestroy()
     }
 }
