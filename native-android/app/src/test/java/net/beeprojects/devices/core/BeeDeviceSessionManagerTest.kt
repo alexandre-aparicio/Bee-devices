@@ -125,6 +125,24 @@ class BeeDeviceSessionManagerTest {
         assertNull(store.read())
     }
 
+    @Test fun pairingRejectsBlankOversizedAndControlCharacterDeviceNames() = runBlocking {
+        val store = MemorySessionStore()
+        val transport = QueueBeeTransport(mutableListOf(), store)
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        listOf("", " ".repeat(3), "x".repeat(81), "Bee\nDevice").forEach { invalidName ->
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { manager.pair("bee-device://pair?token=one-time", invalidName) }
+            }
+        }
+        assertTrue(transport.calls.isEmpty())
+        assertNull(store.read())
+    }
+
     @Test fun pairingAndApprovalExchangeUseStablePersistedRequestId() = runBlocking {
         val store = MemorySessionStore()
         val transport = QueueBeeTransport(
