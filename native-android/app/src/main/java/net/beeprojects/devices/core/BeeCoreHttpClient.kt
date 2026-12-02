@@ -20,6 +20,14 @@ interface BeeCoreTransport {
         bearerToken: String? = null,
         pairingSecret: String? = null
     ): JSONObject
+
+    suspend fun requestWithQuery(
+        path: String,
+        queryParameters: Map<String, String>,
+        method: String = "GET",
+        body: JSONObject? = null,
+        bearerToken: String? = null
+    ): JSONObject = request(path, method, body, bearerToken)
 }
 
 class BeeCoreHttpClient(
@@ -32,12 +40,29 @@ class BeeCoreHttpClient(
         body: JSONObject?,
         bearerToken: String?,
         pairingSecret: String?
+    ): JSONObject = execute(path, emptyMap(), method, body, bearerToken, pairingSecret)
+
+    override suspend fun requestWithQuery(
+        path: String,
+        queryParameters: Map<String, String>,
+        method: String,
+        body: JSONObject?,
+        bearerToken: String?
+    ): JSONObject = execute(path, queryParameters, method, body, bearerToken, null)
+
+    private suspend fun execute(
+        path: String,
+        queryParameters: Map<String, String>,
+        method: String,
+        body: JSONObject?,
+        bearerToken: String?,
+        pairingSecret: String?
     ): JSONObject = withContext(Dispatchers.IO) {
         require(bearerToken.isNullOrBlank() || pairingSecret.isNullOrBlank()) {
             "No se pueden enviar dos credenciales en una misma petición."
         }
         val builder = Request.Builder()
-            .url(buildUrl(path))
+            .url(buildUrl(path, queryParameters))
             .header("Accept", "application/json")
             .header("Cache-Control", "no-store")
         if (!bearerToken.isNullOrBlank()) builder.header("Authorization", "Bearer " + bearerToken)
@@ -70,7 +95,7 @@ class BeeCoreHttpClient(
         }
     }
 
-    private fun buildUrl(path: String): String {
+    private fun buildUrl(path: String, queryParameters: Map<String, String>): String {
         require(path.startsWith("/") && !path.startsWith("//")) {
             "La ruta API debe ser relativa a Bee Core."
         }
@@ -82,8 +107,23 @@ class BeeCoreHttpClient(
         require(segments.none { it == "." || it == ".." || it.isBlank() }) {
             "La ruta API contiene segmentos no permitidos."
         }
+        require(
+            queryParameters.isEmpty() ||
+                path == "/time-tracking-connected/device/sessions" &&
+                queryParameters.keys == setOf("limit") &&
+                queryParameters["limit"]?.toIntOrNull() in 1..100
+        ) {
+            "Los parámetros de consulta no están permitidos para esta ruta."
+        }
         val root = okhttp3.HttpUrl.get(endpoint.value().trimEnd('/') + "/")
-        return root.newBuilder().addPathSegments(path.removePrefix("/")).build().toString()
+        val builder = root.newBuilder().addPathSegments(path.removePrefix("/"))
+        queryParameters.forEach { (key, value) ->
+            require(key == "limit" && value.toIntOrNull() in 1..100) {
+                "Parámetro de consulta no válido."
+            }
+            builder.addQueryParameter(key, value)
+        }
+        return builder.build().toString()
     }
 
     companion object {
