@@ -21,6 +21,13 @@ class BeeTemplateRegistryTest {
         assertEquals("bee-compact", BeeTemplateRegistry.resolve("menu-bottom").id)
     }
 
+    @Test fun composeEngineSelectsBothTemplatesAndFallsBackSafely() {
+        assertEquals("bee-horizon", BeeTemplateEngine.resolve(null).descriptor.id)
+        assertEquals("bee-horizon", BeeTemplateEngine.resolve("unknown").descriptor.id)
+        assertEquals("bee-compact", BeeTemplateEngine.resolve("bee-compact").descriptor.id)
+        assertEquals("bee-compact", BeeTemplateEngine.resolve("menu-bottom").descriptor.id)
+    }
+
     @Test fun horizonAndCompactKeepTheirMenuAndHomeComposition() {
         val horizon = BeeTemplateRegistry.resolve("bee-horizon")
         assertEquals(BeeMenuPosition.TOP, horizon.menuPosition)
