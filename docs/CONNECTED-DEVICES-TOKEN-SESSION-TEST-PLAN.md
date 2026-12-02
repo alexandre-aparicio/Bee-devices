@@ -15,9 +15,9 @@ Target branch: `feat/connected-device-token-sessions`.
 | APP-06 | Legacy session exists only in Capacitor Preferences | Move it to secure storage, remove the Preferences copy, exchange once and restore Active | Implement/automate |
 | APP-07 | Secure storage already contains a migrated session | Do not fall back to or recreate a legacy Preferences session | Implement/automate |
 | APP-08 | App is offline while access token remains valid | Do not erase credentials; surface/retry the network failure appropriately | Implement/automate |
-| APP-09 | App is offline when refresh is required | Preserve refresh token and retry safely when connectivity returns | **Blocked by server retry/idempotency behavior** |
-| APP-10 | Refresh succeeds on server but response is lost | Recover the latest session without replay-triggered revocation or forced re-pair | **Known gap; requires protocol change** |
-| APP-11 | App is terminated after refresh response but before secure persistence | Recover safely; do not strand device or replay a consumed token | **Known gap; requires protocol change** |
+| APP-09 | App is offline when refresh is required | Preserve refresh token and retry safely when connectivity returns | Client persists stable request ID in secure storage; end-to-end offline test still required |
+| APP-10 | Refresh succeeds on server but response is lost | Recover the same token pair using the persisted request ID | Client + server idempotency implemented; automate client recovery test |
+| APP-11 | App is terminated after refresh response but before secure persistence | Recover safely; do not strand device or replay a consumed token | Request ID is persisted before request; physical process-kill test remains |
 | APP-12 | Refresh token is expired/revoked or server returns terminal 401/403 | Clear local session only when server confirms it is no longer recoverable; show a clear reauthorization path | Implement/automate |
 | APP-13 | Device is revoked by administrator | App detects revocation, clears credentials and returns to the appropriate unpaired/revoked state | Implement/automate |
 | APP-14 | Secure storage plugin unavailable or access denied | Fail closed; never silently store refresh token in Preferences/plain storage | Implement/automate |
