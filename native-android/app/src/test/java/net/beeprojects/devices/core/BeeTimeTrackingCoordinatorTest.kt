@@ -29,12 +29,15 @@ private class TimeTrackingNoopTransport : BeeCoreTransport {
 
 class BeeTimeTrackingCoordinatorTest {
 
-    @Test fun completedSessionsAreNeverShownAsActive() {
+    @Test fun onlyKnownOpenStatusesAreShownAsActive() {
         val events = emptyList<BeeTimeTrackingEvent>()
         assertFalse(BeeTimeTrackingSession("s1", "closed", "2026-12-02T08:00:00Z", null, events).isActive)
         assertFalse(BeeTimeTrackingSession("s2", "active", "2026-12-02T08:00:00Z", "2026-12-02T09:00:00Z", events).isActive)
         assertFalse(BeeTimeTrackingSession("s3", "completed", "2026-12-02T08:00:00Z", null, events).isActive)
-        assertTrue(BeeTimeTrackingSession("s4", "active", "2026-12-02T08:00:00Z", null, events).isActive)
+        assertFalse(BeeTimeTrackingSession("s4", "pending", "2026-12-02T08:00:00Z", null, events).isActive)
+        assertFalse(BeeTimeTrackingSession("s5", "unknown", "2026-12-02T08:00:00Z", null, events).isActive)
+        assertTrue(BeeTimeTrackingSession("s6", "working", "2026-12-02T08:00:00Z", null, events).isActive)
+        assertTrue(BeeTimeTrackingSession("s7", "on_break", "2026-12-02T08:00:00Z", null, events).isActive)
     }
     @Test fun workedTimeSubtractsConfirmedBreakIntervals() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
