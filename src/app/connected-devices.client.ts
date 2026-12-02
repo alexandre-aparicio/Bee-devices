@@ -57,6 +57,7 @@ export class ConnectedDevicesClient {
   get pendingDeviceId(): string { return this.deviceId; }
   private readonly sessionKey = "bee.connected-devices.session";
   private readonly requestTimeoutMs = 15_000;
+  private readonly activeRequests = new Set<AbortController>();
 
   status: "unpaired" | "pending" | "active" = "unpaired";
   device: DeviceProfile | null = null;
@@ -97,6 +98,7 @@ export class ConnectedDevicesClient {
 
     const method = options.method ?? "GET";
     const controller = new AbortController();
+    this.activeRequests.add(controller);
     const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
 
     let response: Response;
@@ -118,6 +120,7 @@ export class ConnectedDevicesClient {
       throw new Error("No se pudo conectar de forma segura con Bee Core. Comprueba Internet, el certificado y la dirección del servidor.");
     } finally {
       clearTimeout(timeout);
+      this.activeRequests.delete(controller);
     }
 
     if (!response.ok) {
@@ -478,6 +481,8 @@ export class ConnectedDevicesClient {
   }
 
   async clear(): Promise<void> {
+    for (const controller of this.activeRequests) controller.abort();
+    this.activeRequests.clear();
     this.credential = "";
     this.refreshToken = "";
     this.accessTokenExpiresAt = "";
@@ -487,6 +492,7 @@ export class ConnectedDevicesClient {
     this.deviceId = "";
     this.pendingSince = "";
     this.device = null;
+    this.ownerSummary = null;
     this.capabilities = [];
     this.permissions = [];
     this.templateId = DEFAULT_DEVICE_TEMPLATE_ID;
