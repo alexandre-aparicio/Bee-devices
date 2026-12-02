@@ -43,7 +43,8 @@ class BeeCoreEndpointTest {
         listOf(
             "https://beecore.beeprojects.net/api/../other",
             "https://beecore.beeprojects.net/api/%2e%2e/other",
-            "https://beecore.beeprojects.net/api%2f..%2fother"
+            "https://beecore.beeprojects.net/api%2f..%2fother",
+            "https://beecore.beeprojects.net/api/%252e%252e/other"
         ).forEach { value ->
             assertThrows(IllegalArgumentException::class.java) {
                 BeeCoreEndpoint.normalizeAndValidate(value)
