@@ -188,7 +188,7 @@ class BeeDeviceSessionManager(
             clearIfUnchanged(sessionAtStart, generationAtStart)
             return null
         }
-        val current = restored
+        var current = restored
         try {
             synchronized(sessionLock) {
                 check(sessionGeneration.get() == generationAtStart) {
@@ -198,7 +198,7 @@ class BeeDeviceSessionManager(
                 endpoint.update(current.baseUrl, hasSession = false)
                 session = current
             }
-        } catch (error: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             clearIfUnchanged(sessionAtStart, generationAtStart)
             return null
         }
