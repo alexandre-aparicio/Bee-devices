@@ -209,6 +209,43 @@ class BeeDeviceSessionManagerTest {
         )
     }
 
+    @Test fun immediatelyApprovedPairingStillExchangesRotatingCredentials() = runBlocking {
+        val store = MemorySessionStore()
+        val transport = QueueBeeTransport(
+            mutableListOf(
+                JSONObject()
+                    .put("deviceId", "device-immediately-approved")
+                    .put("pairingSecret", "p".repeat(48))
+                    .put("status", "active"),
+                JSONObject().put("status", "active"),
+                JSONObject()
+                    .put("accessToken", "access-immediate")
+                    .put("accessTokenExpiresAt", "2099-01-01T00:00:00Z")
+                    .put("refreshToken", "refresh-immediate")
+                    .put("refreshTokenExpiresAt", "2099-02-01T00:00:00Z")
+            ),
+            store
+        )
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        assertEquals("pending", manager.pair("bee-device://pair?token=one-time", "Bee Android").status)
+        val active = manager.checkApproval()
+        assertEquals("active", active.status)
+        assertEquals("access-immediate", active.accessToken)
+        assertEquals(
+            listOf(
+                "/connected-devices/pair",
+                "/connected-devices/pairing-status",
+                "/connected-devices/device/session/exchange"
+            ),
+            transport.calls.map { it.path }
+        )
+    }
+
     @Test fun exchangeRejectsIncompleteOrExpiredRotatingTokens() = runBlocking {
         val store = MemorySessionStore()
         val transport = QueueBeeTransport(
