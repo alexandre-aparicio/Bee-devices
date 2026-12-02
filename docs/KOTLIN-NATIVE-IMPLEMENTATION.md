@@ -20,7 +20,7 @@ La migración ya contiene infraestructura de seguridad y sesiones, coordinador d
 - Pairing QR `bee-device://pair` con un único parámetro token validado.
 - Intercambio y renovación de sesión con request IDs idempotentes persistidos antes de enviar cada operación.
 - Limpieza de sesión local ante revocación/expiración HTTP 401/404 durante restore, exchange o refresh.
-- Heartbeat cada 60 segundos mientras la app mantiene activa la sesión.
+- Heartbeat cada 60 segundos mientras la app mantiene activa la sesión y refresh del perfil al volver a primer plano.
 - Control Horario pasa por `requestTimeTracking`, que limita rutas y métodos y comprueba las capabilities recibidas de Bee Core antes de cada operación. El servidor continúa siendo la autoridad final.
 
 ## Templates y pantallas
