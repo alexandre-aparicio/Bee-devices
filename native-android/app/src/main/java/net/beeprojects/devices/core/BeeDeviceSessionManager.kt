@@ -128,8 +128,11 @@ class BeeDeviceSessionManager(
         val pairingSecret = result.optString("pairingSecret")
             .ifBlank { result.optString("deviceCredential") }
         val deviceId = result.optString("deviceId")
-        require(deviceId.isNotBlank() && pairingSecret.length >= 40) {
-            "Bee Core devolvió una respuesta de emparejamiento incompleta."
+        require(
+            deviceId.isNotBlank() && deviceId.length <= 128 && deviceId.none { it.isISOControl() } &&
+                pairingSecret.length in 40..4096 && pairingSecret.none { it.isISOControl() }
+        ) {
+            "Bee Core devolvió una respuesta de emparejamiento incompleta o no válida."
         }
         val created = BeeDeviceSession(
             deviceId = deviceId,
@@ -148,7 +151,12 @@ class BeeDeviceSessionManager(
         val restored = try {
             val raw = store.read() ?: return null
             BeeDeviceSession.fromJson(raw).also { candidate ->
-                require(candidate.deviceId.isNotBlank() && candidate.pairingSecret.length >= 40) {
+                require(
+                    candidate.deviceId.isNotBlank() && candidate.deviceId.length <= 128 &&
+                        candidate.deviceId.none { it.isISOControl() } &&
+                        candidate.pairingSecret.length in 40..4096 &&
+                        candidate.pairingSecret.none { it.isISOControl() }
+                ) {
                     "El registro de vinculación local está incompleto."
                 }
                 // Validate the persisted origin before making the session available to requests.
@@ -289,7 +297,10 @@ class BeeDeviceSessionManager(
         val refreshToken = response.optString("refreshToken")
         val refreshExpiry = response.optString("refreshTokenExpiresAt")
         require(
-            accessToken.isNotBlank() && refreshToken.isNotBlank() &&
+            accessToken.isNotBlank() && accessToken.length <= 8192 &&
+                accessToken.none { it.isISOControl() } &&
+                refreshToken.isNotBlank() && refreshToken.length <= 8192 &&
+                refreshToken.none { it.isISOControl() } &&
                 expiresAfter(accessExpiry, 0L) && expiresAfter(refreshExpiry, 0L)
         ) {
             "Bee Core devolvió credenciales de sesión incompletas o caducadas."
