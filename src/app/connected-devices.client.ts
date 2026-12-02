@@ -455,7 +455,7 @@ export class ConnectedDevicesClient {
           await this.persistSession();
         } catch (error) {
           const status = (error as { status?: number })?.status;
-          if (status === 401 || status === 403) this.clear();
+          if (status === 401) this.clear();
           throw error;
         }
       })().finally(() => { this.refreshInFlight = undefined; });
