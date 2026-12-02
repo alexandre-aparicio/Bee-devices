@@ -23,6 +23,22 @@ class BeeCoreHttpClientTest {
         } finally { server.shutdown() }
     }
 
+    @Test fun rejectsOversizedSuccessfulResponseBeforeParsing() = runBlocking {
+        val server = MockWebServer()
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody("x".repeat(2 * 1024 * 1024 + 1))
+        )
+        server.start()
+        try {
+            val client = BeeCoreHttpClient(
+                BeeCoreEndpoint(server.url("/api").toString().trimEnd('/'), allowLoopbackHttp = true)
+            )
+            assertThrows(java.io.IOException::class.java) {
+                runBlocking { client.request("/connected-devices/device/me") }
+            }
+        } finally { server.shutdown() }
+    }
+
     @Test fun rejectsMalformedJsonOnSuccessfulResponse() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setResponseCode(200).setBody("not-json"))
