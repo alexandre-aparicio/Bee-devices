@@ -5,6 +5,7 @@ import java.net.URI
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -105,10 +106,13 @@ class BeeDeviceSessionManager(
 ) {
     private val refreshMutex = Mutex()
     private val exchangeMutex = Mutex()
+    private val sessionGeneration = AtomicLong(0L)
     @Volatile var session: BeeDeviceSession? = null
         private set
 
     suspend fun pair(qrPayload: String, deviceName: String): BeeDeviceSession {
+        require(session == null) { "Ya existe una sesión Bee vinculada o pendiente." }
+        val generationAtStart = sessionGeneration.get()
         val token = extractBeePairingToken(qrPayload)
         val normalizedDeviceName = deviceName.trim()
         require(normalizedDeviceName.isNotBlank() && normalizedDeviceName.length <= 80 &&
@@ -137,6 +141,9 @@ class BeeDeviceSessionManager(
                 pairingSecret.length in 40..4096 && pairingSecret.none { it.isISOControl() }
         ) {
             "Bee Core devolvió una respuesta de emparejamiento incompleta o no válida."
+        }
+        check(sessionGeneration.get() == generationAtStart && session == null) {
+            "La vinculación se canceló porque la sesión cambió durante la solicitud."
         }
         val created = BeeDeviceSession(
             deviceId = deviceId,
@@ -218,6 +225,7 @@ class BeeDeviceSessionManager(
     }
 
     suspend fun ensureValidAccessToken(): BeeDeviceSession = refreshMutex.withLock {
+        val generationAtStart = sessionGeneration.get()
         var current = session ?: throw IllegalStateException("No hay una sesión Bee Devices.")
         if (current.accessToken.isNotBlank() && expiresAfter(current.accessTokenExpiresAt, 60_000L)) {
             return@withLock current
@@ -242,6 +250,9 @@ class BeeDeviceSessionManager(
                     .put("requestId", current.pendingRefreshRequestId)
             )
             validateTokenResponse(response)
+            check(sessionGeneration.get() == generationAtStart && session == current) {
+                "La sesión se cerró mientras se renovaban las credenciales."
+            }
             current = current.copy(
                 accessToken = response.getString("accessToken"),
                 accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
@@ -260,11 +271,13 @@ class BeeDeviceSessionManager(
     }
 
     suspend fun clear() {
+        sessionGeneration.incrementAndGet()
         session = null
         store.clear()
     }
 
     private suspend fun establishRotatingSession(): BeeDeviceSession = exchangeMutex.withLock {
+        val generationAtStart = sessionGeneration.get()
         var current = session ?: throw IllegalStateException("No existe una sesión pendiente.")
         if (current.refreshToken.isNotBlank()) return@withLock ensureValidAccessToken()
         if (current.pendingExchangeRequestId.isBlank()) {
@@ -284,6 +297,9 @@ class BeeDeviceSessionManager(
             throw error
         }
         validateTokenResponse(response)
+        check(sessionGeneration.get() == generationAtStart && session == current) {
+            "La sesión se cerró mientras se intercambiaban las credenciales."
+        }
         current = current.copy(
             accessToken = response.getString("accessToken"),
             accessTokenExpiresAt = response.getString("accessTokenExpiresAt"),
