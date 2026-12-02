@@ -29,6 +29,20 @@ class BeeCoreEndpointTest {
             }
         }
     }
+    @Test fun allowsIpv6LoopbackAndRejectsTraversalInBasePath() {
+        assertEquals("http://[::1]:8080/api",
+            BeeCoreEndpoint.normalizeAndValidate("http://[::1]:8080/api"))
+        listOf(
+            "https://beecore.beeprojects.net/api/../other",
+            "https://beecore.beeprojects.net/api/%2e%2e/other",
+            "https://beecore.beeprojects.net/api%2f..%2fother"
+        ).forEach { value ->
+            assertThrows(IllegalArgumentException::class.java) {
+                BeeCoreEndpoint.normalizeAndValidate(value)
+            }
+        }
+    }
+
     @Test fun preventsServerChangeWhileSessionExists() {
         val endpoint = BeeCoreEndpoint("https://beecore.beeprojects.net/api")
         assertThrows(IllegalStateException::class.java) {
