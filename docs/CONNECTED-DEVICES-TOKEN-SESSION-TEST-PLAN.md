@@ -18,7 +18,7 @@ Target branch: `feat/connected-device-token-sessions`.
 | APP-09 | App is offline when refresh is required | Preserve refresh token and retry safely when connectivity returns | Client persists stable request ID in secure storage; end-to-end offline test still required |
 | APP-10 | Refresh succeeds on server but response is lost | Recover the same token pair using the persisted request ID | Client + server idempotency implemented; automate client recovery test |
 | APP-11 | App is terminated after refresh response but before secure persistence | Recover safely; do not strand device or replay a consumed token | Request ID is persisted before request; physical process-kill test remains |
-| APP-12 | Refresh token is expired/revoked or server returns terminal 401/403 | Clear local session only when server confirms it is no longer recoverable; show a clear reauthorization path | Implement/automate |
+| APP-12 | Refresh token is expired/revoked or server returns terminal 401/404 | Clear local session only for terminal authentication failures; preserve credentials on recoverable 403 (e.g. temporarily unavailable plugin) | Client handling updated; automate error-classification tests |
 | APP-13 | Device is revoked by administrator | App detects revocation, clears credentials and returns to the appropriate unpaired/revoked state | Implement/automate |
 | APP-14 | Secure storage plugin unavailable or access denied | Fail closed; never silently store refresh token in Preferences/plain storage | Implement/automate |
 | APP-15 | Device reboot / Android process recreation | Restore secure session after unlock, without logging out | Implement/automate |
