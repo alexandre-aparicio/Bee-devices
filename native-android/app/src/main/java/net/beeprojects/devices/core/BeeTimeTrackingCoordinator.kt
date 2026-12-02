@@ -12,6 +12,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import java.util.Locale
 
 data class BeeTimeTrackingEvent(val type: String, val occurredAt: String, val source: String = "")
 
@@ -372,5 +373,5 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
     }
 
     private fun Long.toHoursMinutes(): String =
-        String.format("%02d h %02d min", this / 60L, this % 60L)
+        String.format(Locale.ROOT, "%02d h %02d min", this / 60L, this % 60L)
 }
