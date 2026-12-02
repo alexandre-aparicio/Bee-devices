@@ -38,7 +38,7 @@ class BeeCoreHttpClientTest {
 
     @Test fun sendsOnlyTheBoundedSessionsLimitQuery() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody("{\\"sessions\\":[]}"))
+        server.enqueue(MockResponse().setBody("{\"sessions\":[]}"))
         server.start()
         try {
             val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/')))
