@@ -1,0 +1,63 @@
+package net.beeprojects.devices.core
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.Instant
+
+private class TimeTrackingTestStore : BeeDeviceSessionStorage {
+    override fun save(serializedSession: String) {}
+    override fun read(): String? = null
+    override fun clear() {}
+}
+
+private class TimeTrackingNoopTransport : BeeCoreTransport {
+    override suspend fun request(
+        path: String,
+        method: String,
+        body: JSONObject?,
+        bearerToken: String?,
+        pairingSecret: String?
+    ): JSONObject = JSONObject()
+}
+
+class BeeTimeTrackingCoordinatorTest {
+    @Test fun workedTimeSubtractsConfirmedBreakIntervals() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val transport = TimeTrackingNoopTransport()
+            val device = BeeDeviceCoordinator(
+                BeeDeviceSessionManager(
+                    BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+                    transport,
+                    TimeTrackingTestStore()
+                ),
+                transport,
+                scope
+            )
+            val coordinator = BeeTimeTrackingCoordinator(device)
+            val session = BeeTimeTrackingSession(
+                id = "session-1",
+                status = "closed",
+                startedAt = "2026-12-02T08:00:00Z",
+                endedAt = "2026-12-02T10:00:00Z",
+                events = listOf(
+                    BeeTimeTrackingEvent("clock_in", "2026-12-02T08:00:00Z"),
+                    BeeTimeTrackingEvent("break_start", "2026-12-02T09:00:00Z"),
+                    BeeTimeTrackingEvent("break_end", "2026-12-02T09:30:00Z"),
+                    BeeTimeTrackingEvent("clock_out", "2026-12-02T10:00:00Z")
+                )
+            )
+            assertEquals(
+                "01 h 30 min",
+                coordinator.workedTime(session, Instant.parse("2026-12-02T10:00:00Z").toEpochMilli())
+            )
+        } finally {
+            scope.cancel()
+        }
+    }
+}
