@@ -1,6 +1,5 @@
 package net.beeprojects.devices.core
 
-import net.beeprojects.devices.security.AndroidKeystoreSessionStore
 import org.json.JSONObject
 import java.net.URI
 import java.net.URLDecoder
