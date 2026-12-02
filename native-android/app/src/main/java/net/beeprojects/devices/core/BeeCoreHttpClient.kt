@@ -111,14 +111,14 @@ class BeeCoreHttpClient(
             queryParameters.isEmpty() ||
                 path == "/time-tracking-connected/device/sessions" &&
                 queryParameters.keys == setOf("limit") &&
-                queryParameters["limit"]?.toIntOrNull() in 1..100
+                queryParameters["limit"]?.toIntOrNull()?.let { it in 1..100 } == true
         ) {
             "Los parámetros de consulta no están permitidos para esta ruta."
         }
         val root = okhttp3.HttpUrl.get(endpoint.value().trimEnd('/') + "/")
         val builder = root.newBuilder().addPathSegments(path.removePrefix("/"))
         queryParameters.forEach { (key, value) ->
-            require(key == "limit" && value.toIntOrNull() in 1..100) {
+            require(key == "limit" && value.toIntOrNull()?.let { it in 1..100 } == true) {
                 "Parámetro de consulta no válido."
             }
             builder.addQueryParameter(key, value)
