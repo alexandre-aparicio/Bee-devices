@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import net.beeprojects.devices.core.BeeTimeTrackingCoordinator
 import net.beeprojects.devices.core.BeeTimeTrackingCorrection
 import net.beeprojects.devices.core.BeeTimeTrackingSession
@@ -59,6 +61,7 @@ fun BeeTimeTrackingScreen(
     onHome: () -> Unit,
     onRefresh: () -> Unit
 ) {
+    val coroutineScope = rememberCoroutineScope()
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.session?.id, state.session?.status, state.session?.endedAt) {
         while (state.session != null && state.session.endedAt == null) {
@@ -83,9 +86,9 @@ fun BeeTimeTrackingScreen(
             }
         }
         if (view == "history") {
-            BeeTimeTrackingHistory(state, coordinator)
+            BeeTimeTrackingHistory(state, coordinator) { session -> coroutineScope.launch { coordinator.openDetails(session) } }
         } else {
-            BeeTimeTrackingClock(state, capabilities, coordinator, nowMillis)
+            BeeTimeTrackingClock(state, capabilities, coordinator, nowMillis) { direction -> coroutineScope.launch { coordinator.clock(direction) } }
         }
     }
 
@@ -145,7 +148,7 @@ fun BeeTimeTrackingScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = { androidx.compose.runtime.LaunchedEffect(Unit) { coordinator.submitCorrection() } },
+                    onClick = { coroutineScope.launch { coordinator.submitCorrection() } },
                     enabled = !state.busy && state.requestedAt.isNotBlank() && state.correctionReason.trim().length >= 5,
                     colors = ButtonDefaults.buttonColors(containerColor = TrackingPurple)
                 ) { Text(if (state.busy) "Enviando…" else "Enviar solicitud") }
@@ -160,7 +163,8 @@ private fun BeeTimeTrackingClock(
     state: BeeTimeTrackingState,
     capabilities: List<String>,
     coordinator: BeeTimeTrackingCoordinator,
-    nowMillis: Long
+    nowMillis: Long,
+    onClock: (String) -> Unit
 ) {
     val session = state.session
     val active = session != null && session.status != "closed"
@@ -225,7 +229,7 @@ private fun BeeTimeTrackingClock(
                             ), CircleShape
                         )
                         .border(8.dp, Color.White, CircleShape)
-                        .clickable(enabled = !state.busy && allowed && !paused) { coordinator.clock(direction) },
+                        .clickable(enabled = !state.busy && allowed && !paused) { onClock(direction) },
                     contentAlignment = Alignment.Center
                 ) {
                     if (direction == "out") Icon(Icons.Outlined.Stop, null, tint = Color.White, modifier = Modifier.size(66.dp))
@@ -263,7 +267,7 @@ private fun BeeTimeTrackingClock(
 }
 
 @Composable
-private fun BeeTimeTrackingHistory(state: BeeTimeTrackingState, coordinator: BeeTimeTrackingCoordinator) {
+private fun BeeTimeTrackingHistory(state: BeeTimeTrackingState, coordinator: BeeTimeTrackingCoordinator, onOpenDetails: (BeeTimeTrackingSession) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
@@ -294,7 +298,7 @@ private fun BeeTimeTrackingHistory(state: BeeTimeTrackingState, coordinator: Bee
                             color = TrackingMuted, fontSize = 12.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(coordinator.durationLabel(session), color = TrackingInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            TextButton(onClick = { coordinator.openDetails(session) }) { Text("Ver detalles  ›", color = TrackingPurple) }
+                            TextButton(onClick = { onOpenDetails(session) }) { Text("Ver detalles  ›", color = TrackingPurple) }
                         }
                     }
                 }
