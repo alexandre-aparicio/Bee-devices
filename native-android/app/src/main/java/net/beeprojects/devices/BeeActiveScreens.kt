@@ -429,12 +429,15 @@ private fun BeeCompactDrawer(
     onTimeTracking: (String) -> Unit
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Color(0x8011142B)).clickable { onDismiss() }) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().background(Color(0x8011142B)).clickable { onDismiss() })
+        val panelHeight = (maxHeight * 0.54f).coerceIn(340.dp, 520.dp)
+            .coerceAtMost(maxHeight * 0.70f).coerceAtLeast(340.dp)
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 18.dp)
-                .widthIn(max = 440.dp).fillMaxWidth(0.88f).heightIn(min = 340.dp, max = 520.dp)
-                .fillMaxHeight(0.70f).background(Color.White, RoundedCornerShape(24.dp))
-                .clickable(enabled = false) {}.padding(horizontal = 22.dp, vertical = 18.dp)
+                .widthIn(max = 440.dp).fillMaxWidth(0.88f).height(panelHeight)
+                .background(Color.White, RoundedCornerShape(24.dp))
+                .clickable { }.padding(horizontal = 22.dp, vertical = 18.dp)
         ) {
             Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(38.dp).background(Color(0xFFF0EFFF), RoundedCornerShape(12.dp))
