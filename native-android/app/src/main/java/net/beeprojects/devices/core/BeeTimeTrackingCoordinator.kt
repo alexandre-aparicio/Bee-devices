@@ -246,9 +246,16 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
     fun workedTime(session: BeeTimeTrackingSession?, nowMillis: Long = System.currentTimeMillis()): String {
         if (session == null) return "00 h 00 min"
         val start = runCatching { Instant.parse(session.startedAt).toEpochMilli() }.getOrNull() ?: return "00 h 00 min"
-        val end = if (session.endedAt == null) nowMillis else
+        val end = if (session.endedAt != null) {
             runCatching { Instant.parse(session.endedAt).toEpochMilli() }.getOrNull()
                 ?: return "00 h 00 min"
+        } else if (session.isActive) {
+            nowMillis
+        } else {
+            session.events.lastOrNull { it.type == "clock_out" }?.occurredAt
+                ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+                ?: return "00 h 00 min"
+        }
         if (end < start) return "00 h 00 min"
         var paused = 0L
         var pauseStart: Long? = null
