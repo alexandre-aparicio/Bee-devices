@@ -1,5 +1,7 @@
 package net.beeprojects.devices.core
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -104,11 +106,18 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
         if (!canRead()) return
         publish(mutableState.value.copy(historyLoading = true, error = "", message = ""))
         try {
-            val history = device.requestTimeTracking(
-                "/time-tracking-connected/device/sessions",
-                queryParameters = mapOf("limit" to "50")
-            )
-            val corrections = device.requestTimeTracking("/time-tracking-connected/device/corrections")
+            val (history, corrections) = coroutineScope {
+                val historyRequest = async {
+                    device.requestTimeTracking(
+                        "/time-tracking-connected/device/sessions",
+                        queryParameters = mapOf("limit" to "50")
+                    )
+                }
+                val correctionsRequest = async {
+                    device.requestTimeTracking("/time-tracking-connected/device/corrections")
+                }
+                historyRequest.await() to correctionsRequest.await()
+            }
             publish(mutableState.value.copy(
                 sessions = parseSessions(history.optJSONArray("sessions")),
                 corrections = parseCorrections(corrections.optJSONArray("corrections")),
