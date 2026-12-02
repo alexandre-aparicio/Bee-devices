@@ -110,12 +110,17 @@ class BeeDeviceSessionManager(
 
     suspend fun pair(qrPayload: String, deviceName: String): BeeDeviceSession {
         val token = extractBeePairingToken(qrPayload)
+        val normalizedDeviceName = deviceName.trim()
+        require(normalizedDeviceName.isNotBlank() && normalizedDeviceName.length <= 80 &&
+            normalizedDeviceName.none { it.isISOControl() }) {
+            "El nombre del dispositivo debe tener entre 1 y 80 caracteres válidos."
+        }
         val result = api.request(
             "/connected-devices/pair",
             method = "POST",
             body = JSONObject()
                 .put("token", token)
-                .put("name", deviceName.trim().ifBlank { "Bee Android" })
+                .put("name", normalizedDeviceName)
                 .put("deviceType", "companion")
                 .put("platform", "android")
                 .put("appVersion", "1.0.0")
@@ -131,7 +136,7 @@ class BeeDeviceSessionManager(
             baseUrl = endpoint.value(),
             pairingSecret = pairingSecret,
             status = result.optString("status", "pending"),
-            deviceName = deviceName.trim().ifBlank { "Bee Android" },
+            deviceName = normalizedDeviceName,
             requestedAt = java.time.Instant.now().toString()
         )
         persist(created)
