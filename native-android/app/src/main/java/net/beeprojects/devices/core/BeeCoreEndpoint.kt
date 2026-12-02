@@ -41,7 +41,7 @@ class BeeCoreEndpoint(initialUrl: String, private val allowLoopbackHttp: Boolean
             val rawPath = parsed.rawPath ?: ""
             require(
                 '\\' !in rawPath && !rawPath.trimEnd('/').contains("//") &&
-                    !Regex("%2e|%2f|%5c", RegexOption.IGNORE_CASE).containsMatchIn(rawPath) &&
+                    '%' !in rawPath &&
                     rawPath.trim('/').split('/').none { it == "." || it == ".." }
             ) {
                 "La ruta base de Bee Core contiene segmentos no permitidos."
