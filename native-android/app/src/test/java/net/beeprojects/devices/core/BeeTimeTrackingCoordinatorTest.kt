@@ -54,6 +54,40 @@ class BeeTimeTrackingCoordinatorTest {
         assertTrue(BeeTimeTrackingSession("s6", "working", "2026-12-02T08:00:00Z", null, events).isActive)
         assertTrue(BeeTimeTrackingSession("s7", "on_break", "2026-12-02T08:00:00Z", null, events).isActive)
     }
+    @Test fun closedSessionWithoutEndUsesConfirmedClockOutAndNeverCurrentTime() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val transport = TimeTrackingNoopTransport()
+            val device = BeeDeviceCoordinator(
+                BeeDeviceSessionManager(
+                    BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+                    transport,
+                    TimeTrackingTestStore()
+                ),
+                transport,
+                scope
+            )
+            val coordinator = BeeTimeTrackingCoordinator(device)
+            val now = Instant.parse("2026-12-02T12:00:00Z").toEpochMilli()
+            val closedWithEvent = BeeTimeTrackingSession(
+                id = "closed-with-clock-out",
+                status = "completed",
+                startedAt = "2026-12-02T08:00:00Z",
+                endedAt = null,
+                events = listOf(BeeTimeTrackingEvent("clock_out", "2026-12-02T09:00:00Z"))
+            )
+            val closedWithoutEvent = closedWithEvent.copy(
+                id = "closed-without-clock-out",
+                events = emptyList()
+            )
+
+            assertEquals("01 h 00 min", coordinator.workedTime(closedWithEvent, now))
+            assertEquals("00 h 00 min", coordinator.workedTime(closedWithoutEvent, now))
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun malformedClosedSessionEndDoesNotCountUntilCurrentTime() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
