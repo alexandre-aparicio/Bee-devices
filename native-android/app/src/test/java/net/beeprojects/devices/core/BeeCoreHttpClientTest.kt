@@ -44,5 +44,8 @@ class BeeCoreHttpClientTest {
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { client.request("/../steal") }
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { client.request("/%2e%2e/steal") }
+        }
     }
 }
