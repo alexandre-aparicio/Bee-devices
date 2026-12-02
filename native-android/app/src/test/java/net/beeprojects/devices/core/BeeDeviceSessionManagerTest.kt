@@ -8,6 +8,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 
 private class MemorySessionStore : BeeDeviceSessionStorage {
@@ -52,6 +54,22 @@ private class UnauthorizedBeeTransport : BeeCoreTransport {
         bearerToken: String?,
         pairingSecret: String?
     ): JSONObject = throw BeeCoreHttpException(401, "Device revoked")
+}
+
+private class BlockingRefreshTransport : BeeCoreTransport {
+    val requestStarted = CompletableDeferred<Unit>()
+    val response = CompletableDeferred<JSONObject>()
+
+    override suspend fun request(
+        path: String,
+        method: String,
+        body: JSONObject?,
+        bearerToken: String?,
+        pairingSecret: String?
+    ): JSONObject {
+        requestStarted.complete(Unit)
+        return response.await()
+    }
 }
 
 class BeeDeviceSessionManagerTest {
@@ -296,6 +314,45 @@ class BeeDeviceSessionManagerTest {
         val persisted = BeeDeviceSession.fromJson(store.read()!!)
         assertTrue(persisted.pendingExchangeRequestId.isNotBlank())
         assertTrue(persisted.accessToken.isBlank())
+    }
+
+    @Test fun clearingDuringRefreshCannotResurrectTheSession() = runBlocking {
+        val store = MemorySessionStore()
+        store.save(BeeDeviceSession(
+            deviceId = "device-clear-race",
+            baseUrl = "https://beecore.beeprojects.net/api",
+            pairingSecret = "p".repeat(48),
+            accessToken = "expired-access",
+            accessTokenExpiresAt = "2020-01-01T00:00:00Z",
+            refreshToken = "refresh-old",
+            refreshTokenExpiresAt = "2099-02-01T00:00:00Z",
+            status = "active"
+        ).toJson())
+        val transport = BlockingRefreshTransport()
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            transport,
+            store
+        )
+
+        val restoreJob = async { manager.restore() }
+        transport.requestStarted.await()
+        manager.clear()
+        transport.response.complete(
+            JSONObject()
+                .put("accessToken", "access-new")
+                .put("accessTokenExpiresAt", "2099-01-01T00:00:00Z")
+                .put("refreshToken", "refresh-new")
+                .put("refreshTokenExpiresAt", "2099-03-01T00:00:00Z")
+        )
+        try {
+            restoreJob.await()
+            throw AssertionError("A cleared session must not be restored by an in-flight refresh.")
+        } catch (_: IllegalStateException) {
+            // Expected: the session generation changed while the refresh was in flight.
+        }
+        assertNull(manager.session)
+        assertNull(store.read())
     }
 
     @Test fun expiredAccessTokenRefreshPersistsStableRequestIdBeforeNetworkCall() = runBlocking {
