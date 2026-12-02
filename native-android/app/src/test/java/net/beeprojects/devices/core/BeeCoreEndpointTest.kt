@@ -31,7 +31,7 @@ class BeeCoreEndpointTest {
     }
     @Test fun allowsIpv6LoopbackAndRejectsTraversalInBasePath() {
         assertEquals("http://[::1]:8080/api",
-            BeeCoreEndpoint.normalizeAndValidate("http://[::1]:8080/api"))
+            BeeCoreEndpoint.normalizeAndValidate("http://[::1]:8080/api", allowLoopbackHttp = true))
         listOf(
             "https://beecore.beeprojects.net/api/../other",
             "https://beecore.beeprojects.net/api/%2e%2e/other",
