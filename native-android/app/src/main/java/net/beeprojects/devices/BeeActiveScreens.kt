@@ -381,7 +381,7 @@ private fun BeeCompactActiveScreen(
 private fun BeeCompactHome(state: BeeDeviceRuntimeState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 25.dp, bottom = 22.dp)) {
         androidx.compose.material3.Card(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxWidth().widthIn(max = 690.dp).fillMaxHeight().align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
             border = BorderStroke(1.dp, Color(0xFFE6E9F2))
