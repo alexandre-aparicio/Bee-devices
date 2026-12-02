@@ -4,12 +4,12 @@
 
 Se incorpora un proyecto Android independiente en `native-android/`, con el identificador de aplicación existente `net.beeprojects.devices`. Angular/Capacitor continúa intacto mientras se desarrolla y valida el reemplazo nativo.
 
-La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y registro de templates con metadatos compatibles con Bee Horizon/Bee Compact. La segunda añade el gestor Kotlin de pairing, intercambio y renovación de sesiones rotativas, con IDs idempotentes persistidos antes de las peticiones y exclusión mutua para evitar intercambios concurrentes. La tercera incorpora un coordinador nativo para restauración, aprobación, carga del perfil, capacidades, permisos, selección de template y heartbeat. La cuarta añade Compose para Connection, Sincronización/QR y Pending, el escáner QR de Google Play Services y un motor que selecciona Bee Horizon/Bee Compact sin exponer credenciales a las vistas. Active conserva un aviso explícito de migración pendiente; no se afirma paridad funcional ni visual.
+La primera entrega incorpora infraestructura Android, transporte seguro, almacenamiento de sesión cifrado y registro de templates con metadatos compatibles con Bee Horizon/Bee Compact. La segunda añade el gestor Kotlin de pairing, intercambio y renovación de sesiones rotativas, con IDs idempotentes persistidos antes de las peticiones y exclusión mutua para evitar intercambios concurrentes. La tercera incorpora un coordinador nativo para restauración, aprobación, carga del perfil, capacidades, permisos, selección de template y heartbeat. La cuarta añade Compose para Connection, Sincronización/QR y Pending, el escáner QR de Google Play Services y un motor que selecciona Bee Horizon/Bee Compact sin exponer credenciales a las vistas. La quinta incorpora las vistas Home y menú de ambos templates y el flujo nativo de Control Horario: estado, entrada/salida, historial, detalle y solicitudes de corrección. La paridad visual y la regresión funcional siguen pendientes de validación en dispositivo.
 
 ## Seguridad de la base nativa
 
 - HTTPS obligatorio, excepto loopback explícito para desarrollo.
-- Rechazo de URL con userinfo, query o fragmento.
+- Rechazo de URL con userinfo, query, fragmento y traversal/segmentos codificados en la ruta base.
 - Bloqueo del cambio de URL mientras existe sesión.
 - OkHttp sin redirecciones HTTP/SSL, reintentos automáticos, cookies ni caché.
 - Timeout total de 15 segundos, que incluye la lectura del cuerpo.
@@ -41,7 +41,7 @@ Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el tem
 - Serialización de sesión rotativa.
 - Pairing QR válido/inválido, parámetros duplicados/adicionales, fragmentos, codificación inválida y signo `+` literal.
 - Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.
-- Resolución del motor Compose para Bee Horizon, Bee Compact, alias histórico y fallback.
+- Resolución del motor Compose para Bee Horizon, Bee Compact, alias histórico y fallback.\n- Rechazo local de clock-out sin capability `clock-out`.\n- Consulta de historial con `limit` acotado y credencial Bearer en el origen configurado.\n- Cálculo de tiempo trabajado descontando intervalos de pausa confirmados.
 - Intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
 
 ## Pendiente
