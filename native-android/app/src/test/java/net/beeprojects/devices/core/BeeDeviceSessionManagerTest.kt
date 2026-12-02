@@ -68,6 +68,24 @@ class BeeDeviceSessionManagerTest {
         assertNull(manager.session)
     }
 
+    @Test fun restoreClearsUnreadableEncryptedSession() = runBlocking {
+        var cleared = false
+        val brokenStore = object : BeeDeviceSessionStorage {
+            override fun save(serializedSession: String) = Unit
+            override fun read(): String? = throw javax.crypto.AEADBadTagException("invalid ciphertext")
+            override fun clear() { cleared = true }
+        }
+        val manager = BeeDeviceSessionManager(
+            BeeCoreEndpoint("https://beecore.beeprojects.net/api"),
+            UnauthorizedBeeTransport(),
+            brokenStore
+        )
+
+        assertNull(manager.restore())
+        assertTrue(cleared)
+        assertNull(manager.session)
+    }
+
     @Test fun restoreClearsRevokedPendingPairingCredential() = runBlocking {
         val store = MemorySessionStore()
         store.save(BeeDeviceSession(
