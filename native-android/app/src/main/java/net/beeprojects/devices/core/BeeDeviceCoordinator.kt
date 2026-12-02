@@ -52,7 +52,7 @@ class BeeDeviceCoordinator(
             when (val restored = sessions.restore()) {
                 null -> publish(BeeDeviceRuntimeState())
                 else -> if (restored.status == "pending") {
-                    publish(BeeDeviceRuntimeState(status = "pending"))
+                    publish(BeeDeviceRuntimeState(status = "pending", deviceName = restored.deviceName))
                     startApprovalPolling()
                     mutableState.value
                 } else {
@@ -72,7 +72,7 @@ class BeeDeviceCoordinator(
         require(deviceName.isNotBlank()) { "Introduce un nombre para el dispositivo." }
         return try {
             sessions.pair(qrPayload, deviceName.trim())
-            publish(BeeDeviceRuntimeState(status = "pending"))
+            publish(BeeDeviceRuntimeState(status = "pending", deviceName = deviceName.trim()))
             mutableState.value
         } catch (error: Exception) {
             publish(mutableState.value.copy(error = error.message ?: "No se pudo vincular el dispositivo."))
