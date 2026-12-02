@@ -3,14 +3,14 @@ package net.beeprojects.devices.core
 import java.net.URI
 
 /** Validates and pins the full Bee Core base URL while a device session exists. */
-class BeeCoreEndpoint(initialUrl: String) {
-    @Volatile private var current: String = normalizeAndValidate(initialUrl)
+class BeeCoreEndpoint(initialUrl: String, private val allowLoopbackHttp: Boolean = false) {
+    @Volatile private var current: String = normalizeAndValidate(initialUrl, allowLoopbackHttp)
 
     @Synchronized fun value(): String = current
 
     @Synchronized
     fun update(value: String, hasSession: Boolean) {
-        val normalized = normalizeAndValidate(value)
+        val normalized = normalizeAndValidate(value, allowLoopbackHttp)
         if (hasSession && normalized != current) {
             throw IllegalStateException(
                 "No se puede cambiar Bee Core mientras el dispositivo está vinculado. Desvincula primero el dispositivo."
@@ -20,7 +20,7 @@ class BeeCoreEndpoint(initialUrl: String) {
     }
 
     companion object {
-        fun normalizeAndValidate(value: String): String {
+        fun normalizeAndValidate(value: String, allowLoopbackHttp: Boolean = false): String {
             val parsed = try { URI(value.trim()) } catch (_: Exception) {
                 throw IllegalArgumentException("La dirección de Bee Core no es válida.")
             }
@@ -32,7 +32,7 @@ class BeeCoreEndpoint(initialUrl: String) {
             }
             val loopbackHost = host.removePrefix("[").removeSuffix("]")
             val loopback = loopbackHost == "localhost" || loopbackHost == "127.0.0.1" || loopbackHost == "::1"
-            if (scheme != "https" && !(scheme == "http" && loopback)) {
+            if (scheme != "https" && !(allowLoopbackHttp && scheme == "http" && loopback)) {
                 throw IllegalArgumentException("Bee Core debe utilizar HTTPS.")
             }
             if (parsed.port !in -1..65535) {
