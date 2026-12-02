@@ -209,7 +209,7 @@ private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit
                     Text("Este dispositivo aún no está conectado a Bee Core. Vincula tu dispositivo para comenzar a registrar tus horas de trabajo en tiempo real.",
                         Modifier.fillMaxWidth(), color = Color(0xFF303743), fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(14.dp))
-                    Text("Enciende el dispositivo Bee Devices y pulsa el botón de abajo para buscar y sincronizar vía Bluetooth.",
+                    Text("Ten a mano el código QR de vinculación de Bee Core y pulsa el botón de abajo para escanearlo.",
                         Modifier.fillMaxWidth(), color = Color(0xFF303743), fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
                     if (supportMessage.isNotBlank()) {
                         Text(supportMessage, Modifier.fillMaxWidth().padding(top = 12.dp),
