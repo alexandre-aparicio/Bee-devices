@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -59,10 +58,10 @@ fun BeeTimeTrackingScreen(
     state: BeeTimeTrackingState,
     coordinator: BeeTimeTrackingCoordinator,
     onHome: () -> Unit,
-    onRefresh: () -> Unit,
     modifier: Modifier,
     onClock: (String) -> Unit,
-    onOpenDetails: (BeeTimeTrackingSession) -> Unit
+    onOpenDetails: (BeeTimeTrackingSession) -> Unit,
+    templateId: String
 ) {
     val coroutineScope = rememberCoroutineScope()
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -80,12 +79,11 @@ fun BeeTimeTrackingScreen(
             horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onHome) {
                 Icon(Icons.Outlined.ArrowBack, null, tint = TrackingPurple)
-                Text(" Inicio", color = TrackingPurple)
+                Text(if (templateId == "bee-compact") " Volver al inicio" else " Inicio", color = TrackingPurple)
             }
-            Text(if (view == "history") "HISTORIAL" else "CONTROL HORARIO",
-                color = Color(0xFFAAA9B9), fontSize = 10.sp, letterSpacing = 1.3.sp, fontWeight = FontWeight.Bold)
-            TextButton(onClick = onRefresh) {
-                Icon(Icons.Outlined.Refresh, "Actualizar", tint = TrackingPurple)
+            if (templateId == "bee-horizon") {
+                Text(if (view == "history") "HISTORIAL" else "CONTROL HORARIO",
+                    color = Color(0xFFAAA9B9), fontSize = 10.sp, letterSpacing = 1.3.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (view == "history") {
