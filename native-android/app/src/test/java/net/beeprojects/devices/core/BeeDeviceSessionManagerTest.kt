@@ -86,6 +86,24 @@ class BeeDeviceSessionManagerTest {
         assertNull(manager.session)
     }
 
+    @Test fun restoreRejectsStoredSessionWithUntrustedOrigin() = runBlocking {
+        val store = MemorySessionStore().apply {
+            save(BeeDeviceSession(
+                deviceId = "device-untrusted-origin",
+                baseUrl = "http://attacker.example/api",
+                pairingSecret = "s".repeat(48),
+                status = "pending"
+            ).toJson())
+        }
+        val endpoint = BeeCoreEndpoint("https://beecore.beeprojects.net/api")
+        val manager = BeeDeviceSessionManager(endpoint, UnauthorizedBeeTransport(), store)
+
+        assertNull(manager.restore())
+        assertNull(store.read())
+        assertNull(manager.session)
+        assertEquals("https://beecore.beeprojects.net/api", endpoint.value())
+    }
+
     @Test fun restoreClearsRevokedPendingPairingCredential() = runBlocking {
         val store = MemorySessionStore()
         store.save(BeeDeviceSession(
