@@ -29,6 +29,7 @@ Commits:
 - `ab6d236` — timeout durante lectura de respuesta y desactivación de caché/credenciales del navegador.
 - `fd0a945` — evita una doble limpieza de almacenamiento en respuestas 401/404.
 - `9097384` — cancela peticiones en curso y limpia el resumen de identidad al cerrar sesión.
+- `ec2318e` — propaga correctamente los timeouts que ocurren mientras se lee el cuerpo de la respuesta.
 
 **Validación pendiente:** todavía no se ha ejecutado build, lint ni pruebas automatizadas en esta sesión. Estos cambios no constituyen una certificación de seguridad. Antes de dar por cerrada esta fase hay que probar con servidor simulado: redirección same-origin y cross-origin, timeout durante cabeceras y cuerpo, cambio de host con sesión activa, restauración de servidor y limpieza de credenciales ante 401/404/revocación. El mismo conjunto debe implementarse de nuevo y probarse en Kotlin; no se debe trasladar el cliente Angular a producción como arquitectura final.
 
