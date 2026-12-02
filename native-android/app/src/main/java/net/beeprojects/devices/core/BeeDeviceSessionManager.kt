@@ -141,7 +141,13 @@ class BeeDeviceSessionManager(
 
     suspend fun restore(): BeeDeviceSession? {
         val raw = store.read() ?: return null
-        var restored = BeeDeviceSession.fromJson(raw)
+        var restored = try {
+            BeeDeviceSession.fromJson(raw)
+        } catch (_: Exception) {
+            // A malformed local record cannot be restored; remove it so the user can pair again.
+            clear()
+            return null
+        }
         endpoint.update(restored.baseUrl, hasSession = false)
         session = restored
 
