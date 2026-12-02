@@ -9,6 +9,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 private class CoordinatorMemoryStore : BeeDeviceSessionStorage {
@@ -66,6 +67,15 @@ class BeeDeviceCoordinatorTest {
             assertEquals("bee-compact", coordinator.state.value.templateId)
             assertEquals("Entrar", coordinator.state.value.permissions.single().label)
             assertTrue(transport.paths.contains("/connected-devices/device/heartbeat"))
+            assertThrows(SecurityException::class.java) {
+                runBlocking {
+                    coordinator.requestTimeTracking(
+                        "/time-tracking-connected/device/clock-out",
+                        method = "POST",
+                        body = JSONObject().put("operationId", "not-authorized")
+                    )
+                }
+            }
         } finally {
             coordinator.stopApprovalPolling()
             scope.cancel()
