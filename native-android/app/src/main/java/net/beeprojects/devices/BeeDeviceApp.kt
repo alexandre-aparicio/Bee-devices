@@ -129,7 +129,7 @@ private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         BeeHeader("Bee Device", "Vinculación", "info", onSupport)
         Card(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border),
@@ -286,7 +286,7 @@ private fun BeeInput(
 ) {
     Row(
         Modifier.fillMaxWidth().height(48.dp).background(Color.White, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick).padding(horizontal = 12.dp),
+            .then(if (readOnly) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         leading()
@@ -339,7 +339,7 @@ private fun BeePendingScreen(state: BeeDeviceRuntimeState, error: String) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         BeeHeader("Bee Device", "Autorización")
         Card(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, bottom = 12.dp).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = BeePalette.white),
             border = BorderStroke(1.dp, BeePalette.border)
