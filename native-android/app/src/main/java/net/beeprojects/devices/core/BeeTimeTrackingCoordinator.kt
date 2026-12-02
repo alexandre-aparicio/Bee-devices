@@ -15,6 +15,13 @@ import java.util.UUID
 
 data class BeeTimeTrackingEvent(val type: String, val occurredAt: String, val source: String = "")
 
+internal fun resolveTimeTrackingOperationId(
+    direction: String,
+    pendingDirection: String,
+    pendingId: String,
+    newId: String
+): String = if (pendingDirection == direction && pendingId.isNotBlank()) pendingId else newId
+
 data class BeeTimeTrackingSession(
     val id: String,
     val status: String,
@@ -88,9 +95,12 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
         val current = mutableState.value
         // Reuse an id only when retrying the same action after an uncertain network result.
         // Clock-in and clock-out are different operations and must never share an id.
-        val operationId = if (current.pendingOperationDirection == direction &&
-            current.pendingOperationId.isNotBlank()) current.pendingOperationId
-            else UUID.randomUUID().toString()
+        val operationId = resolveTimeTrackingOperationId(
+            direction = direction,
+            pendingDirection = current.pendingOperationDirection,
+            pendingId = current.pendingOperationId,
+            newId = UUID.randomUUID().toString()
+        )
         publish(current.copy(
             busy = true,
             error = "",
@@ -236,7 +246,9 @@ class BeeTimeTrackingCoordinator(private val device: BeeDeviceCoordinator) {
     fun workedTime(session: BeeTimeTrackingSession?, nowMillis: Long = System.currentTimeMillis()): String {
         if (session == null) return "00 h 00 min"
         val start = runCatching { Instant.parse(session.startedAt).toEpochMilli() }.getOrNull() ?: return "00 h 00 min"
-        val end = session.endedAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: nowMillis
+        val end = if (session.endedAt == null) nowMillis else
+            runCatching { Instant.parse(session.endedAt).toEpochMilli() }.getOrNull()
+                ?: return "00 h 00 min"
         if (end < start) return "00 h 00 min"
         var paused = 0L
         var pauseStart: Long? = null
