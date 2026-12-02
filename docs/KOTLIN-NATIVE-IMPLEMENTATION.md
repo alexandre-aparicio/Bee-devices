@@ -16,7 +16,8 @@ La primera entrega incorpora infraestructura Android, transporte seguro, almacen
 - Rutas API relativas; se rechazan URL absolutas, query, fragmentos y traversal.
 - Almacén cifrado AES-256-GCM con clave no exportable de Android Keystore.
 - Registro de templates con fallback Bee Horizon y cobertura de Connection, Pending y Active para Bee Horizon y Bee Compact.
-- Pairing QR `bee-device://pair` con validación estricta (un solo parámetro token, sin fragmentos ni parámetros adicionales), intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.\n- Coordinador nativo que conserva Pending hasta que Bee Core autoriza, obtiene el perfil activo y sus capacidades/permisos, aplica el template informado por servidor y envía heartbeat.
+- Pairing QR `bee-device://pair` con validación estricta (un solo parámetro token, sin fragmentos ni parámetros adicionales), intercambio de sesión y renovación de tokens con IDs idempotentes persistidos antes de enviar cada operación.
+- Coordinador nativo que conserva Pending hasta que Bee Core autoriza, obtiene el perfil activo y sus capacidades/permisos, aplica el template informado por servidor y envía heartbeat.
 
 ## Contratos identificados e implementados
 
@@ -36,7 +37,9 @@ Se mantienen los IDs `bee-horizon` y `bee-compact`. El estado funcional y el tem
 - Rechazo de rutas absolutas y traversal.
 - Fallback de template, aliases históricos (`menu-top`/`menu-bottom`), composición y cobertura de estados.
 - Serialización de sesión rotativa.
-- Pairing QR válido/inválido, parámetros duplicados/adicionales, fragmentos, codificación inválida y signo `+` literal.\n- Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.\n- Intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
+- Pairing QR válido/inválido, parámetros duplicados/adicionales, fragmentos, codificación inválida y signo `+` literal.
+- Transición pending→active del coordinador, carga de capacidades/permisos/template y heartbeat.
+- Intercambio con request ID persistido y renovación con request ID persistido antes de la llamada.
 
 ## Pendiente
 
