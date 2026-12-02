@@ -208,6 +208,11 @@ export class ConnectedDevicesClient {
     if (!this.credential || this.status !== "pending") {
       throw new Error("No existe una solicitud pendiente que se pueda comprobar.");
     }
+    if (this.pendingExchangeRequestId) {
+      await this.establishSession();
+      await this.refreshDevice();
+      return "active";
+    }
     const result = await this.request<PairStatus>("/connected-devices/pairing-status", {
       pairingSecret: this.credential
     });
@@ -231,6 +236,12 @@ export class ConnectedDevicesClient {
       status: this.status
     });
     if (!this.credential) throw new Error("No existe una solicitud de emparejamiento pendiente.");
+    if (this.pendingExchangeRequestId) {
+      await this.establishSession();
+      await this.refreshDevice();
+      onStatus("active");
+      return;
+    }
     const deadline = Date.now() + 15 * 60_000;
 
     while (this.status === "pending" && Date.now() < deadline) {
