@@ -173,7 +173,6 @@ private fun BeeTimeTrackingClock(
     val canClockIn = capabilities.contains("time-tracking-connected.clock-in")
     val canClockOut = capabilities.contains("time-tracking-connected.clock-out")
     val allowed = if (direction == "in") canClockIn else canClockOut
-    val paused = session?.status == "on_break"
 
     Card(
         Modifier.fillMaxSize(),
@@ -230,7 +229,7 @@ private fun BeeTimeTrackingClock(
                             ), CircleShape
                         )
                         .border(8.dp, Color.White, CircleShape)
-                        .clickable(enabled = !state.busy && allowed && !paused) { onClock(direction) },
+                        .clickable(enabled = !state.busy && allowed) { onClock(direction) },
                     contentAlignment = Alignment.Center
                 ) {
                     if (direction == "out") Icon(Icons.Outlined.Stop, null, tint = Color.White, modifier = Modifier.size(66.dp))
@@ -239,11 +238,7 @@ private fun BeeTimeTrackingClock(
                 Text(if (direction == "out") "Finalizar Jornada" else "Empezar Jornada",
                     Modifier.fillMaxWidth().padding(top = 13.dp), color = TrackingMuted,
                     textAlign = TextAlign.Center, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                if (paused) {
-                    Text("Tu jornada está en pausa. Reanuda la actividad desde el sistema que gestiona tus pausas antes de finalizar.",
-                        Modifier.fillMaxWidth().padding(top = 12.dp), color = TrackingMuted, fontSize = 11.sp,
-                        lineHeight = 16.sp, textAlign = TextAlign.Center)
-                } else if (!allowed) {
+                if (!allowed) {
                     Text("Este dispositivo no tiene concedido el permiso necesario para esta acción.",
                         Modifier.fillMaxWidth().padding(top = 12.dp), color = TrackingMuted, fontSize = 11.sp,
                         lineHeight = 16.sp, textAlign = TextAlign.Center)
