@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
+import { Preferences } from "@capacitor/preferences";
 import { DEFAULT_DEVICE_TEMPLATE_ID } from "./templates/template.types";
 
 export type ConnectorPermission = { pluginId: string; key: string; module: string; resource: string; action: string; label: string };
@@ -46,6 +47,7 @@ export class ConnectedDevicesClient {
   private accessTokenExpiresAt = "";
   private refreshTokenExpiresAt = "";
   private storageReady?: Promise<void>;
+  private refreshInFlight?: Promise<void>;
   private deviceId = "";
   pendingSince = "";
   ownerSummary: { name: string; email: string } | null = null;
@@ -332,7 +334,15 @@ export class ConnectedDevicesClient {
 
   async restoreSession(): Promise<"unpaired" | "pending" | "active"> {
     await this.ensureSecureStorage();
-    const stored = await SecureStorage.getItem(this.sessionKey);
+    let stored = await SecureStorage.getItem(this.sessionKey);
+    if (!stored) {
+      const legacy = await Preferences.get({ key: this.sessionKey });
+      if (legacy.value) {
+        stored = legacy.value;
+        await SecureStorage.setItem(this.sessionKey, stored);
+        await Preferences.remove({ key: this.sessionKey });
+      }
+    }
     if (!stored) return this.status;
     try {
       const session = JSON.parse(stored) as { credential?: string; refreshToken?: string; accessTokenExpiresAt?: string; refreshTokenExpiresAt?: string; deviceId?: string; baseUrl?: string; pendingSince?: string };
@@ -395,15 +405,26 @@ export class ConnectedDevicesClient {
     if (!this.refreshToken) throw new Error("La sesión segura del dispositivo no está disponible. Vuelve a vincularlo.");
     const expiresAt = Date.parse(this.accessTokenExpiresAt);
     if (Number.isFinite(expiresAt) && expiresAt > Date.now() + 60_000) return;
-    const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
-      "/connected-devices/device/session/refresh",
-      { method: "POST", body: { refreshToken: this.refreshToken } }
-    );
-    this.credential = session.accessToken;
-    this.accessTokenExpiresAt = session.accessTokenExpiresAt;
-    this.refreshToken = session.refreshToken;
-    this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
-    await this.persistSession();
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = (async () => {
+        try {
+          const session = await this.request<{ accessToken: string; accessTokenExpiresAt: string; refreshToken: string; refreshTokenExpiresAt: string }>(
+            "/connected-devices/device/session/refresh",
+            { method: "POST", body: { refreshToken: this.refreshToken } }
+          );
+          this.credential = session.accessToken;
+          this.accessTokenExpiresAt = session.accessTokenExpiresAt;
+          this.refreshToken = session.refreshToken;
+          this.refreshTokenExpiresAt = session.refreshTokenExpiresAt;
+          await this.persistSession();
+        } catch (error) {
+          const status = (error as { status?: number })?.status;
+          if (status === 401 || status === 403) this.clear();
+          throw error;
+        }
+      })().finally(() => { this.refreshInFlight = undefined; });
+    }
+    await this.refreshInFlight;
   }
 
   private async persistSession(): Promise<void> {
@@ -420,6 +441,7 @@ export class ConnectedDevicesClient {
   private async clearPersistedSession(): Promise<void> {
     await this.ensureSecureStorage();
     await SecureStorage.removeItem(this.sessionKey);
+    await Preferences.remove({ key: this.sessionKey });
   }
 
   private setPermissions(permissions: ConnectorPermission[]): void {
