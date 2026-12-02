@@ -22,6 +22,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var endpoint: BeeCoreEndpoint
     private lateinit var coordinator: BeeDeviceCoordinator
     private var scanError by mutableStateOf("")
+    private var scanning by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
                 state = state,
                 defaultApiUrl = endpoint.value(),
                 scanError = scanError,
+                busy = scanning,
                 onScan = ::scanAndPair,
                 onApiUrlCommit = ::updateApiUrl,
                 onSupport = { scanError = "Para recibir asistencia, contacta con el administrador de tu organización." },
@@ -62,6 +64,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         scanError = ""
+        scanning = true
         val options = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
             .build()
@@ -69,17 +72,20 @@ class MainActivity : ComponentActivity() {
             .addOnSuccessListener { barcode ->
                 val rawValue = barcode.rawValue
                 if (rawValue.isNullOrBlank()) {
+                    scanning = false
                     scanError = "No se ha leído ningún código QR."
                 } else {
                     lifecycleScope.launch {
                         val result = coordinator.pair(rawValue, deviceName)
+                        scanning = false
                         if (result.status == "pending") coordinator.startApprovalPolling()
                         else scanError = result.error
                     }
                 }
             }
-            .addOnCanceledListener { }
+            .addOnCanceledListener { scanning = false }
             .addOnFailureListener { error ->
+                scanning = false
                 scanError = error.message ?: "No se pudo iniciar el lector QR."
             }
     }
