@@ -59,7 +59,10 @@ fun BeeTimeTrackingScreen(
     state: BeeTimeTrackingState,
     coordinator: BeeTimeTrackingCoordinator,
     onHome: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    modifier: Modifier,
+    onClock: (String) -> Unit,
+    onOpenDetails: (BeeTimeTrackingSession) -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -70,7 +73,7 @@ fun BeeTimeTrackingScreen(
         }
     }
     Column(
-        Modifier.fillMaxSize().background(Color(0xFFF1F2F4)).padding(18.dp),
+        modifier.fillMaxSize().background(Color(0xFFF1F2F4)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -86,9 +89,9 @@ fun BeeTimeTrackingScreen(
             }
         }
         if (view == "history") {
-            BeeTimeTrackingHistory(state, coordinator) { session -> coroutineScope.launch { coordinator.openDetails(session) } }
+            BeeTimeTrackingHistory(state, coordinator, onOpenDetails)
         } else {
-            BeeTimeTrackingClock(state, capabilities, coordinator, nowMillis) { direction -> coroutineScope.launch { coordinator.clock(direction) } }
+            BeeTimeTrackingClock(state, capabilities, coordinator, nowMillis, onClock)
         }
     }
 
