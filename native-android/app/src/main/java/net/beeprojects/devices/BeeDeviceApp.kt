@@ -132,7 +132,7 @@ private fun BeeHeader(title: String, subtitle: String, action: String? = null, e
 @Composable
 private fun BeeConnectionScreen(onSynchronize: () -> Unit, onSupport: () -> Unit) {
     Column(Modifier.fillMaxSize().background(BeePalette.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        BeeHeader("Bee Device", "Vinculación", "info", onSupport)
+        BeeHeader("Bee Device", "Vinculación", "info", onAction = onSupport)
         Card(
             Modifier.widthIn(max = 520.dp).fillMaxWidth().weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp).align(Alignment.CenterHorizontally),
             shape = RoundedCornerShape(20.dp),
