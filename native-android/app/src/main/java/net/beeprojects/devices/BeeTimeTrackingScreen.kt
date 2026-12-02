@@ -110,8 +110,8 @@ fun BeeTimeTrackingScreen(
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { coordinator.startCorrection("clock_in") }) { Text("Cambiar entrada") }
-                        TextButton(onClick = { coordinator.startCorrection("clock_out") }) { Text("Cambiar salida") }
+                        TextButton(onClick = { coordinator.startCorrection("clock_in") }) { Text("Solicitar cambio de entrada") }
+                        TextButton(onClick = { coordinator.startCorrection("clock_out") }) { Text("Solicitar cambio de salida") }
                     }
                 }
             },
