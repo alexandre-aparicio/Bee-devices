@@ -36,6 +36,43 @@ class BeeCoreHttpClientTest {
         } finally { server.shutdown() }
     }
 
+    @Test fun sendsOnlyTheBoundedSessionsLimitQuery() = runBlocking {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody("{\\"sessions\\":[]}"))
+        server.start()
+        try {
+            val client = BeeCoreHttpClient(BeeCoreEndpoint(server.url("/api").toString().trimEnd('/')))
+            client.requestWithQuery(
+                "/time-tracking-connected/device/sessions",
+                mapOf("limit" to "50"),
+                bearerToken = "access-token"
+            )
+            val request = server.takeRequest()
+            assertEquals("/api/time-tracking-connected/device/sessions?limit=50", request.path)
+            assertEquals("Bearer access-token", request.getHeader("Authorization"))
+        } finally { server.shutdown() }
+    }
+
+    @Test fun rejectsUnexpectedQueryParameters() {
+        val client = BeeCoreHttpClient(BeeCoreEndpoint("https://beecore.beeprojects.net/api"))
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                client.requestWithQuery(
+                    "/time-tracking-connected/device/sessions",
+                    mapOf("redirect" to "https://evil.example")
+                )
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                client.requestWithQuery(
+                    "/time-tracking-connected/device/sessions",
+                    mapOf("limit" to "1000")
+                )
+            }
+        }
+    }
+
     @Test fun rejectsAbsoluteAndTraversalPaths() {
         val client = BeeCoreHttpClient(BeeCoreEndpoint("https://beecore.beeprojects.net/api"))
         assertThrows(IllegalArgumentException::class.java) {
