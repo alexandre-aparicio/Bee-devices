@@ -174,7 +174,7 @@ private fun BeeHorizonHome(state: BeeDeviceRuntimeState, modifier: Modifier = Mo
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Image(painterResource(R.drawable.bee_ripple), "Ilustración Bee Devices",
+                Image(beeStaticPainter(R.drawable.bee_ripple), "Ilustración Bee Devices",
                     Modifier.fillMaxWidth().weight(0.58f), contentScale = ContentScale.Fit)
                 Column(Modifier.fillMaxWidth().weight(0.42f), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
