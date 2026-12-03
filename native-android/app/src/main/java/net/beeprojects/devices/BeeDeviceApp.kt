@@ -202,7 +202,7 @@ private fun BeeHeader(title: String, subtitle: String, action: String? = null, e
  * explicitly so the screen remains compatible with animated WebP assets.
  */
 @Composable
-private fun beeStaticPainter(resourceId: Int): Painter {
+internal fun beeStaticPainter(resourceId: Int): Painter {
     val context = LocalContext.current
     val bitmap = remember(resourceId, context) {
         runCatching {
